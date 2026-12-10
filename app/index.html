@@ -211,6 +211,7 @@
         <div><label>Metronome (beats per minute)</label><input type="number" id="bpm" min="30" max="240"></div>
         <div><label>Tuner reference A4 (Hz)</label><input type="number" id="tune_a4" min="400" max="480"></div>
         <div><label>OLED screen on the socket</label><select id="oled"><option value="0">None</option><option value="1">128 x 32 (0.91 inch)</option><option value="2">128 x 64 (0.96 inch)</option><option value="3">64 x 32 (0.49 inch)</option></select></div>
+        <div id="oledLangRow"><label>OLED language</label><select id="oled_lang"></select></div>
         <div><label>Log a sample every (minutes, 0 = off)</label><input type="number" id="log_min" min="0" max="1440"></div>
         <div><label>Bluetooth PIN (blank = none)</label><input type="password" id="pinSet" maxlength="8" placeholder="unchanged"></div>
       </div>
@@ -521,6 +522,7 @@
 <script src="config.js"></script>
 <script src="oled-assets.js"></script>
 <script src="oled.js"></script>
+<script src="oled-lang.js"></script>
 <script>
 "use strict";
 const STUDIO_VERSION = "1.3";
@@ -823,7 +825,15 @@ function readForm() {
   cfg.alerts = $("alerts").value.split(/[\s,;]+/).filter(Boolean);
   return cfg;
 }
-async function loadSettings() { const r = await ok(send({ cmd: "get" })); fillForm(r.cfg); return r.cfg; }
+async function loadSettings() {
+  const r = await ok(send({ cmd: "get" }));
+  fillForm(r.cfg);
+  lastCfg = r.cfg;
+  oledLang = r.cfg.oled ? await readLang() : "en";
+  $("oled_lang").value = oledLang;
+  showLangRow();
+  return r.cfg;
+}
 
 // ------------------------------------------------------------------- files
 async function listDir(path) { const r = await send({ cmd: "fs_list", path }); return r.ok ? r.files : []; }
@@ -1149,22 +1159,119 @@ const SCREEN_FOR = { time: "Time", seconds: "Seconds", date: "Date", battery: "B
   overlay: "Quick flash after a button" };
 let scr = null, scrPath = null, scrSel = -1, scrPanel = [128, 32], scrApps = [];
 
-// Example values for the preview, from this computer's clock.
+// ---------------------------------------------------------- OLED language
+// The watch's OLED speaks the language in /oled/_lang.json (firmware oled.h): the words
+// from oled-lang.js, plus the GNU Unifont glyphs (unifont.bin) for every character
+// beyond plain ASCII that the watch may need to draw, in its screens, apps and name.
+// The LED digits are not affected.
+const LANG_PATH = "/oled/_lang.json", LANG_PACK_MAX = 48 * 1024;   // OLED_PACK_MAX in oled.h
+let oledLang = "en";
+const fontReady = (async () => {
+  try {
+    const r = await fetch("unifont.bin");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const bytes = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    return OLED.setGlyphs(bytes);
+  } catch (e) {
+    console.warn("unifont.bin did not load, so the preview shows ? for letters beyond ASCII:", e);
+    return false;
+  }
+})();
+fontReady.then(() => { if (scr && !$("scrEditor").classList.contains("hide")) scrDraw(); });
+
+const langWords = () => (OLED_LANGS[oledLang] || OLED_LANGS.en).w;
+const tr = (key, en) => { const t = langWords()[key]; return typeof t === "string" && t ? t : en === undefined ? key : en; };
+// The printf conversions of a format, as the watch finds them (oled.h oledNextSpec).
+const specs = f => (f.match(/%[^diouxXeEfgGcspn%]*[diouxXeEfgGcspn%]?/g) || []);
+const sameSpecs = (a, b) => { const x = specs(a), y = specs(b); return x.length === y.length && x.every((v, i) => v === y[i] && !v.endsWith("n")); };
+// Preview only: the translated format with already-formatted values put in, in order.
+function trf(fmt, ...vals) {
+  let t = tr(fmt);
+  if (!sameSpecs(fmt, t)) t = fmt;
+  let i = 0;
+  return t.replace(/%[^diouxXeEfgGcspn%]*[diouxXeEfgGcspn%]?/g, m => m === "%%" ? "%" : String(vals[i++] ?? ""));
+}
+const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// A date from a pattern, as the watch's oledDate.
+function datePattern(key, pattern, d) {
+  const parts = { day: tr("d" + d.getDay(), EN_DAYS[d.getDay()]), dy: tr("s" + d.getDay(), EN_DAYS[d.getDay()].slice(0, 3)),
+    month: tr("m" + d.getMonth(), EN_MONTHS[d.getMonth()]), mon: tr("n" + d.getMonth(), EN_MONTHS[d.getMonth()].slice(0, 3)),
+    dd: String(d.getDate()), year: String(d.getFullYear()) };
+  return tr(key, pattern).replace(/\{([a-z]+)\}/g, (m, k) => k in parts ? parts[k] : m);
+}
+// A ready-made screen's own words ("Step {step}", "What time is it?") in the OLED language.
+function translateDesign(d) {
+  for (const it of d.items || []) if (it && it.k === "text" && typeof it.s === "string") it.s = tr(it.s);
+  return d;
+}
+
+// Every character beyond ASCII in a JSON value's strings.
+function wideChars(v, out) {
+  if (typeof v === "string") { for (const ch of v.normalize("NFC")) { const c = ch.codePointAt(0); if (c > 126 && c !== 0xB0 && c <= 0xFFFF) out.add(c); } }
+  else if (Array.isArray(v)) v.forEach(x => wideChars(x, out));
+  else if (v && typeof v === "object") Object.values(v).forEach(x => wideChars(x, out));
+  return out;
+}
+function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); }
+
+// Writes /oled/_lang.json for the chosen language and everything on the watch now, or removes
+// it when English needs no extra glyphs. `extra`: text about to be saved. Skips the write
+// when the watch already has the same file ("h" is read from the first piece only).
+async function syncLang(extra) {
+  if (!lastCfg || !lastCfg.oled) return;
+  if (!(await fontReady)) throw new Error("The font file (unifont.bin) did not load, so the OLED language cannot be saved. Reload Watch Studio.");
+  const chars = new Set();
+  const words = {};
+  for (const [k, v] of Object.entries(langWords())) if (!/[{}]/.test(v) || k.startsWith("@")) words[k] = v.normalize("NFC");
+  wideChars(words, chars);
+  wideChars(lastCfg.name || "", chars);
+  if (extra) wideChars(extra, chars);
+  for (const dir of ["/oled/", "/apps/"])
+    for (const f of await listDir(dir)) {
+      if (f.dir || !f.name.endsWith(".json") || dir + f.name === LANG_PATH) continue;
+      try { wideChars(JSON.parse(await readFile(dir + f.name)), chars); } catch (e) { /* unreadable: nothing to draw */ }
+    }
+  const missing = [...chars].filter(c => !OLED.hasGlyph(c));
+  const pack = OLED.subsetGlyphs([...chars]);
+  if (pack.length > LANG_PACK_MAX) throw new Error("Too many different characters for the watch (" + chars.size + "): shorten some screens or apps.");
+  if (oledLang === "en" && !chars.size) {
+    if ((await listDir("/oled/")).some(f => "/oled/" + f.name === LANG_PATH)) await ok(send({ cmd: "fs_delete", path: LANG_PATH }));
+    return;
+  }
+  const g = chars.size ? OLED.toB64(pack) : "";
+  const h = fnv(JSON.stringify([oledLang, words, g]));
+  const head = await send({ cmd: "fs_read", path: LANG_PATH, offset: 0 });
+  if (head.ok && (/"h":"(\w+)"/.exec(head.data) || [])[1] === h) return;
+  setStatus("Saving the OLED language (" + chars.size + " characters) …");
+  await writeFile(LANG_PATH, JSON.stringify({ lang: oledLang, h, w: words, g }));
+  setStatus(missing.length ? "OLED language saved. " + missing.length + " character(s) have no glyph and show as ?" : "OLED language saved");
+}
+// Which language the watch's file is in ("en" without one).
+async function readLang() {
+  const r = await send({ cmd: "fs_read", path: LANG_PATH, offset: 0 });
+  const m = r.ok && /"lang":"([\w-]+)"/.exec(r.data);
+  return m && OLED_LANGS[m[1]] ? m[1] : "en";
+}
+function showLangRow() { $("oledLangRow").classList.toggle("hide", !Number($("oled").value)); }
+
+// Example values for the preview, from this computer's clock, in the OLED language.
 function demoField(k) {
   const d = new Date(), h24 = !!(lastCfg && lastCfg.h24), H = d.getHours(), h = h24 ? H : (H % 12 || 12);
   const p2 = n => String(n).padStart(2, "0");
-  const DAY = d.toLocaleDateString("en-GB", { weekday: "long" }), MON = d.toLocaleDateString("en-GB", { month: "long" });
+  const DAY = tr("d" + d.getDay(), EN_DAYS[d.getDay()]), MON = tr("m" + d.getMonth(), EN_MONTHS[d.getMonth()]);
   const unit = lastCfg && lastCfg.fahrenheit ? "F" : "C";
   const v = { time: (h24 ? p2(h) : h) + ":" + p2(d.getMinutes()), hh: p2(h), mm: p2(d.getMinutes()), ss: p2(d.getSeconds()),
-    ampm: h24 ? "" : H >= 12 ? "PM" : "AM", day: DAY, dy: DAY.slice(0, 3), dd: String(d.getDate()), mon: MON.slice(0, 3), month: MON,
-    year: String(d.getFullYear()), date: DAY.slice(0, 3) + " " + d.getDate() + " " + MON.slice(0, 3), batt: "74", charging: "0",
-    wx_temp: (unit === "F" ? 88 : 31) + "°" + unit, wx: "Partly cloudy", wx_icon: "partly", hi: unit === "F" ? "91" : "33", lo: unit === "F" ? "77" : "25",
+    ampm: h24 ? "" : tr(H >= 12 ? "PM" : "AM"), day: DAY, dy: tr("s" + d.getDay(), EN_DAYS[d.getDay()].slice(0, 3)), dd: String(d.getDate()),
+    mon: tr("n" + d.getMonth(), EN_MONTHS[d.getMonth()].slice(0, 3)), month: MON,
+    year: String(d.getFullYear()), date: datePattern("@date", "{dy} {dd} {mon}", d), batt: "74", charging: "0",
+    wx_temp: (unit === "F" ? 88 : 31) + "°" + unit, wx: tr("Partly cloudy"), wx_icon: "partly", hi: unit === "F" ? "91" : "33", lo: unit === "F" ? "77" : "25",
     rain: "40", temp: "23.4°" + unit, hum: "48%", hpa: "1012", unit, bell: "12:05", timer: "04:59", timer_pct: "35", sw: "01:23.4",
     tally: "17", dice: "4", bpm: "100", note: "A4", cents: "+3", name: (lastCfg && lastCfg.name) || "Room 12",
     value: "10:42", label: "Monday 16 Nov", icon: "clock", view: "time", title: "LAB", text: "Quiz on Friday!", step: "2/5",
     step_pct: "60", sec_pct: String(Math.round(d.getSeconds() * 100 / 60)),
     tick: d.getSeconds() % 2 ? "1" : "", blink: Date.now() % 7000 < 1000 ? "1" : "",
-    greet: "Good " + (H < 12 ? "morning" : H < 17 ? "afternoon" : "evening") };
+    greet: tr(H < 12 ? "Good morning" : H < 17 ? "Good afternoon" : "Good evening") };
   const seed = d.getHours() * 60 + d.getMinutes();
   for (const [p, n, bits] of [["hh", h, h24 ? 5 : 4], ["mm", d.getMinutes(), 6]]) {
     v[p + "_math"] = mathOf(n, seed + (p === "hh" ? 7 : 0));
@@ -1173,16 +1280,16 @@ function demoField(k) {
     v[p + "_rom"] = romanOf(n);
   }
   const f = scr ? scr.for || "" : "";
-  if (f === "time" || f === "seconds") { v.value = f === "time" ? v.time : p2(H) + ":" + v.mm + ":" + v.ss; v.label = DAY + " " + d.getDate() + " " + MON.slice(0, 3); }
-  else if (f === "weather") { v.value = v.wx_temp; v.label = "Partly cloudy, high " + v.hi + " low " + v.lo + ", rain 40%"; v.icon = "partly"; }
-  else if (f === "period") { v.value = v.bell; v.label = "Until the next bell"; v.icon = "bell"; }
-  else if (f === "timer") { v.value = v.timer; v.label = "Timer running"; v.icon = "hourglass"; }
-  else if (f === "battery") { v.value = "74%"; v.label = "Battery 3.98 V"; v.icon = "bolt"; }
-  else if (f === "counter") { v.value = "17"; v.label = "Tally"; v.icon = "tally"; }
-  else if (f === "temp") { v.value = v.temp; v.label = v.temp + "  48% humidity  1012 hPa"; v.icon = "thermo"; }
+  if (f === "time" || f === "seconds") { v.value = f === "time" ? v.time : p2(H) + ":" + v.mm + ":" + v.ss; v.label = datePattern("@date_long", "{day} {dd} {mon}", d); }
+  else if (f === "weather") { v.value = v.wx_temp; v.label = trf("%s, high %d low %d, rain %u%%", v.wx, v.hi, v.lo, 40); v.icon = "partly"; }
+  else if (f === "period") { v.value = v.bell; v.label = tr("Until the next bell"); v.icon = "bell"; }
+  else if (f === "timer") { v.value = v.timer; v.label = tr("Timer running"); v.icon = "hourglass"; }
+  else if (f === "battery") { v.value = "74%"; v.label = trf("Battery %.2f V", "3.98"); v.icon = "bolt"; }
+  else if (f === "counter") { v.value = "17"; v.label = tr("Tally"); v.icon = "tally"; }
+  else if (f === "temp") { v.value = v.temp; v.label = trf("%.1f°%c  %.0f%% humidity  %.0f hPa", "23.4", unit, "48", "1012"); v.icon = "thermo"; }
   else if (f === "overlay") { v.value = "+1"; v.label = ""; v.icon = ""; }
-  else if (f === "set") { v.value = "Set"; v.label = "SET changes, MODE moves on, hold MODE saves"; v.icon = "pencil"; }
-  else if (f.startsWith("app")) { v.value = "04:59"; v.label = "LAB: step 2 of 5"; v.icon = "list"; }
+  else if (f === "set") { v.value = tr("Set"); v.label = tr("SET changes, MODE moves on, hold MODE saves"); v.icon = "pencil"; }
+  else if (f.startsWith("app")) { v.value = "04:59"; v.label = trf("%s: step %u of %u", "LAB", 2, 5); v.icon = "list"; }
   return k in v ? v[k] : undefined;
 }
 let lastCfg = null;
@@ -1258,7 +1365,7 @@ function showStarters() {
   const [w, h] = scrPanel, size = w + "x" + h, list = [];
   list.push({ v: 1, name: "Blank", for: "time", w, h, items: [] });
   for (const [k, d] of Object.entries((OLED.BUILTIN[size]) || {})) list.push(Object.assign(JSON.parse(JSON.stringify(d)), { name: "Built-in: " + d.name, for: k === "card" ? "date" : k }));
-  for (const d of (OLED.STARTERS[size] || [])) list.push(JSON.parse(JSON.stringify(d)));
+  for (const d of (OLED.STARTERS[size] || [])) list.push(translateDesign(JSON.parse(JSON.stringify(d))));
   $("scrStarters").innerHTML = "";
   let group = null;
   for (const d of list) {
@@ -1523,10 +1630,12 @@ function screensWiring() {
     if (!scrPath && (await listDir("/oled/")).some(f => "/oled/" + f.name === path) && !confirm(path + " is already on the watch. Replace it?")) return;
     await writeFile(path, text);
     scrPath = path;
+    await syncLang();
     await loadScreens();
   });
   $("btnScrTry").onclick = () => run(async () => {
     await writeFile("/oled/_try.json", scrFinal());
+    await syncLang();
     await ok(send({ cmd: "oled_show", path: "/oled/_try.json", ms: 15000 }));
   });
   $("btnScrDownload").onclick = () => download(scrSlug($("scrName").value) + ".json", scrFinal());
@@ -1587,7 +1696,11 @@ class SimWatch {
         return r;
       }
       case "fs_read": { const s = this.files[q.path]; if (s === undefined) return { ok: false, err: "no such file" };
-        const off = q.offset || 0; r.data = s.slice(off, off + 400); r.size = s.length; r.eof = off + 400 >= s.length; return r; }
+        // In bytes, 400 at a time and never inside a character, as the watch does (link.h).
+        const b = new TextEncoder().encode(s), off = q.offset || 0;
+        let n = Math.min(400, Math.max(0, b.length - off));
+        if (off + n < b.length) { let i = off + n; while (i > off && (b[i] & 0xC0) === 0x80) i--; n = i - off; }
+        r.data = new TextDecoder().decode(b.subarray(off, off + n)); r.size = b.length; r.eof = off + n >= b.length; return r; }
       case "fs_write": this.files[q.path] = (q.append ? this.files[q.path] || "" : "") + (q.data || ""); return r;
       case "fs_delete": if (!(q.path in this.files)) return { ok: false, err: "no such file" }; delete this.files[q.path]; return r;
       case "oled_show": if (!c.oled) return { ok: false, err: "no OLED set up (setting oled is 0)" };
@@ -1637,6 +1750,9 @@ for (const z of ZONES) { const o = document.createElement("option"); o.value = z
 $("alphabet").innerHTML = "0123456789AbCcdEFGHhIiJLnOoPqrStUuY-_".match(/.{1,4}/g).map(g => segHtml(g) + " <code>" + g + "</code>").join(" &nbsp; ");
 for (const b of $("tabs").children) b.onclick = () => showTab(b.dataset.tab);
 $("tzPick").onchange = () => { if ($("tzPick").value) $("tz").value = $("tzPick").value; };
+$("oled_lang").innerHTML = Object.entries(OLED_LANGS).map(([k, l]) => "<option value='" + k + "'>" + esc(l.name) + "</option>").join("");
+$("oled").onchange = showLangRow;
+$("oled_lang").onchange = () => { oledLang = $("oled_lang").value; };
 $("hello").oninput = () => { $("helloSeg").innerHTML = segHtml($("hello").value); };
 $("btnUsb").onclick = () => run(connectUsb);
 $("btnBle").onclick = () => run(connectBle);
@@ -1648,7 +1764,11 @@ $("btnSave").onclick = () => run(async () => {
   const cfg = readForm();
   if ($("pinSet").value !== "") cfg.pin = $("pinSet").value;
   await ok(send({ cmd: "set", cfg }));
+  const lang = $("oled_lang").value;
   await loadSettings();
+  oledLang = lang;
+  $("oled_lang").value = lang;
+  await syncLang();
   await refreshInfo();
 });
 $("btnWifiAdd").onclick = () => run(async () => { await ok(send({ cmd: "wifi_add", ssid: $("ssid").value, pass: $("pass").value })); $("pass").value = ""; $("ssid").value = ""; await loadSettings(); });
@@ -1689,6 +1809,7 @@ $("btnAppSave").onclick = () => run(async () => {
   const blocking = checkApp().filter(p => !p.startsWith("The display cannot") && !p.startsWith("Names longer"));
   if (blocking.length) throw new Error(blocking[0]);
   await writeFile("/apps/" + $("appFile").value + ".json", JSON.stringify(buildApp()));
+  await syncLang();
   appEditing = null;
   $("appEditor").classList.add("hide");
   await loadApps();

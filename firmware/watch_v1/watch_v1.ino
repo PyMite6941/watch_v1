@@ -699,16 +699,63 @@ static const char *wxIcon(uint8_t code, bool day) {
   return "cloud";
 }
 
+// Day and month names in the OLED's language (oled.h, /oled/_lang.json keys d0-d6, s0-s6, m0-m11, n0-n11):
+// 'd' Sunday..., 's' Sun..., 'm' January..., 'n' Jan...
+static const char *oledName(char kind, int i) {
+  static const char *const D[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+  static const char *const M[12] = { "January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December" };
+  char key[4], en[10];
+  snprintf(key, sizeof(key), "%c%d", kind, i);
+  if (kind == 'd' || kind == 'm') return oledTr(key, kind == 'd' ? D[i] : M[i]);
+  snprintf(en, sizeof(en), "%.3s", kind == 's' ? D[i] : M[i]);
+  const char *t = oledTr(key, nullptr);
+  if (t) return t;
+  static char shortName[2][4];                       // "Mon" and "Nov" can be needed in the same text
+  char *buf = shortName[kind == 'n'];
+  strlcpy(buf, en, 4);
+  return buf;
+}
+// A date in the OLED's language from a pattern such as "{dy} {dd} {mon}". The language
+// file can give its own pattern under `key`, to put the parts in its own order.
+static void oledDate(char *out, size_t n, const char *key, const char *pattern, const struct tm &t) {
+  const char *p = oledTr(key, pattern);
+  size_t o = 0;
+  while (*p && o + 1 < n) {
+    if (*p == '{') {
+      const char *e = strchr(p, '}');
+      char name[8], num[8];
+      const char *v = nullptr;
+      if (e && (size_t)(e - p - 1) < sizeof(name)) {
+        memcpy(name, p + 1, e - p - 1);
+        name[e - p - 1] = 0;
+        if (!strcmp(name, "day")) v = oledName('d', t.tm_wday);
+        else if (!strcmp(name, "dy")) v = oledName('s', t.tm_wday);
+        else if (!strcmp(name, "month")) v = oledName('m', t.tm_mon);
+        else if (!strcmp(name, "mon")) v = oledName('n', t.tm_mon);
+        else if (!strcmp(name, "dd")) { snprintf(num, sizeof(num), "%d", t.tm_mday); v = num; }
+        else if (!strcmp(name, "year")) { snprintf(num, sizeof(num), "%d", 1900 + t.tm_year); v = num; }
+      }
+      if (v) {
+        while (*v && o + 1 < n) out[o++] = *v++;
+        p = e + 1;
+        continue;
+      }
+    }
+    out[o++] = *p++;
+  }
+  out[o] = 0;
+}
+
 // The current screen in words: `big` is the value, `small` says what it is, `icon` a picture.
+// Words go through oledPrintf / oledTr, so they follow the OLED language (oled.h).
 static void oledCompose(char *big, size_t nb, char *small, size_t ns, const char **icon) {
-  static const char *const DAYS[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
-  static const char *const MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
   static const char *const ICONS[VIEW_COUNT] = { "clock", "clock", "calendar", "bolt", "stopwatch", "hourglass", "tally",
     "dice", "bell", "people", "thermo", "drop", "gauge", "note", "metronome", "sun" };
   struct tm t;
   localNow(t);
-  char date[32];
-  snprintf(date, sizeof(date), "%s %d %s", DAYS[t.tm_wday], t.tm_mday, MONTHS[t.tm_mon]);
+  char date[96];
+  oledDate(date, sizeof(date), "@date_long", "{day} {dd} {mon}", t);
   char unit = settings.fahrenheit ? 'F' : 'C';
   big[0] = small[0] = 0;
   uint8_t v = view();
@@ -716,14 +763,14 @@ static void oledCompose(char *big, size_t nb, char *small, size_t ns, const char
   bool clockView = v == VIEW_TIME || v == VIEW_SECONDS || v == VIEW_DATE || v == VIEW_PERIOD;
   if (clockView && !timeValid()) {
     snprintf(big, nb, "--:--");
-    snprintf(small, ns, "Time not set: hold SET to sync");
+    oledPrintf(small, ns, "Time not set: hold SET to sync");
     return;
   }
   switch (v) {
     case VIEW_TIME: {
       int h = settings.h24 ? t.tm_hour : (t.tm_hour % 12 ? t.tm_hour % 12 : 12);
       if (settings.h24) snprintf(big, nb, "%02d:%02d", h, t.tm_min);
-      else snprintf(big, nb, "%d:%02d %s", h, t.tm_min, t.tm_hour >= 12 ? "PM" : "AM");
+      else snprintf(big, nb, "%d:%02d %s", h, t.tm_min, oledTr(t.tm_hour >= 12 ? "PM" : "AM"));
       snprintf(small, ns, "%s", date);
       break;
     }
@@ -732,85 +779,85 @@ static void oledCompose(char *big, size_t nb, char *small, size_t ns, const char
       snprintf(small, ns, "%s", date);
       break;
     case VIEW_DATE:
-      snprintf(big, nb, "%d %s", t.tm_mday, MONTHS[t.tm_mon]);
-      snprintf(small, ns, "%s %d", DAYS[t.tm_wday], 1900 + t.tm_year);
+      oledDate(big, nb, "@date_big", "{dd} {mon}", t);
+      oledDate(small, ns, "@date_small", "{day} {year}", t);
       break;
     case VIEW_BATTERY: {
       uint32_t mv = batteryMilliVolts();
       snprintf(big, nb, "%u%%", (unsigned)batteryPercent(mv));
-      snprintf(small, ns, "Battery %.2f V%s", mv / 1000.0f, isCharging() ? ", charging" : "");
+      oledPrintf(small, ns, isCharging() ? "Battery %.2f V, charging" : "Battery %.2f V", mv / 1000.0f);
       break;
     }
     case VIEW_STOPWATCH: {
       int64_t ms = stopwatchMs();
       snprintf(big, nb, "%02d:%02d.%d", (int)(ms / 60000), (int)(ms / 1000 % 60), (int)(ms / 100 % 10));
-      snprintf(small, ns, "%s", swRunning ? "Stopwatch running" : "Stopwatch");
+      oledPrintf(small, ns, swRunning ? "Stopwatch running" : "Stopwatch");
       break;
     }
     case VIEW_TIMER: {
       long sec = timerEndMs ? (long)((timerEndMs - nowMs() + 999) / 1000) : (long)settings.timer_s;
       snprintf(big, nb, "%02ld:%02ld", sec / 60, sec % 60);
-      snprintf(small, ns, "%s", timerEndMs ? "Timer running" : "Timer: press SET to start");
+      oledPrintf(small, ns, timerEndMs ? "Timer running" : "Timer: press SET to start");
       break;
     }
     case VIEW_COUNTER:
       snprintf(big, nb, "%d", (int)tally);
-      snprintf(small, ns, "Tally");
+      oledPrintf(small, ns, "Tally");
       break;
     case VIEW_DICE:
       if (lastRoll) snprintf(big, nb, "%d", (int)lastRoll);
       else snprintf(big, nb, "?");
-      snprintf(small, ns, "Dice, %d sides", (int)settings.dice);
+      oledPrintf(small, ns, "Dice, %d sides", (int)settings.dice);
       break;
     case VIEW_PERIOD: {
       long left = secondsToNextBell(false);
-      if (left < 0) { snprintf(big, nb, "--"); snprintf(small, ns, "No more bells"); break; }
+      if (left < 0) { snprintf(big, nb, "--"); oledPrintf(small, ns, "No more bells"); break; }
       if (left >= 3600) snprintf(big, nb, "%ld:%02ld:%02ld", left / 3600, left / 60 % 60, left % 60);
       else snprintf(big, nb, "%02ld:%02ld", left / 60, left % 60);
-      snprintf(small, ns, "Until the next bell");
+      oledPrintf(small, ns, "Until the next bell");
       break;
     }
     case VIEW_MESH:
-      if (!settings.mesh) { snprintf(big, nb, "Off"); snprintf(small, ns, "Watch-to-watch is off"); }
-      else { snprintf(big, nb, "%d", (int)meshPeerCount()); snprintf(small, ns, "Watches nearby"); }
+      if (!settings.mesh) { oledPrintf(big, nb, "Off"); oledPrintf(small, ns, "Watch-to-watch is off"); }
+      else { snprintf(big, nb, "%d", (int)meshPeerCount()); oledPrintf(small, ns, "Watches nearby"); }
       break;
     case VIEW_TEMP: case VIEW_HUMIDITY: case VIEW_PRESSURE: {
-      if (!envNow.ok) { snprintf(big, nb, "--"); snprintf(small, ns, "No sensor on the socket"); break; }
+      if (!envNow.ok) { snprintf(big, nb, "--"); oledPrintf(small, ns, "No sensor on the socket"); break; }
       float temp = settings.fahrenheit ? envNow.tempC * 9 / 5 + 32 : envNow.tempC;
       if (v == VIEW_TEMP) snprintf(big, nb, "%.1f" DEGREE "%c", temp, unit);
       else if (v == VIEW_HUMIDITY && envNow.hasHumidity) snprintf(big, nb, "%.0f%%", envNow.humidity);
       else if (v == VIEW_HUMIDITY) snprintf(big, nb, "--");
       else snprintf(big, nb, "%.0f hPa", envNow.hPa);
       if (envNow.hasHumidity)
-        snprintf(small, ns, "%.1f" DEGREE "%c  %.0f%% humidity  %.0f hPa", temp, unit, envNow.humidity, envNow.hPa);
-      else snprintf(small, ns, "%.1f" DEGREE "%c  %.0f hPa", temp, unit, envNow.hPa);
+        oledPrintf(small, ns, "%.1f" DEGREE "%c  %.0f%% humidity  %.0f hPa", temp, unit, envNow.humidity, envNow.hPa);
+      else oledPrintf(small, ns, "%.1f" DEGREE "%c  %.0f hPa", temp, unit, envNow.hPa);
       break;
     }
     case VIEW_TUNER: {
       static const char *const NOTES[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
       if (!pitchNow.ok) {
-        snprintf(big, nb, "Tuner");
-        snprintf(small, ns, "Play a note (A4 = %u Hz)", (unsigned)settings.tune_a4);
+        oledPrintf(big, nb, "Tuner");
+        oledPrintf(small, ns, "Play a note (A4 = %u Hz)", (unsigned)settings.tune_a4);
         break;
       }
       snprintf(big, nb, "%s%d %+d", NOTES[pitchNow.note % 12], (int)pitchNow.octave, (int)pitchNow.cents);
       snprintf(small, ns, "%.1f Hz  %s", pitchNow.hz,
-               abs(pitchNow.cents) <= 5 ? "in tune" : (pitchNow.cents < 0 ? "flat: tighten" : "sharp: loosen"));
+               oledTr(abs(pitchNow.cents) <= 5 ? "in tune" : (pitchNow.cents < 0 ? "flat: tighten" : "sharp: loosen")));
       break;
     }
     case VIEW_METRONOME:
       snprintf(big, nb, "%u bpm", (unsigned)settings.bpm);
-      snprintf(small, ns, "%s", metroOn ? "Metronome on" : "Metronome: press SET");
+      oledPrintf(small, ns, metroOn ? "Metronome on" : "Metronome: press SET");
       break;
     case VIEW_WEATHER:
       *icon = wxFresh() ? wxIcon(wx.code, wx.isDay) : "cloud";
-      if (!wxConfigured()) { snprintf(big, nb, "Weather"); snprintf(small, ns, "Set a place in Watch Studio"); break; }
-      if (!wxFresh()) { snprintf(big, nb, "--"); snprintf(small, ns, "Hold SET to fetch the weather"); break; }
+      if (!wxConfigured()) { oledPrintf(big, nb, "Weather"); oledPrintf(small, ns, "Set a place in Watch Studio"); break; }
+      if (!wxFresh()) { snprintf(big, nb, "--"); oledPrintf(small, ns, "Hold SET to fetch the weather"); break; }
       snprintf(big, nb, "%d" DEGREE "%c", wxDegrees(wx.temp), unit);
       if (wx.high != WX_NONE && wx.low != WX_NONE)
-        snprintf(small, ns, "%s, high %d low %d, rain %u%%", wxPhrase(wx.code), wxDegrees(wx.high),
+        oledPrintf(small, ns, "%s, high %d low %d, rain %u%%", oledTr(wxPhrase(wx.code)), wxDegrees(wx.high),
                  wxDegrees(wx.low), (unsigned)wx.rain);
-      else snprintf(small, ns, "%s", wxPhrase(wx.code));
+      else snprintf(small, ns, "%s", oledTr(wxPhrase(wx.code)));
       break;
     case VIEW_APP: {
       int8_t idx = appIndex();
@@ -822,7 +869,7 @@ static void oledCompose(char *big, size_t nb, char *small, size_t ns, const char
       } else if (app.type == APP_SEQUENCE && seqApp == idx) {
         long sec = (long)((seqEndMs - nowMs() + 999) / 1000);
         snprintf(big, nb, "%02ld:%02ld", sec / 60, sec % 60);
-        snprintf(small, ns, "%s: step %u of %u", app.title, (unsigned)seqStep + 1, (unsigned)app.n);
+        oledPrintf(small, ns, "%s: step %u of %u", app.title, (unsigned)seqStep + 1, (unsigned)app.n);
       } else if (app.type == APP_PICKER && pickApp == idx && pickLast >= 0) {
         *icon = "star";
         if (app.n && pickLast < app.n && app.items[pickLast].label[0]) snprintf(big, nb, "%s", app.items[pickLast].label);
@@ -831,12 +878,12 @@ static void oledCompose(char *big, size_t nb, char *small, size_t ns, const char
       } else if (app.type == APP_COUNTDOWN && timeValid()) {
         *icon = "calendar";
         long left = (long)(app.date - time(nullptr));
-        if (left <= 0) snprintf(big, nb, "Done");
-        else snprintf(big, nb, "%ld days", (left + 86399) / 86400);
+        if (left <= 0) oledPrintf(big, nb, "Done");
+        else oledPrintf(big, nb, "%ld days", (left + 86399) / 86400);
         snprintf(small, ns, "%s", app.title);
       } else {
         snprintf(big, nb, "%s", app.title);
-        snprintf(small, ns, "Press SET");
+        oledPrintf(small, ns, "Press SET");
       }
       break;
     }
@@ -897,19 +944,16 @@ static void oledBinary(int n, int bits, char *out, size_t sz) {
 // The value of a {field} in a screen design. false = no such field (it then shows as typed).
 // The full list is in docs/OLED_SCREENS.md; keep it and Watch Studio's demo values in step.
 static bool oledField(const char *k, char *out, size_t n) {
-  static const char *const DAYS[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
-  static const char *const MONTHS[12] = { "January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December" };
   static uint32_t frame = 0xFFFFFFFF;
-  static char big[24], small[100];
+  static char big[48], small[160];
   static const char *icon = "";
   static struct tm t;
   if (frame != oledFrame) {                          // once per picture
     frame = oledFrame;
     localNow(t);
     if (setMode) {
-      snprintf(big, sizeof(big), "Set");
-      snprintf(small, sizeof(small), "SET changes, MODE moves on, hold MODE saves");
+      oledPrintf(big, sizeof(big), "Set");
+      oledPrintf(small, sizeof(small), "SET changes, MODE moves on, hold MODE saves");
       icon = "pencil";
     } else if (millis() < overlayUntil) {
       snprintf(big, sizeof(big), "%s", overlay);
@@ -938,18 +982,18 @@ static bool oledField(const char *k, char *out, size_t n) {
   else if (IS("hh")) { if (tv) snprintf(out, n, "%02d", settings.h24 ? t.tm_hour : (t.tm_hour % 12 ? t.tm_hour % 12 : 12)); }
   else if (IS("mm")) { if (tv) snprintf(out, n, "%02d", t.tm_min); }
   else if (IS("ss")) { if (tv) snprintf(out, n, "%02d", t.tm_sec); }
-  else if (IS("ampm")) { if (tv && !settings.h24) snprintf(out, n, "%s", t.tm_hour >= 12 ? "PM" : "AM"); }
+  else if (IS("ampm")) { if (tv && !settings.h24) snprintf(out, n, "%s", oledTr(t.tm_hour >= 12 ? "PM" : "AM")); }
   else if (IS("sec_pct")) { if (tv) snprintf(out, n, "%d", t.tm_sec * 100 / 60); }
-  else if (IS("day")) { if (tv) snprintf(out, n, "%s", DAYS[t.tm_wday]); }
-  else if (IS("dy")) { if (tv) snprintf(out, n, "%.3s", DAYS[t.tm_wday]); }
+  else if (IS("day")) { if (tv) snprintf(out, n, "%s", oledName('d', t.tm_wday)); }
+  else if (IS("dy")) { if (tv) snprintf(out, n, "%s", oledName('s', t.tm_wday)); }
   else if (IS("dd")) { if (tv) snprintf(out, n, "%d", t.tm_mday); }
-  else if (IS("mon")) { if (tv) snprintf(out, n, "%.3s", MONTHS[t.tm_mon]); }
-  else if (IS("month")) { if (tv) snprintf(out, n, "%s", MONTHS[t.tm_mon]); }
+  else if (IS("mon")) { if (tv) snprintf(out, n, "%s", oledName('n', t.tm_mon)); }
+  else if (IS("month")) { if (tv) snprintf(out, n, "%s", oledName('m', t.tm_mon)); }
   else if (IS("year")) { if (tv) snprintf(out, n, "%d", 1900 + t.tm_year); }
-  else if (IS("date")) { if (tv) snprintf(out, n, "%.3s %d %.3s", DAYS[t.tm_wday], t.tm_mday, MONTHS[t.tm_mon]); }
+  else if (IS("date")) { if (tv) oledDate(out, n, "@date", "{dy} {dd} {mon}", t); }
   else if (IS("tick")) { if ((millis() / 1000) & 1) snprintf(out, n, "1"); }            // every other second
   else if (IS("blink")) { if (millis() % 7000 < 450) snprintf(out, n, "1"); }          // a short blink every 7 s
-  else if (IS("greet")) { if (tv) snprintf(out, n, "Good %s", t.tm_hour < 12 ? "morning" : t.tm_hour < 17 ? "afternoon" : "evening"); }
+  else if (IS("greet")) { if (tv) snprintf(out, n, "%s", oledTr(t.tm_hour < 12 ? "Good morning" : t.tm_hour < 17 ? "Good afternoon" : "Good evening")); }
   else if (!strncmp(k, "hh_", 3) || !strncmp(k, "mm_", 3)) {
     if (!tv) return true;
     bool hr = k[0] == 'h';
@@ -965,7 +1009,7 @@ static bool oledField(const char *k, char *out, size_t n) {
   else if (IS("charging")) snprintf(out, n, "%d", isCharging() ? 1 : 0);
   else if (IS("unit")) snprintf(out, n, "%c", unit);
   else if (IS("wx_temp")) { if (wxFresh()) snprintf(out, n, "%d" DEGREE "%c", wxDegrees(wx.temp), unit); }
-  else if (IS("wx")) { if (wxFresh()) snprintf(out, n, "%s", wxPhrase(wx.code)); }
+  else if (IS("wx")) { if (wxFresh()) snprintf(out, n, "%s", oledTr(wxPhrase(wx.code))); }
   else if (IS("wx_icon")) snprintf(out, n, "%s", wxFresh() ? wxIcon(wx.code, wx.isDay) : "cloud");
   else if (IS("hi")) { if (wxFresh() && wx.high != WX_NONE) snprintf(out, n, "%d", wxDegrees(wx.high)); }
   else if (IS("lo")) { if (wxFresh() && wx.low != WX_NONE) snprintf(out, n, "%d", wxDegrees(wx.low)); }
