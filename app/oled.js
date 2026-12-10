@@ -83,21 +83,77 @@ const OLED = (() => {
       }
   }
 
+  // ----------------------------------------------------------- glyph pack
+  // Characters beyond ASCII come from a glyph pack (GNU Unifont glyphs, format in
+  // tools/oled/build_unifont.py): on the watch the few it needs, saved in
+  // /oled/_lang.json; in Studio the whole of app/unifont.bin. Same glyphs, same pixels.
+  let G = { idx: new Uint8Array(0), bits: new Uint8Array(0), off: new Uint32Array(0), n: 0 };
+  // bytes: a Uint8Array in pack format. Returns false (and uses no pack) if it is not one.
+  function setGlyphs(bytes) {
+    G = { idx: new Uint8Array(0), bits: new Uint8Array(0), off: new Uint32Array(0), n: 0 };
+    if (!bytes || bytes.length < 6 || String.fromCharCode(...bytes.subarray(0, 4)) !== "WGP1") return false;
+    const n = bytes[4] | bytes[5] << 8;
+    if (!n || 6 + 4 * n > bytes.length) return false;
+    const idx = bytes.subarray(6, 6 + 4 * n), off = new Uint32Array(n);
+    let at = 0;
+    for (let i = 0; i < n; i++) {
+      const cp = idx[i * 4] | idx[i * 4 + 1] << 8, w = idx[i * 4 + 2] & 0x7F;
+      if ((w !== 8 && w !== 16) || (i && cp <= (idx[i * 4 - 4] | idx[i * 4 - 3] << 8))) return false;
+      off[i] = at;
+      at += w * 2;
+    }
+    if (6 + 4 * n + at > bytes.length) return false;
+    G = { idx, bits: bytes.subarray(6 + 4 * n), off, n };
+    return true;
+  }
+  function gFind(cp) {
+    let lo = 0, hi = G.n - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1, v = G.idx[mid * 4] | G.idx[mid * 4 + 1] << 8;
+      if (v === cp) return mid;
+      if (v < cp) lo = mid + 1; else hi = mid - 1;
+    }
+    return -1;
+  }
+  // The glyph-pack part of a pack: these code points only, in the same format (what goes on the watch).
+  function subsetGlyphs(cps) {
+    const want = [...new Set(cps)].map(gFind).filter(i => i >= 0).sort((a, b) => a - b);
+    let size = 6 + 4 * want.length;
+    for (const i of want) size += (G.idx[i * 4 + 2] & 0x7F) * 2;
+    const out = new Uint8Array(size);
+    out.set([87, 71, 80, 49, want.length & 0xFF, want.length >> 8]);
+    let p = 6 + 4 * want.length;
+    want.forEach((i, k) => {
+      out.set(G.idx.subarray(i * 4, i * 4 + 4), 6 + 4 * k);
+      const len = (G.idx[i * 4 + 2] & 0x7F) * 2;
+      out.set(G.bits.subarray(G.off[i], G.off[i] + len), p);
+      p += len;
+    });
+    return out;
+  }
+
   // ----------------------------------------------------------------- text
-  // Text becomes a list of codes: printable ASCII, DEG for '°', '?' for anything else.
+  // Text becomes a list of code points: printable ASCII, DEG for '°', glyph-pack
+  // characters, '?' for anything else.
   function codes(s) {
     const out = [];
     for (const ch of s) {
       if (out.length >= 160) break;                 // OLED_MAXC on the watch
       const c = ch.codePointAt(0);
-      out.push(c === 0xB0 ? DEG : c >= 32 && c <= 126 ? c : 63);
+      out.push(c === 0xB0 ? DEG : c >= 32 && c <= 126 ? c : c > 126 && c <= 0xFFFF && gFind(c) >= 0 ? c : 63);
     }
     return out;
   }
+  const isPack = c => c > 126 && c !== DEG;
   const glyph = (f, c) => f.glyphs.subarray((c - f.first) * 6, (c - f.first) * 6 + 6);   // offset, w, h, xAdvance, xOffset, yOffset
   const capOf = f => f.classic ? 7 : -glyph(f, 72)[5];
   const degR = f => { const cap = capOf(f); return cap >= 24 ? 3 : cap >= 16 ? 2 : 1; };
+  const uniS = f => capOf(f) >= 24 ? 2 : 1;         // pack glyphs are doubled next to the big fonts
   function adv(f, c) {
+    if (isPack(c)) {
+      const i = gFind(c), fl = i < 0 ? 0x80 : G.idx[i * 4 + 2];
+      return fl & 0x80 ? 0 : (fl & 0x7F) * uniS(f);
+    }
     if (f.classic) return 6;
     if (c === DEG) return 2 * degR(f) + 3;
     return c >= f.first && c <= f.last ? glyph(f, c)[3] : 0;
@@ -105,7 +161,17 @@ const OLED = (() => {
   function width(f, cs) { let w = 0; for (const c of cs) w += adv(f, c); return w; }
   function drawText(g, f, cs, x, y, col) {
     for (const c of cs) {
-      if (f.classic) {
+      if (isPack(c)) {
+        const i = gFind(c);
+        if (i >= 0) {
+          const fl = G.idx[i * 4 + 2], w = fl & 0x7F, bw = w >> 3, s = uniS(f);
+          const xo = (G.idx[i * 4 + 3] << 24) >> 24, left = x + xo * s, top = y - 14 * s, o = G.off[i];
+          for (let r = 0; r < 16; r++) for (let xx = 0; xx < w; xx++)
+            if (G.bits[o + r * bw + (xx >> 3)] & (0x80 >> (xx & 7))) {
+              if (s === 2) fillRect(g, left + xx * 2, top + r * 2, 2, 2, col); else px(g, left + xx, top + r, col);
+            }
+        }
+      } else if (f.classic) {
         const k = c === DEG ? 0xF8 : c;
         for (let i = 0; i < 5; i++) {
           let bits = f.bitmap[k * 5 + i];
@@ -299,7 +365,7 @@ const OLED = (() => {
   return {
     FONTS: FONTS.map(f => f.name), ICON_NAMES: [...new Set(Object.keys(ICONS).map(k => k.split("@")[0]))].sort(),
     hasIcon: (name, size) => !!ICONS[name + "@" + size], BUILTIN: A.builtin,
-    STARTERS: A.starters || {}, ART: A.art || {}, render, paint, toBytes, fromBytes, toB64, b64, dither, bounds, expand,
+    STARTERS: A.starters || {}, ART: A.art || {}, setGlyphs, subsetGlyphs, hasGlyph: cp => gFind(cp) >= 0, render, paint, toBytes, fromBytes, toB64, b64, dither, bounds, expand,
   };
 })();
 if (typeof module !== "undefined") module.exports = OLED;

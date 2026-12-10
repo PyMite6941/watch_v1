@@ -14,6 +14,7 @@ on:
       - firmware/watch_v1/oled_assets.h
       - app/oled.js
       - app/oled-assets.js
+      - app/unifont.bin
       - tools/oled/**
       - .github/workflows/oled-parity.yml
   push:
@@ -21,6 +22,7 @@ on:
     paths:
       - firmware/watch_v1/oled_render.h
       - app/oled.js
+      - app/unifont.bin
       - tools/oled/**
 
 permissions:

@@ -103,6 +103,48 @@ Elecrow makes both the boards ([PCB](https://www.elecrow.com/pcb-manufacturing.h
 3. Put the same files into JLCPCB / JLC3DP with Thailand as the country and compare the **totals with shipping**: for one small parcel, shipping decides it, not the board price.
 
 
+## Getting a whole watch to ฿300
+
+**Target: about ฿300 a watch, screen included.** Checked 10 December 2026. Thai shop prices are from the shops' own pages (Lazada showed a robot check, so it is not used here). AliExpress and Alibaba figures are in US dollars, converted at **฿33 per US$ (assumed, check the day's rate)**. Rows marked *estimate* have no listing behind them yet: get a real price before relying on them.
+
+| Part | Cheapest Thai shop found | Overseas | Budget per watch |
+|---|---|---|---|
+| ESP32-C3 SuperMini | ฿80 ([mcucity](https://www.mcucity.com/product/4437/esp32-c3-super-mini-wifibluetooth-5-0-module-2)); ฿110–160 elsewhere ([Ortech](https://www.ortech-online.com/product/2594/cb020-%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94-esp32-c3-%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%9A%E0%B8%B1%E0%B8%94%E0%B8%81%E0%B8%A3%E0%B8%B5%E0%B8%82%E0%B8%B2-esp32-super-mini-wifi-bluetooth-board-esp-32), [ArtronShop](https://www.artronshop.co.th/product/601/esp32-c3-super-mini-%E0%B8%9A%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%94-esp32-c3-%E0%B8%88%E0%B8%B4%E0%B9%8B%E0%B8%A7)) | about $1.14–4 on AliExpress ([atomic14 roundup](https://www.atomic14.com/esp32/boards/esp32-c3-supermini/)) | **฿60** |
+| 0.91" OLED 128×32 | ฿53 ([mcucity](https://www.mcucity.com/product/2117/oled-0-91-inch-128x32-i2c-white-module-ssd1306)) | $0.99–1.09 (table above) | **฿40** |
+| Li-Po 3.7 V ~150 mAh with protection | ฿29 on Shopee (April 2025, size not stated; [ThaiPick](https://thaipick.com/product/shopee/5273164)) | 5-pack ≈ $1.82 each ([AliExpress](http://www.aliexpress.com/store/product/5pcs-lot-Rechargeable-Li-Polymer-Battery-LIPO-3-7v-150mah-Li-Po-2C-51-Discharging-Current/924810_32498196058.html)) | **฿35** |
+| TP4056 USB-C charger board + 12 kΩ resistor | ฿8 ([mcucity](https://www.mcucity.com/product/4203/type-c-5v-1a-18650-tp4056-lithium-battery-charger-module-charging-board-with-protection-dual-functio-2)) | — | **฿9** |
+| DS3231 clock module, small Raspberry Pi type | ฿55 ([mcucity](https://www.mcucity.com/product/2741/ds3231sn-real-time-clock-module-for-raspberry-pi)) | $1.09–2.73 ([AliExpress](https://www.aliexpress.com/item/1005001875764383.html)) | **฿0 or ฿55**, see below |
+| 0.56" 4-digit display, common cathode | not found | RM 3.90 ≈ ฿28 ([Einstronic](https://einstronic.com/product/7-segment-display-tube-0-56-4-digit-clock-common-cathode/)); $0.33 wholesale | **฿15** *estimate* |
+| 2 × 74HC595 | not looked up | — | **฿10** *estimate* |
+| Coin motor 10 mm | not found | $0.20–0.28 in 100s ([Alibaba](https://www.alibaba.com/showroom/1027-coin-vibration-motor.html)), $0.99 in 100s ([NFP](https://nfpshop.com/product/10mm-coin-vibration-motor-2-7mm-type-model-nfp-c1027-coin-vibration-motor)) | **฿10** *estimate* |
+| Transistors, diodes, resistors, capacitors, LDR, RGB LED (packs of 100) | not looked up | — | **฿15** *estimate* |
+| 2 tall switches, 2×3 socket, headers, 4 screws, wire | not looked up | — | **฿15** *estimate* |
+| Watch board + Screen Pack strip, 10 of each in one parcel | — | "$2 for 5" each; shipping to Thailand not published ([JLCPCB](https://jlcpcb.com/)) | **฿60** *estimate: boards ฿25 + shipping and 7% VAT shared out* |
+| Printed base, lid, LED dome, spacer, screen clip in PETG | PETG ฿229–245 a kg ([Happy3D](https://www.happy3d-thailand.com/category/33/hytech-filament-1-75mm-1-kg-3kg/hytech-petg-1kg), [Print3DPro](https://www.print3dpro.net/product/3748/kingroon-petg-3d-printer-filament-1-75mm-1kg-high-quality-toughness-3d-printing-material-standard)) | — | **฿10** (25.6 cm³ solid, about 20–30 g printed, plus a failed print or two) |
+| Strap | not found | — | **฿5** printed in TPU, or **฿25** *estimate* for a cheap nylon strap |
+
+**Totals, per watch, for a batch of 10:**
+
+| Build | Total |
+|---|---|
+| Everything above, no clock module, printed strap | **about ฿285** |
+| The same with a nylon strap | about ฿305 |
+| With the DS3231 clock module | about ฿340–360 |
+| SuperMini, OLED and DS3231 from the Thai shops above (฿80, ฿53, ฿55), the rest as budgeted | about ฿375–395 |
+
+So **฿300 is reachable**, but only with all of these:
+
+1. **Skip the DS3231 module (−฿55).** The firmware already works without it: the watch re-syncs over Wi-Fi every 3 hours (`resync_h`), at about 0.1 mAh a sync, under 1 mAh a day from a 150 mAh cell. The cost: the time can drift by a minute or so between syncs, and a watch that cannot reach Wi-Fi keeps drifting. Keep the module only for a teacher whose bell schedule must be exact, or who has no usable Wi-Fi.
+2. **Buy the SuperMini, OLED, battery, display and motors from AliExpress in one parcel**, in 10-packs. Thailand adds 7% VAT to every parcel since 1 January 2026, so one parcel, not five. Thai shops cost ฿20–40 more per watch but arrive in days.
+3. **Print the case yourself in PETG** (about ฿10). Ordered resin prints can cost up to about $8 (฿260) a watch ([ORDERING.md](ORDERING.md)), which alone would break the budget.
+4. **Order 10 watch boards and 10 strips in one PCB parcel.** Shipping is the biggest unknown here, and on a 5-board order it can cost more than the boards.
+5. **Print a TPU strap**, or buy nylon straps in a 10-pack.
+
+**Ideas that would save more, but need design work first:**
+
+- A 32.768 kHz crystal on the processor's own clock pins (about ฿2) could replace the clock module and keep time to a few seconds a day. On the SuperMini those pins are GPIO0 and GPIO1, which the battery and light sensors use now, so it needs a board revision and a firmware test.
+- Panelising the Screen Pack strip into the watch board's order would save one design lot and some parcel weight.
+
 ## Keeping it cheap
 
 1. **The Screen Pack is the cheapest way to give a teacher something new:** about $1.50 a module, and the clock faces, schedules and pictures cost nothing more.
