@@ -29,6 +29,9 @@ int main(int argc, char **argv) {
   static uint8_t buf[256 * 256 / 8];
   for (JsonObjectConst c : doc.as<JsonArrayConst>()) {
     fields = c["fields"];
+    static uint8_t pack[64 * 1024];
+    const char *gl = c["glyphs"] | "";
+    oledGlyphsSet(*gl ? pack : nullptr, *gl ? oB64(gl, pack, sizeof(pack)) : 0);
     OledG g = { c["w"] | 128, c["h"] | 32, buf };
     oledRender(c["design"], field, g);
     size_t n = ((g.w + 7) >> 3) * g.h;

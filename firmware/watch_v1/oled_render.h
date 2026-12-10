@@ -27,6 +27,7 @@ static const GFXfont *const OLED_FONTS[] = {
 #define OLED_DEG    0xB0       // the degree sign, after UTF-8 decoding
 #define OLED_MAXC   160        // longest text, in characters
 #define OLED_LINES  8          // most wrapped lines
+#define OLED_VALLEN 200        // longest field value, in bytes (UTF-8)
 
 // Looks up a field ("time", "batt", ...) for {name} in text. false = unknown field.
 typedef bool (*OledFieldFn)(const char *name, char *out, size_t n);
@@ -110,10 +111,55 @@ static void oBitmap(OledG &g, int x, int y, const uint8_t *data, int w, int h, i
     }
 }
 
-// ----------------------------------------------------------------- text
-struct OledText { uint8_t c[OLED_MAXC + 2]; int n; };   // +2: room for the ".." of a cut line
+// ----------------------------------------------------------- glyph pack
+// Characters beyond ASCII (Thai, Chinese, accented letters...) come from a glyph
+// pack: GNU Unifont glyphs that Watch Studio picks for this watch and saves in
+// /oled/_lang.json ("g", base64). Format: tools/oled/build_unifont.py. Each glyph
+// is 16 px tall, 8 or 16 wide; a combining mark (Thai vowels and tone marks above
+// and below) takes no room and is drawn over the character before it.
+struct OledGlyphs { const uint8_t *idx, *bits; uint32_t *off; uint16_t n; };
+static OledGlyphs oledGlyphs = { nullptr, nullptr, nullptr, 0 };
 
-// UTF-8 -> codes: printable ASCII, OLED_DEG for the degree sign, '?' for anything else.
+// Uses `pack` (kept, not copied) if it is a sound pack. Returns false and uses no pack otherwise.
+static bool oledGlyphsSet(const uint8_t *pack, size_t len) {
+  free(oledGlyphs.off);
+  oledGlyphs = { nullptr, nullptr, nullptr, 0 };
+  if (!pack || len < 6 || memcmp(pack, "WGP1", 4)) return false;
+  uint16_t n = pack[4] | pack[5] << 8;
+  if (!n || 6 + 4ul * n > len) return false;
+  uint32_t *off = (uint32_t *)malloc(4ul * n);
+  if (!off) return false;
+  const uint8_t *idx = pack + 6;
+  uint32_t at = 0;
+  for (uint16_t i = 0; i < n; i++) {
+    uint16_t cp = idx[i * 4] | idx[i * 4 + 1] << 8;
+    uint8_t w = idx[i * 4 + 2] & 0x7F;
+    if ((w != 8 && w != 16) || (i && cp <= (uint16_t)(idx[i * 4 - 4] | idx[i * 4 - 3] << 8))) { free(off); return false; }
+    off[i] = at;
+    at += w * 2;
+  }
+  if (6 + 4ul * n + at > len) { free(off); return false; }
+  oledGlyphs = { idx, idx + 4ul * n, off, n };
+  return true;
+}
+static int oGFind(uint32_t cp) {
+  int lo = 0, hi = (int)oledGlyphs.n - 1;
+  while (lo <= hi) {
+    int mid = (lo + hi) >> 1;
+    uint16_t v = oledGlyphs.idx[mid * 4] | oledGlyphs.idx[mid * 4 + 1] << 8;
+    if (v == cp) return mid;
+    if (v < cp) lo = mid + 1; else hi = mid - 1;
+  }
+  return -1;
+}
+
+// ----------------------------------------------------------------- text
+// Codes are Unicode code points: printable ASCII and OLED_DEG are drawn with the
+// font; anything above 126 is a glyph-pack character.
+typedef uint16_t OledCode;
+struct OledText { OledCode c[OLED_MAXC + 2]; int n; };   // +2: room for the ".." of a cut line
+
+// UTF-8 -> codes: printable ASCII, OLED_DEG for the degree sign, a glyph-pack character, '?' for anything else.
 static void oCodes(const char *s, OledText &t) {
   t.n = 0;
   const uint8_t *p = (const uint8_t *)s;
@@ -122,22 +168,41 @@ static void oCodes(const char *s, OledText &t) {
     int more = cp >= 0xF0 ? 3 : cp >= 0xE0 ? 2 : cp >= 0xC0 ? 1 : 0;
     if (cp >= 0x80) cp &= more == 3 ? 0x07 : more == 2 ? 0x0F : 0x1F;
     while (more-- && (*p & 0xC0) == 0x80) cp = (cp << 6) | (*p++ & 0x3F);
-    t.c[t.n++] = cp == 0xB0 ? OLED_DEG : (cp >= 32 && cp <= 126) ? (uint8_t)cp : '?';
+    t.c[t.n++] = cp == 0xB0 ? OLED_DEG : (cp >= 32 && cp <= 126) ? (OledCode)cp
+               : (cp > 126 && cp <= 0xFFFF && oGFind(cp) >= 0) ? (OledCode)cp : '?';
   }
 }
+static bool oIsPack(OledCode c) { return c > 126 && c != OLED_DEG; }
 static const GFXglyph *oGlyph(const GFXfont *f, uint8_t c) { return &f->glyph[c - f->first]; }
 static int oCap(const GFXfont *f) { return f ? -(int)oGlyph(f, 'H')->yOffset : 7; }
 static int oDegR(const GFXfont *f) { int cap = oCap(f); return cap >= 24 ? 3 : cap >= 16 ? 2 : 1; }
-static int oAdv(const GFXfont *f, uint8_t c) {
+static int oUniS(const GFXfont *f) { return oCap(f) >= 24 ? 2 : 1; }   // pack glyphs are doubled next to the big fonts
+static int oAdv(const GFXfont *f, OledCode c) {
+  if (oIsPack(c)) {
+    int i = oGFind(c);
+    uint8_t fl = i < 0 ? 0x80 : oledGlyphs.idx[i * 4 + 2];
+    return fl & 0x80 ? 0 : (fl & 0x7F) * oUniS(f);
+  }
   if (!f) return 6;
   if (c == OLED_DEG) return 2 * oDegR(f) + 3;
   return c >= f->first && c <= f->last ? oGlyph(f, c)->xAdvance : 0;
 }
-static int oWidth(const GFXfont *f, const uint8_t *c, int n) { int w = 0; for (int i = 0; i < n; i++) w += oAdv(f, c[i]); return w; }
-static void oDrawText(OledG &g, const GFXfont *f, const uint8_t *cs, int n, int x, int y, int col) {
+static int oWidth(const GFXfont *f, const OledCode *c, int n) { int w = 0; for (int i = 0; i < n; i++) w += oAdv(f, c[i]); return w; }
+static void oDrawText(OledG &g, const GFXfont *f, const OledCode *cs, int n, int x, int y, int col) {
   for (int k = 0; k < n; k++) {
-    uint8_t c = cs[k];
-    if (!f) {
+    OledCode c = cs[k];
+    if (oIsPack(c)) {
+      int i = oGFind(c);
+      if (i >= 0) {
+        uint8_t fl = oledGlyphs.idx[i * 4 + 2];
+        int w = fl & 0x7F, bw = w >> 3, s = oUniS(f), left = x + (int8_t)oledGlyphs.idx[i * 4 + 3] * s, top = y - 14 * s;
+        const uint8_t *bm = oledGlyphs.bits + oledGlyphs.off[i];
+        for (int r = 0; r < 16; r++) for (int xx = 0; xx < w; xx++)
+          if (bm[r * bw + (xx >> 3)] & (0x80 >> (xx & 7))) {
+            if (s == 2) oFill(g, left + xx * 2, top + r * 2, 2, 2, col); else oPx(g, left + xx, top + r, col);
+          }
+      }
+    } else if (!f) {
       int ch = c == OLED_DEG ? 0xF8 : c;
       for (int i = 0; i < 5; i++) {
         uint8_t bits = pgm_read_byte(&OLED_CLASSIC_FONT[ch * 5 + i]);
@@ -161,7 +226,7 @@ static void oDrawText(OledG &g, const GFXfont *f, const uint8_t *cs, int n, int 
   }
 }
 static void oEllipsize(const GFXfont *f, OledText &t, int mw) {
-  static const uint8_t DOTS[2] = { '.', '.' };
+  static const OledCode DOTS[2] = { '.', '.' };
   int dots = oWidth(f, DOTS, 2);
   while (t.n && oWidth(f, t.c, t.n) + dots > mw) t.n--;
   t.c[t.n++] = '.';
@@ -173,9 +238,9 @@ static bool oWrap(const GFXfont *f, const OledText &cs, int mw, int lines, OledT
   int at = 0, end = cs.n;
   while (at < end && cs.c[at] == ' ') at++;                       // trimStart
   while (at < end && count < lines) {
-    const uint8_t *rest = cs.c + at;
+    const OledCode *rest = cs.c + at;
     int len = end - at;
-    if (oWidth(f, rest, len) <= mw) { memcpy(out[count].c, rest, len); out[count++].n = len; at = end; break; }
+    if (oWidth(f, rest, len) <= mw) { memcpy(out[count].c, rest, len * sizeof(OledCode)); out[count++].n = len; at = end; break; }
     int n = 0, w = 0;
     while (n < len && w + oAdv(f, rest[n]) <= mw) { w += oAdv(f, rest[n]); n++; }
     if (n == 0) n = 1;
@@ -187,7 +252,7 @@ static bool oWrap(const GFXfont *f, const OledText &cs, int mw, int lines, OledT
     }
     int k = cut;
     while (k > 0 && rest[k - 1] == ' ') k--;                      // trimEnd
-    memcpy(out[count].c, rest, k);
+    memcpy(out[count].c, rest, k * sizeof(OledCode));
     out[count++].n = k;
     at += cut;
     while (at < end && cs.c[at] == ' ') at++;                     // trimStart
@@ -201,7 +266,7 @@ static bool oWrap(const GFXfont *f, const OledText &cs, int mw, int lines, OledT
 // "{time} left" -> "10:25 left". Unknown fields stay as written, so a typo shows.
 static void oExpand(const char *s, OledFieldFn field, char *out, size_t n) {
   size_t o = 0;
-  char name[24], val[100];
+  char name[24], val[OLED_VALLEN];
   while (*s && o + 1 < n) {
     if (*s == '{') {
       const char *e = s + 1;
@@ -233,7 +298,7 @@ static bool oShown(JsonVariantConst item, OledFieldFn field) {
   const char *cond = oStr(item["if"]);
   if (!*cond) return true;
   bool neg = cond[0] == '!';
-  char val[100] = "";
+  char val[OLED_VALLEN] = "";
   bool known = field(neg ? cond + 1 : cond, val, sizeof(val));
   bool on = known && val[0] && strcmp(val, "0") != 0;
   return neg ? !on : on;
@@ -272,7 +337,7 @@ static void oDrawItem(OledG &g, JsonVariantConst it, OledFieldFn field) {
   const char *k = oStr(it["k"]);
   int x = oNum(it["x"], 0), y = oNum(it["y"], 0), c = oNum(it["c"], 1) ? 1 : 0;
   if (!strcmp(k, "text")) {
-    static char s[OLED_MAXC * 2];
+    static char s[OLED_MAXC * 4];
     static OledText cs, lines[OLED_LINES];
     oExpand(oStr(it["s"]), field, s, sizeof(s));
     if (oTruthy(it["u"])) for (char *p = s; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;

@@ -222,6 +222,16 @@ static String linkHandle(const String &line, bool &trusted) {
       f.seek(offset);
       char buf[401];
       size_t n = f.readBytes(buf, 400);
+      // Never end a piece inside a UTF-8 character (Thai, Chinese...): the rest comes next time.
+      if (offset + n < f.size()) {
+        size_t i = n;
+        while (i > 0 && i + 4 > n && ((uint8_t)buf[i - 1] & 0xC0) == 0x80) i--;    // back to the last character's first byte
+        if (i > 0) {
+          uint8_t lead = buf[i - 1];
+          size_t len = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+          if (i - 1 + len > n) n = i - 1;
+        }
+      }
       buf[n] = 0;
       out["ok"] = true;
       out["data"] = buf;

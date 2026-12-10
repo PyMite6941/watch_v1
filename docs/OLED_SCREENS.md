@@ -29,6 +29,36 @@ Each is an ordinary design: pick one, change anything, save. The pictures travel
 
 To go back to a built-in design, remove the file in **Screens**. Designs are ordinary files in `/oled/` on the watch, so **Backup** includes them, and a design downloaded from one Studio can be opened in another.
 
+## Languages
+
+The OLED can show its words in another language: **Settings › OLED language** (the row appears once an OLED is chosen), then **Save settings to the watch**. It changes only the OLED: the four LED digits cannot draw other alphabets and stay as they are.
+
+Built in: English, ไทย (Thai), 中文 (Chinese, simplified), 日本語 (Japanese), 한국어 (Korean), Español, Français, Deutsch, Tiếng Việt. The language changes day and month names, the date order, AM/PM, the greeting, weather words, and every label the watch writes itself ("Until the next bell", "Battery 3.98 V"…). Ready-made screens picked in **New screen** come with their own words translated too.
+
+**Your own text in any language** works whatever the language setting: type Thai, Chinese or anything else into a screen design, an app or the watch's name, and Studio puts the characters on the watch when you save.
+
+How it works:
+
+- The OLED's fonts only have English letters. For everything else Studio carries **GNU Unifont** (`app/unifont.bin`, about 770 kB, built by `tools/oled/build_unifont.py`): 16-pixel bitmap letters for almost every script.
+- On every save (settings, a screen, an app, *Try on the watch*) Studio collects every character beyond ASCII that the watch may need to show, takes just those letters from Unifont and writes them, with the language's words, to **`/oled/_lang.json`**. A typical language is 100–300 letters, 5–15 kB. If nothing has changed, the file is not sent again.
+- Unifont letters are 16 px tall, so they suit the 9 pt and 12 pt fonts. Next to the 18 and 24 pt fonts they are drawn twice the size. Thai vowels and tone marks stack over the letter before them.
+- Limit: 48 kB of letters (about 1,500 Chinese characters), plenty for screens and apps.
+
+`/oled/_lang.json`:
+
+```json
+{"lang": "th", "h": "9f3a…", "w": {"d1": "วันจันทร์", "Until the next bell": "อีกนานเท่าไรถึงออด", "@date": "{dy} {dd} {mon}"}, "g": "V0dQMS…"}
+```
+
+| Key | Meaning |
+|---|---|
+| `lang` | Which language Studio chose |
+| `h` | A checksum, so Studio can tell the watch's file is already up to date |
+| `w` | English → this language. `d0`–`d6` days (Sunday first), `s0`–`s6` short days, `m0`–`m11` months, `n0`–`n11` short months, `@date` / `@date_long` / `@date_big` / `@date_small` date patterns using `{day} {dy} {dd} {mon} {month} {year}` in any order. Every other key is the exact English text or printf format the firmware uses. A translated format must keep the same `%` conversions in the same order, or the watch uses the English one |
+| `g` | The glyph pack, base64. Format in `tools/oled/build_unifont.py` |
+
+To add a language, copy a block in `app/oled-lang.js` and translate it: no firmware change needed.
+
 ## Which design the watch uses
 
 For the screen on show, the watch looks for the first of these:
@@ -94,7 +124,7 @@ Every part has `k` (its kind), `x` and `y`. Two optional keys work on any part:
 | 5 | Sans bold 18 | 26 |
 | 6 | Sans bold 24 | 34 |
 
-They come from the Adafruit GFX library. Studio carries a copy in `app/oled-assets.js`, so its preview uses exactly the same letter shapes. Printable ASCII and `°` are drawn. Any other character shows as `?`.
+They come from the Adafruit GFX library. Studio carries a copy in `app/oled-assets.js`, so its preview uses exactly the same letter shapes. They draw printable ASCII and `°`. Every other character (Thai, Chinese, accented letters…) is drawn from the watch's glyph pack, see [Languages](#languages). A character missing from the pack shows as `?`.
 
 ### Fields
 

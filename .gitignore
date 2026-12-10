@@ -47,3 +47,6 @@ tools/oled/parity/cases.json
 tools/oled/parity/out.txt
 tools/oled/parity/parity
 tools/oled/parity/parity.exe
+
+# Unifont download cache (tools/oled/build_unifont.py)
+tools/oled/.unifont/

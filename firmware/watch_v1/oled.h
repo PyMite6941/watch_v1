@@ -19,6 +19,11 @@
 // 3 = 64x32 (0.49"). If nothing answers at 0x3C/0x3D it is simply skipped.
 // settings.oled_flip turns the picture upside down.
 //
+// Language: /oled/_lang.json, written by Watch Studio (Settings › OLED language), holds
+// the words the watch puts on the OLED in another language ("w": English -> theirs)
+// and the glyphs they need ("g": a glyph pack, see oled_render.h). Without it the
+// OLED speaks English. It changes only the OLED: the LED digits stay as they are.
+//
 // Power: the panel is switched off (command 0xAE) before the watch sleeps, and
 // only sent a new picture when a pixel changed, at most 4 times a second.
 #pragma once
@@ -93,6 +98,74 @@ static void oledForget() {                    // after the files or the panel si
   oledLastOk = false;
 }
 
+// ------------------------------------------------------------- language
+#define OLED_LANG_PATH "/oled/_lang.json"
+#define OLED_PACK_MAX  (48 * 1024)            // biggest glyph pack kept in memory (LANG_PACK_MAX in Watch Studio)
+static JsonDocument *oledWords = nullptr;    // "w" of the language file
+static uint8_t *oledPack = nullptr;          // its glyph pack, decoded
+
+static void oledLangLoad() {
+  delete oledWords;
+  oledWords = nullptr;
+  oledGlyphsSet(nullptr, 0);
+  free(oledPack);
+  oledPack = nullptr;
+  if (!fsReady || !LittleFS.exists(OLED_LANG_PATH)) return;
+  File f = LittleFS.open(OLED_LANG_PATH, "r");
+  if (!f) return;
+  JsonDocument doc;
+  if (deserializeJson(doc, f)) return;       // half-written while Watch Studio sends it: English until it is whole
+  const char *g = doc["g"] | "";
+  size_t max = strlen(g) / 4 * 3 + 3;
+  if (*g && max <= OLED_PACK_MAX && (oledPack = (uint8_t *)malloc(max))) {
+    if (!oledGlyphsSet(oledPack, oB64(g, oledPack, max))) { free(oledPack); oledPack = nullptr; }
+  }
+  if (doc["w"].is<JsonObjectConst>()) {
+    oledWords = new JsonDocument;
+    oledWords->set(doc["w"]);
+  }
+}
+
+// The language file's word for `en` (an English phrase, or a key such as "d1" for Monday), else `fallback`.
+static const char *oledTr(const char *en, const char *fallback) {
+  if (!oledWords) return fallback;
+  const JsonDocument &words = *oledWords;
+  JsonVariantConst v = words[en];
+  return v.is<const char *>() && *v.as<const char *>() ? v.as<const char *>() : fallback;
+}
+static const char *oledTr(const char *en) { return oledTr(en, en); }
+
+// The next printf conversion in `p` ("%.1f", "%s", "%%"...), as a pointer and length; false at the end.
+static bool oledNextSpec(const char *&p, const char *&at, size_t &len) {
+  while (*p && *p != '%') p++;
+  if (!*p) return false;
+  at = p++;
+  while (*p && !strchr("diouxXeEfgGcspn%", *p)) p++;
+  if (*p) p++;
+  len = p - at;
+  return true;
+}
+// Same conversions, in the same order? Only then is a translated format safe to use.
+static bool oledSameSpecs(const char *a, const char *b) {
+  const char *pa = a, *pb = b, *xa, *xb;
+  size_t la, lb;
+  for (;;) {
+    bool ha = oledNextSpec(pa, xa, la), hb = oledNextSpec(pb, xb, lb);
+    if (ha != hb) return false;
+    if (!ha) return true;
+    if (la != lb || strncmp(xa, xb, la) || xa[la - 1] == 'n') return false;
+  }
+}
+// snprintf with the language file's version of `fmt` when it has the same conversions.
+static void oledPrintf(char *out, size_t n, const char *fmt, ...) {
+  const char *t = oledTr(fmt);
+  if (t != fmt && !oledSameSpecs(fmt, t)) t = fmt;
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(out, n, t, ap);
+  va_end(ap);
+}
+
 // "07:30" -> 450. Anything else -> 0.
 static uint16_t oledMinutes(const char *s) {
   int h = 0, m = 0;
@@ -104,6 +177,7 @@ static uint16_t oledMinutes(const char *s) {
 static void oledScan() {
   oledScanned = true;
   oledFileCount = 0;
+  oledLangLoad();
   if (!fsReady) return;
   File dir = LittleFS.open("/oled");
   if (!dir || !dir.isDirectory()) return;
