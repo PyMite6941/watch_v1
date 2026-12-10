@@ -12,6 +12,12 @@ global.window = {};
 eval(fs.readFileSync(path.join(ROOT, "app", "oled-assets.js"), "utf8"));
 const OLED = require(path.join(ROOT, "app", "oled.js"));
 const CASES = path.join(__dirname, "cases.json");
+// Characters beyond ASCII come from a glyph pack (GNU Unifont, app/unifont.bin); a case's
+// "glyphs" is the pack the watch would have, base64. One letter is left out on purpose, to check the '?'.
+const FULL = new Uint8Array(require("zlib").gunzipSync(fs.readFileSync(path.join(ROOT, "app", "unifont.bin"))));
+const LANG_TEXT = ["วันพฤหัสบดี ที่นี่ กี่โมงแล้ว?", "星期四 12:05 距下次铃声", "Café über ✓ ñ mié", "안녕하세요 시계 다음 종까지",
+  "Thứ bảy, Mưa rào", "จ. 16 พ.ย. ฝน 40%", "第 {step} 步", "{label}", "{day} {dd} {mon}", "日本語のテキストを折り返す", "ab ꙮ ǂ"];
+const LANG_FIELDS = { label: "อีกนานเท่าไรถึงออด", day: "星期一", dd: "16", mon: "11月", step: "2/5", time: "10:42" };
 
 const FIELD_SETS = [
   { time: "10:42", hh: "10", mm: "42", ampm: "AM", day: "Monday", dy: "Mon", dd: "16", mon: "Nov", month: "November",
@@ -71,6 +77,25 @@ function makeCases() {
     const [w, h] = size.split("x").map(Number);
     for (const d of list) add(w, h, d);
   }
+  OLED.setGlyphs(FULL);
+  const cps = new Set();
+  for (const t of LANG_TEXT.concat(Object.values(LANG_FIELDS))) for (const ch of t) cps.add(ch.codePointAt(0));
+  cps.delete("ꙮ".codePointAt(0));
+  const glyphs = OLED.toB64(OLED.subsetGlyphs([...cps]));
+  for (let i = 0; i < 80; i++) {
+    const [w, h] = pick([[128, 32], [128, 64], [64, 32]]);
+    const items = [];
+    for (let j = 1 + rnd(3); j > 0; j--) {
+      const it = { k: "text", s: pick(LANG_TEXT), x: rnd(140) - 8, y: rnd(70), f: rnd(2) ? rnd(7) : [rnd(7), rnd(7), 0] };
+      if (rnd(2)) it.a = pick(["l", "c", "r"]);
+      if (rnd(2)) it.mw = 20 + rnd(110);
+      if (rnd(2)) it.wrap = 1 + rnd(4);
+      if (rnd(4) === 0) it.c = 0;
+      items.push(it);
+    }
+    cases.push({ w, h, fields: LANG_FIELDS, glyphs, design: { v: 1, w, h, inv: rnd(8) === 0, items } });
+  }
+  OLED.setGlyphs(null);
   for (let i = 0; i < 300; i++) {
     const [w, h] = pick([[128, 32], [128, 64], [64, 32]]);
     const items = [];
@@ -86,6 +111,7 @@ function check(outFile) {
   const lines = fs.readFileSync(outFile, "utf8").trim().split(/\r?\n/);
   let bad = 0;
   cases.forEach((c, i) => {
+    OLED.setGlyphs(c.glyphs ? OLED.b64(c.glyphs) : null);
     const g = OLED.render(c.design, k => c.fields[k], c.w, c.h);
     const want = Buffer.from(OLED.toBytes(g)).toString("hex");
     if (lines[i] !== want) {
