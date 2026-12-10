@@ -154,7 +154,7 @@ For five gift watches, **solder them yourself** (an evening each with the build 
 
 ## Rough cost per watch
 
-Order-of-magnitude only, excluding shipping and tax, for a batch of about five:
+Order-of-magnitude only, excluding shipping and tax, for a batch of about five. **For a batch of ten built to about ฿300 a watch, see [COSTS.md › Getting a whole watch to ฿300](COSTS.md#getting-a-whole-watch-to-300).**
 
 | Item | USD |
 |---|---|
