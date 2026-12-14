@@ -26,7 +26,7 @@
  * millimetres from the board's top-left corner, looking at the display side.
  */
 
-part = "assembly";   // "base", "lid", "plate" (both, ready to print), "assembly", "fit_test",
+part = "assembly";   // "base", "lid", "plate" (both, ready to print), "assembly", "fit_test", "battery_test",
                      // "led_dome", "led_spacer", "led_parts" (both LED pieces, ready to print),
                      // "screen_clip" (holds the Screen Pack's OLED on the lid), "screen_clip_test"
                      // (its left end only, to check the fit), "screen_assembly"
@@ -72,7 +72,7 @@ clip_glass_gap = 0.6;                      // plate above the OLED glass
 clip_rib = [1.0, 0.6, 4.0];                // locating rib on each arm: width, height, PCB y of its centre
 
 /* [Heights] */
-below_pcb = 10.0;              // room under the PCB: SuperMini + USB-C, battery, charger (which sits partly under U3)
+below_pcb = 10.0;              // room under the PCB: SuperMini + USB-C, battery bay, charger (which sits partly under U3)
 above_pcb = 10.5;              // room above the PCB: display on a 2 mm standoff
 usb_below_pcb = 5.1;           // USB-C centre line below the PCB underside
 
@@ -133,9 +133,16 @@ strap_slot = 3.2;
 lug_bar = 3.0;
 lug_h = 3.5;
 
-/* [Battery fence on the floor] */
-battery = [23.4, 16, 3];       // length, width, fence height; set height 0 to remove
-battery_corner = [28.6, 25.5]; // top-left corner in PCB coordinates (just right of the charger board)
+/* [Battery bay: a closed tunnel on the floor, open only at the charger end] */
+// The cell sits in its own box at the bottom of the case: the case floor under it, thin walls on
+// three sides and a roof over it, so the sharp trimmed legs of the parts soldered through the PCB
+// cannot touch it. The open end faces the charger board, which closes it once the board is in.
+// Sized for a 25 x 12 x 5 mm cell ("501225", 100 mAh) plus a layer of foam tape. A 551521 cell
+// (21 x 15 x 5.5 mm) does NOT fit this bay: it is too wide. MEASURE YOUR CELL.
+battery = [25.5, 12.6, 5.6];   // inside of the bay: length (x), width, height; set length 0 for no bay
+battery_corner = [28.5, 25.8]; // inside top-left corner in PCB coordinates (just right of the charger board)
+bay_wall = 0.8;                // side and end walls
+bay_roof = 1.0;                // the shield between the cell and the PCB above it
 
 /* [Personal touches] */
 // Engraved into the lid's outer face, in the strip below the display (clear of every hole).
@@ -181,6 +188,12 @@ assert(collar_trim - led_hole_flats / 2 >= 0.3, "collar has no rim on the displa
 assert(collar_d / 2 - hex(led_hole_flats) >= 0.8, "collar too small to hold at the hole's corners");
 assert(led_tip_above_pcb > above_pcb - collar_t, "the LED tip must reach into the dome's bore");
 assert(led_tip_above_pcb + 0.6 < above_pcb + lid_t + dome_h - dome_top_t, "the LED would touch the top of the dome");
+assert(battery[0] == 0 || battery[2] + bay_roof + 2.5 <= below_pcb,
+       "battery bay roof too close to the PCB: the parts' trimmed legs need about 2.5 mm");
+assert(battery[0] == 0 || battery_corner[0] >= charger[0] + 0.5,
+       "battery bay would overlap the charger board");
+echo(str("battery bay: inside ", battery[0], " x ", battery[1], " x ", battery[2], " mm, roof top ",
+         battery[2] + bay_roof, " mm above the floor, ", below_pcb - battery[2] - bay_roof, " mm below the PCB"));
 assert(led_spacer_h >= 0, "LED spacer would be negative: lower led_tip_above_pcb");
 
 // Screen Pack, derived. v = PCB y; z is measured up from the lid's top face.
@@ -280,13 +293,24 @@ module base() {
         translate([0, 0, -1]) cylinder(d = screw_clear_d, h = z_pcb + 2);
         translate([0, 0, -1]) cylinder(d = screw_head_d, h = screw_head_h + 1);
     }
-    // battery fence
-    if (battery[2] > 0) translate(concat(at([battery_corner[0], battery_corner[1] + battery[1]]), [floor_t]))
-        difference() {
-            translate([-1, -1, 0]) cube([battery[0] + 2, battery[1] + 2, battery[2]]);
-            translate([0, 0, -1]) cube([battery[0], battery[1], battery[2] + 2]);
-            translate([battery[0] / 2 - 4, -2, -1]) cube([8, battery[1] + 4, battery[2] + 2]);  // wire exits
+    // battery bay
+    if (battery[0] > 0) battery_bay();
+}
+
+// A box on the floor with the left-hand end open (towards the charger board).
+module battery_bay() {
+    difference() {
+        translate(concat(at([battery_corner[0], battery_corner[1] + battery[1]]), [floor_t]))
+            difference() {
+                translate([0, -bay_wall, 0]) cube([battery[0] + bay_wall, battery[1] + 2 * bay_wall, battery[2] + bay_roof]);
+                translate([-1, 0, -1]) cube([battery[0] + 1, battery[1], battery[2] + 1]);   // the cell's space
+            }
+        // keep the screw paths clear where a wall passes a PCB post
+        for (h = pcb_holes) translate(concat(at(h), [-1])) {
+            cylinder(d = screw_clear_d, h = z_pcb + 2);
+            cylinder(d = screw_head_d, h = screw_head_h + 1);
         }
+    }
 }
 
 // Lid in its assembled position (plate on top of the walls).
@@ -519,6 +543,15 @@ module fit_test() {
     translate([30, 0, 0]) intersection() {
         lid_for_printing();
         translate([-1, -1, 0]) cube([wall + gap + 17, wall + gap + 17, total_h]);
+    }    translate([-at([battery_corner[0], 0])[0] + 1, 26, 0]) battery_test();
+}
+
+// The battery bay with the floor under it: check that your cell slides in and is covered.
+module battery_test() {
+    intersection() {
+        base();
+        translate(concat(at([battery_corner[0] - 1, battery_corner[1] + battery[1] + bay_wall + 0.5]), [0]))
+            cube([battery[0] + bay_wall + 1.5, battery[1] + 2 * bay_wall + 1, floor_t + battery[2] + bay_roof + 0.01]);
     }
 }
 
@@ -526,6 +559,7 @@ if (part == "base") base();
 else if (part == "lid") lid_for_printing();
 else if (part == "plate") { base(); translate([0, outer[1] + 14, 0]) lid_for_printing(); }
 else if (part == "fit_test") fit_test();
+else if (part == "battery_test") battery_test();
 else if (part == "led_dome") led_dome();
 else if (part == "led_spacer") led_spacer();
 else if (part == "led_parts") { led_dome(); translate([collar_d / 2 + 6, 0, 0]) led_spacer(); }
