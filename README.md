@@ -6,7 +6,7 @@ A see-through, build-it-yourself wrist watch made as a gift for STEM teachers. A
 |---|---|
 | Size | 62.8 × 48.8 × 25.3 mm case, 22 mm strap |
 | Display | 0.56" four-digit seven-segment, auto-dimming |
-| Battery | 150 mAh Li-Po, charged through its own USB socket |
+| Battery | 100 mAh Li-Po in a closed bay at the bottom of the case, charged through its own USB socket |
 | Radios | Wi-Fi (time sync), Bluetooth LE (setup), ESP-NOW (watch-to-watch) |
 | Controls | Two buttons: MODE and SET |
 | Expansion | 2×3 accessory socket on the face (I²C, switched power, analogue in) |
