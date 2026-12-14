@@ -53,6 +53,51 @@ About the charge-current resistor: on the TP4056 board, find the small resistor 
 | 4 | M2 × 16 mm pan-head screws | Self-tap into the lid; or M2 heat-set inserts and `screw_tap_d = 3.2` |
 | 1 | 22 mm one-piece strap (NATO or hook-and-loop) | Threads through both lugs |
 
+## What one watch costs (prices checked 14 December 2026)
+
+Every line of the lists above, priced. Thai shop prices were read from each shop's own page on 14 December 2026. LCSC prices are LCSC's lowest listed price, from saved copies of their pages dated 30 September to 9 December 2026. The board and case prices are live quotes from JLCPCB (13 December) and JLC3DP (14 December), before tax. US dollars are converted at ฿34.02. The same prices are in [`bom_prices.csv`](bom_prices.csv); run `python3 tools/bom_cost.py` to add them up again after changing one.
+
+| Part | Qty | Each | Line | Where, and stock |
+|---|---|---|---|---|
+| ESP32-C3 SuperMini | 1 | ฿80 | ฿80 | mcucity, in stock |
+| 74HC595, DIP-16 | 2 | $0.30 | ฿20 | LCSC C669328 (out of stock); mcucity lists SN74HC595 at ฿3 |
+| 0.56" 4-digit display, common cathode | 1 | $0.63 | ฿22 | LCSC C10709 (FJ5461AH); mcucity 5641AS ฿12, sold out. Check the pinout matches the 5643AS |
+| NPN transistor, TO-92, E-B-C | 5 | $0.016 | ฿3 | LCSC C358533 (out of stock); mcucity 2N2222 ฿0.75, 2N3904 ฿0.65 |
+| 1N4148 | 1 | $0.004 | ฿0.12 | LCSC C14516 |
+| 1N5819 | 1 | $0.037 | ฿1.25 | LCSC C2474, sold in 20s |
+| 5 mm RGB LED, common cathode | 1 | $0.07 | ฿2.45 | LCSC C2837020; mcucity ฿2.50 |
+| Resistors, ¼ W, all values | 22 | $0.0075 | ฿5.61 | LCSC C410657 (220 Ω; other values cost the same) |
+| 100 nF ceramic capacitor | 4 | $0.0095 | ฿1.29 | LCSC C254094 is 5.08 mm pitch: pick its 2.5 mm twin |
+| Tactile switch 6 × 6 mm, 13 mm tall | 2 | $0.03 | ฿2 | LCSC C7528719, sold in 5s. mcucity stops at 11 mm |
+| GL5528 photoresistor | 1 | $0.023 | ฿0.77 | LCSC C10081 |
+| 2×3 female socket, 8.5 mm | 1 | $0.09 | ฿3.10 | LCSC C2897423 |
+| Watch V1 PCB | ⅕ of 5 | $4.00 for 5 | ฿27 | JLCPCB quote |
+| Li-Po 150 mAh with protection | 1 | about ฿50 | ฿50 | **Estimate.** No cell that fits the 23.4 × 16 mm pocket was in stock at mcucity or Cybertice |
+| TP4056 USB-C charger board with protection | 1 | ฿8 | ฿8 | mcucity, in stock |
+| 12 kΩ 0805 resistor for the charger | 1 | about ฿1 | ฿1 | estimate |
+| DS3231 clock module (optional) | 1 | ฿70 | ฿70 | mcucity, in stock |
+| Coin vibration motor, 1027 | 1 | ฿35 | ฿35 | O.R. Technology (ortech-online), sale price |
+| Wire and foam tape | — | about ฿10 | ฿10 | estimate |
+| Base and lid, clear resin (JLC3DP 8001, clear-coat finish) | 1 set | $7.51 | ฿255 | JLC3DP quote: base $5.10, lid $2.41. White 9600 resin is $1.58 for both |
+| LED dome and spacer | 1 set | — | — | not priced; a few grams |
+| M2 × 16 mm screws | 4 | about ฿2.50 | ฿10 | estimate |
+| 22 mm strap | 1 | about ฿25 | ฿25 | estimate, from [COSTS.md](COSTS.md) |
+| Slow post to Thailand, case parcel and board parcel | 2 | $1.50 | ฿102 | JLC3DP and JLCPCB quotes (Economical Global Direct, 7–9 business days) |
+| 7 % Thai VAT on the imported parcels | | | ฿31 | charged on every parcel since 1 January 2026 |
+
+| Group | Total |
+|---|---|
+| Parts on the board | ฿168 |
+| Parts wired to it | ฿174 |
+| Case, screws and strap | ฿290 |
+| Post and VAT | ฿133 |
+| **One watch** | **about ฿766 ($22.51)** |
+| **Cash for the first watch** (you pay for all 5 boards) | **about ฿882** |
+
+Cheaper for a batch: print the case yourself in PETG (about ฿10 instead of ฿255), skip the DS3231 (−฿70), and share one board parcel between many watches. [COSTS.md › Getting a whole watch to ฿300](COSTS.md#getting-a-whole-watch-to-300) has the full plan.
+
+**Having the board soldered at the factory.** On 14 December 2026 PCBWay's quote for one board soldered on both sides (17 kinds of part, 42 through-hole parts), five bare boards and DHL shipping was $34.00: $5 for the boards, $29 for the soldering (a promotion; the normal price shown was $214.78), and the shipping cancelled out by a discount. PCBWay buys the parts and bills them separately after reviewing the order; at the LCSC prices above they are worth about $4.15. The wired-on parts, case and strap are still bought separately.
+
 ## Packs (optional, per teacher)
 
 | Pack | Parts | For |
