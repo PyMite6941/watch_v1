@@ -55,35 +55,36 @@ About the charge-current resistor: on the TP4056 board, find the small resistor 
 
 ## What one watch costs (prices checked 14 December 2026)
 
-Every line of the lists above, priced. Thai shop prices were read from each shop's own page on 14 December 2026. LCSC prices are LCSC's lowest listed price, from saved copies of their pages dated 30 September to 9 December 2026. The board and case prices are live quotes from JLCPCB (13 December) and JLC3DP (14 December), before tax. US dollars are converted at ฿34.02. The same prices are in [`bom_prices.csv`](bom_prices.csv); run `python3 tools/bom_cost.py` to add them up again after changing one.
+Every line of the lists above, priced. Every price links to the page it came from, with the date I read it. Thai shop prices (mcucity, Cybertice, O.R. Technology) were read from each shop's own product page. LCSC prices are LCSC's lowest listed price; the copy of LCSC's page I could read may be a few weeks older than the date shown, so check before ordering. The board, case and post prices are quotes I got on those dates from JLCPCB and JLC3DP, before tax; the quote links open the empty quote form, where uploading the Gerber zip or the case STL files gives the same quote. "Estimate" means no checked source. US dollars are converted at ฿34.02. The same prices are in [`bom_prices.csv`](bom_prices.csv); run `python3 tools/bom_cost.py` to add them up again after changing one.
 
-| Part | Qty | Each | Line | Where, and stock |
-|---|---|---|---|---|
-| ESP32-C3 SuperMini | 1 | ฿80 | ฿80 | mcucity, in stock |
-| 74HC595, DIP-16 | 2 | $0.30 | ฿20 | LCSC C669328 (out of stock); mcucity lists SN74HC595 at ฿3 |
-| 0.56" 4-digit display, common cathode | 1 | $0.63 | ฿22 | LCSC C10709 (FJ5461AH); mcucity 5641AS ฿12, sold out. Check the pinout matches the 5643AS |
-| NPN transistor, TO-92, E-B-C | 5 | $0.016 | ฿3 | LCSC C358533 (out of stock); mcucity 2N2222 ฿0.75, 2N3904 ฿0.65 |
-| 1N4148 | 1 | $0.004 | ฿0.12 | LCSC C14516 |
-| 1N5819 | 1 | $0.037 | ฿1.25 | LCSC C2474, sold in 20s |
-| 5 mm RGB LED, common cathode | 1 | $0.07 | ฿2.45 | LCSC C2837020; mcucity ฿2.50 |
-| Resistors, ¼ W, all values | 22 | $0.0075 | ฿5.61 | LCSC C410657 (220 Ω; other values cost the same) |
-| 100 nF ceramic capacitor | 4 | $0.0095 | ฿1.29 | LCSC C254094 is 5.08 mm pitch: pick its 2.5 mm twin |
-| Tactile switch 6 × 6 mm, 13 mm tall | 2 | $0.03 | ฿2 | LCSC C7528719, sold in 5s. mcucity stops at 11 mm |
-| GL5528 photoresistor | 1 | $0.023 | ฿0.77 | LCSC C10081 |
-| 2×3 female socket, 8.5 mm | 1 | $0.09 | ฿3.10 | LCSC C2897423 |
-| Watch V1 PCB | ⅕ of 5 | $4.00 for 5 | ฿27 | JLCPCB quote |
-| Li-Po 150 mAh with protection | 1 | about ฿50 | ฿50 | **Estimate.** No cell that fits the 23.4 × 16 mm pocket was in stock at mcucity or Cybertice |
-| TP4056 USB-C charger board with protection | 1 | ฿8 | ฿8 | mcucity, in stock |
-| 12 kΩ 0805 resistor for the charger | 1 | about ฿1 | ฿1 | estimate |
-| DS3231 clock module (optional) | 1 | ฿70 | ฿70 | mcucity, in stock |
-| Coin vibration motor, 1027 | 1 | ฿35 | ฿35 | O.R. Technology (ortech-online), sale price |
-| Wire and foam tape | — | about ฿10 | ฿10 | estimate |
-| Base and lid, clear resin (JLC3DP 8001, clear-coat finish) | 1 set | $7.51 | ฿255 | JLC3DP quote: base $5.10, lid $2.41. White 9600 resin is $1.58 for both |
-| LED dome and spacer | 1 set | — | — | not priced; a few grams |
-| M2 × 16 mm screws | 4 | about ฿2.50 | ฿10 | estimate |
-| 22 mm strap | 1 | about ฿25 | ฿25 | estimate, from [COSTS.md](COSTS.md) |
-| Slow post to Thailand, case parcel and board parcel | 2 | $1.50 | ฿102 | JLC3DP and JLCPCB quotes (Economical Global Direct, 7–9 business days) |
-| 7 % Thai VAT on the imported parcels | | | ฿31 | charged on every parcel since 1 January 2026 |
+| Part | Qty | Each | Line | Source | Checked | Notes |
+|---|---|---|---|---|---|---|
+| ESP32-C3 SuperMini | 1 | ฿80 | ฿80 | [mcucity 4437](https://www.mcucity.com/product/4437) | 14 Dec | In stock |
+| 74HC595, DIP-16 | 2 | $0.30 | ฿20 | [LCSC C669328](https://www.lcsc.com/product-detail/C669328.html) | 14 Dec | Out of stock at LCSC; mcucity SN74HC595 ฿3 |
+| 0.56" 4-digit display, common cathode | 1 | $0.63 | ฿22 | [LCSC C10709](https://www.lcsc.com/product-detail/C10709.html) | 14 Dec | FJ5461AH. mcucity 5641AS ฿12, sold out. Check pinout matches 5643AS |
+| NPN transistor, TO-92, E-B-C | 5 | $0.016 | ฿3 | [LCSC C358533](https://www.lcsc.com/product-detail/C358533.html) | 14 Dec | Out of stock at LCSC; mcucity 2N2222 ฿0.75 |
+| 1N4148 | 1 | $0.004 | ฿0.12 | [LCSC C14516](https://www.lcsc.com/product-detail/C14516.html) | 14 Dec |  |
+| 1N5819 | 1 | $0.037 | ฿1.25 | [LCSC C2474](https://www.lcsc.com/product-detail/C2474.html) | 14 Dec | Sold in 20s |
+| 5 mm RGB LED, common cathode | 1 | $0.07 | ฿2.45 | [LCSC C2837020](https://www.lcsc.com/product-detail/C2837020.html) | 14 Dec | mcucity ฿2.50 |
+| Resistors, ¼ W, all values | 22 | $0.0075 | ฿5.61 | [LCSC C410657](https://www.lcsc.com/product-detail/C410657.html) | 14 Dec | 220 Ω listing; other values cost the same |
+| 100 nF ceramic capacitor | 4 | $0.0095 | ฿1.29 | [LCSC C254094](https://www.lcsc.com/product-detail/C254094.html) | 14 Dec | That listing is 5.08 mm pitch: pick its 2.5 mm twin |
+| Tactile switch 6 × 6 mm, 13 mm tall | 2 | $0.03 | ฿2 | [LCSC C7528719](https://www.lcsc.com/product-detail/C7528719.html) | 14 Dec | Sold in 5s. mcucity stops at 11 mm |
+| GL5528 photoresistor | 1 | $0.023 | ฿0.77 | [LCSC C10081](https://www.lcsc.com/product-detail/C10081.html) | 14 Dec |  |
+| 2×3 female socket, 8.5 mm | 1 | $0.09 | ฿3.10 | [LCSC C2897423](https://www.lcsc.com/product-detail/C2897423.html) | 14 Dec |  |
+| Watch V1 PCB | ⅕ of 5 | $4.00 for 5 | ฿27 | [JLCPCB quote](https://cart.jlcpcb.com/quote) | 13 Dec | PCBWay is $5 for 5 |
+| Li-Po 150 mAh with protection | 1 | about ฿50 | ฿50 | **Estimate** | 14 Dec | No cell that fits the 23.4 × 16 mm pocket was in stock. Closest: [Cybertice 501225 100 mAh](https://www.cybertice.com/product/3018), ฿50, 25 mm long, too long |
+| TP4056 USB-C charger board with protection | 1 | ฿8 | ฿8 | [mcucity 4203](https://www.mcucity.com/product/4203) | 14 Dec | In stock |
+| 12 kΩ 0805 resistor for the charger | 1 | about ฿1 | ฿1 | Estimate | — |  |
+| DS3231 clock module (optional) | 1 | ฿70 | ฿70 | [mcucity 2741](https://www.mcucity.com/product/2741) | 14 Dec | In stock. The repo notes said ฿55 |
+| Coin vibration motor, 1027 | 1 | ฿35 | ฿35 | [O.R. Technology AC119](https://www.ortech-online.com/product/1223) | 14 Dec | Flash-sale price |
+| Wire and foam tape | — | about ฿10 | ฿10 | Estimate | — |  |
+| Base and lid, clear resin (JLC3DP 8001, clear-coat finish) | 1 set | $7.51 | ฿255 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 14 Dec | Base $5.10, lid $2.41. White 9600 resin is $1.58 for both |
+| LED dome and spacer | 1 set | — | — | Not priced | — | A few grams; add to the same upload |
+| M2 × 16 mm screws | 4 | about ฿2.50 | ฿10 | Estimate | — |  |
+| 22 mm strap | 1 | about ฿25 | ฿25 | Estimate from [COSTS.md](COSTS.md) | — |  |
+| Slow post to Thailand, case parcel | 1 | $1.50 | ฿51 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 14 Dec | Economical Global Direct, 7–9 business days |
+| Slow post to Thailand, board parcel | 1 | $1.50 | ฿51 | [JLCPCB quote](https://cart.jlcpcb.com/quote) | 13 Dec | Same service |
+| 7 % Thai VAT on the imported parcels |  |  | ฿31 | Thai Revenue Department rule | — | Charged on every parcel since 1 January 2026 |
 
 | Group | Total |
 |---|---|

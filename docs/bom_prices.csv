@@ -1,27 +1,27 @@
-group,ref,part,qty,unit_price,currency,source,note
-On the board,U1,ESP32-C3 SuperMini,1,80,THB,"mcucity product 4437, checked 14 Dec",AliExpress about $1.14 to $4
-On the board,"U2,U3",74HC595 shift register DIP-16,2,0.2967,USD,LCSC C669328,out of stock today; TI SN74HC595N is $0.6511
-On the board,DS1,0.56in 4-digit display common cathode,1,0.6319,USD,LCSC C10709 (FJ5461AH),check pinout matches 5643AS before buying
-On the board,Q1-Q5,2N2222A NPN TO-92,5,0.0156,USD,LCSC C358533,check pins are E-B-C
-On the board,D2,1N4148 diode,1,0.0035,USD,LCSC C14516,
-On the board,D1,1N5819 Schottky diode,1,0.0367,USD,LCSC C2474,sold in 20s
-On the board,D3,5mm RGB LED common cathode,1,0.072,USD,LCSC C2837020,
-On the board,R1-R23,resistors 1/4 W (220/1k/100/10k/100k/4.7k),22,0.0075,USD,LCSC C410657 (220 ohm),same price for each value
-On the board,C1-C4,100nF ceramic capacitor,4,0.0095,USD,LCSC C254094,that listing is 5.08 mm pitch; buy the 2.5 mm one
-On the board,"SW1,SW2",6x6 mm tactile switch 13 mm tall,2,0.0297,USD,LCSC C7528719,sold in 5s
-On the board,R21,GL5528 light sensor (LDR),1,0.0227,USD,LCSC C10081,
-On the board,J4,2x3 female socket 8.5 mm,1,0.091,USD,LCSC C2897423,
-On the board,PCB,Watch V1 board (1 of 5),0.2,4.00,USD,JLCPCB quote 13 Dec,PCBWay is $5 for 5
-Wired on,BT,Li-Po 3.7 V 150 mAh 551521 with protection,1,50,THB,estimate: no 150 mAh cell of the right size in stock at mcucity or cybertice,pocket is 23.4 x 16 mm; cybertice 100 mAh 501225 is 50 but 25 mm long
-Wired on,CHG,TP4056 USB-C charger board with protection,1,8,THB,"mcucity product 4203, checked 14 Dec",
-Wired on,RPROG,12k 0805 resistor for the charger,1,1,THB,estimate,
-Wired on,RTC,DS3231 clock module (optional),1,70,THB,"mcucity product 2741, checked 14 Dec",was 55 in the repo notes; skip to save 70
-Wired on,M1,10 mm coin vibration motor 3 V,1,35,THB,"ortech-online AC119, checked 14 Dec",flash-sale price; my old 10 was too low
-Wired on,WIRE,thin stranded wire and foam tape,1,10,THB,estimate,
-Case and strap,BASE,clear resin base (8001),1,5.10,USD,JLC3DP quote 14 Dec,white 9600 resin is cheaper
-Case and strap,LID,clear resin lid (8001),1,2.41,USD,JLC3DP quote 14 Dec,
-Case and strap,DOME,LED dome and spacer,1,0,USD,not priced,a few grams; add to the JLC3DP upload
-Case and strap,SCREWS,M2 x 16 mm pan-head screws,4,2.5,THB,estimate,
-Case and strap,STRAP,22 mm nylon strap,1,25,THB,estimate (repo COSTS.md),
-Shipping and tax,SHIP1,JLC3DP slow post to Thailand,1,1.50,USD,JLC3DP quote 14 Dec,UPS $9
-Shipping and tax,SHIP2,JLCPCB slow post to Thailand (whole board order),1,1.50,USD,JLCPCB quote 13 Dec,share one parcel with the case to pay once
+group,ref,part,qty,unit_price,currency,source,url,checked,note
+On the board,U1,ESP32-C3 SuperMini,1,80,THB,mcucity product 4437,https://www.mcucity.com/product/4437,2026-12-14,AliExpress about $1.14 to $4
+On the board,"U2,U3",74HC595 shift register DIP-16,2,0.2967,USD,LCSC C669328,https://www.lcsc.com/product-detail/C669328.html,2026-12-14,out of stock today; TI SN74HC595N is $0.6511
+On the board,DS1,0.56in 4-digit display common cathode,1,0.6319,USD,LCSC C10709 (FJ5461AH),https://www.lcsc.com/product-detail/C10709.html,2026-12-14,check pinout matches 5643AS before buying
+On the board,Q1-Q5,2N2222A NPN TO-92,5,0.0156,USD,LCSC C358533,https://www.lcsc.com/product-detail/C358533.html,2026-12-14,check pins are E-B-C
+On the board,D2,1N4148 diode,1,0.0035,USD,LCSC C14516,https://www.lcsc.com/product-detail/C14516.html,2026-12-14,
+On the board,D1,1N5819 Schottky diode,1,0.0367,USD,LCSC C2474,https://www.lcsc.com/product-detail/C2474.html,2026-12-14,sold in 20s
+On the board,D3,5mm RGB LED common cathode,1,0.072,USD,LCSC C2837020,https://www.lcsc.com/product-detail/C2837020.html,2026-12-14,
+On the board,R1-R23,resistors 1/4 W (220/1k/100/10k/100k/4.7k),22,0.0075,USD,LCSC C410657 (220 ohm),https://www.lcsc.com/product-detail/C410657.html,2026-12-14,same price for each value
+On the board,C1-C4,100nF ceramic capacitor,4,0.0095,USD,LCSC C254094,https://www.lcsc.com/product-detail/C254094.html,2026-12-14,that listing is 5.08 mm pitch; buy the 2.5 mm one
+On the board,"SW1,SW2",6x6 mm tactile switch 13 mm tall,2,0.0297,USD,LCSC C7528719,https://www.lcsc.com/product-detail/C7528719.html,2026-12-14,sold in 5s
+On the board,R21,GL5528 light sensor (LDR),1,0.0227,USD,LCSC C10081,https://www.lcsc.com/product-detail/C10081.html,2026-12-14,
+On the board,J4,2x3 female socket 8.5 mm,1,0.091,USD,LCSC C2897423,https://www.lcsc.com/product-detail/C2897423.html,2026-12-14,
+On the board,PCB,Watch V1 board (1 of 5),0.2,4.00,USD,JLCPCB quote,https://cart.jlcpcb.com/quote,2026-12-13,PCBWay is $5 for 5
+Wired on,BT,Li-Po 3.7 V 150 mAh 551521 with protection,1,50,THB,"estimate (closest in stock: cybertice 501225 100 mAh, 50 THB, too long)",https://www.cybertice.com/product/3018,2026-12-14,pocket is 23.4 x 16 mm; cybertice 100 mAh 501225 is 50 but 25 mm long
+Wired on,CHG,TP4056 USB-C charger board with protection,1,8,THB,mcucity product 4203,https://www.mcucity.com/product/4203,2026-12-14,
+Wired on,RPROG,12k 0805 resistor for the charger,1,1,THB,estimate,,,
+Wired on,RTC,DS3231 clock module (optional),1,70,THB,mcucity product 2741,https://www.mcucity.com/product/2741,2026-12-14,was 55 in the repo notes; skip to save 70
+Wired on,M1,10 mm coin vibration motor 3 V,1,35,THB,ortech-online AC119,https://www.ortech-online.com/product/1223,2026-12-14,flash-sale price; my old 10 was too low
+Wired on,WIRE,thin stranded wire and foam tape,1,10,THB,estimate,,,
+Case and strap,BASE,clear resin base (8001),1,5.10,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,white 9600 resin is cheaper
+Case and strap,LID,clear resin lid (8001),1,2.41,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,
+Case and strap,DOME,LED dome and spacer,1,0,USD,not priced,,,a few grams; add to the JLC3DP upload
+Case and strap,SCREWS,M2 x 16 mm pan-head screws,4,2.5,THB,estimate,,,
+Case and strap,STRAP,22 mm nylon strap,1,25,THB,estimate (repo COSTS.md),,,
+Shipping and tax,SHIP1,JLC3DP slow post to Thailand,1,1.50,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,UPS $9
+Shipping and tax,SHIP2,JLCPCB slow post to Thailand (whole board order),1,1.50,USD,JLCPCB quote,https://cart.jlcpcb.com/quote,2026-12-13,share one parcel with the case to pay once
