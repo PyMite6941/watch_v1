@@ -34,6 +34,7 @@ def add(name, solid, group): solids[name] = (solid, group)
 # ---- case (rendered from enclosure.scad in place)
 add("case base", load("base.stl"), "case")
 add("case lid", load("lid_asm.stl"), "case")
+add("battery cover", load("cover_asm.stl"), "case")
 add("LED dome", load("dome_asm.stl"), "case")
 add("LED spacer", load("spacer_asm.stl"), "part")
 
