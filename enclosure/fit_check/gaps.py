@@ -28,7 +28,6 @@ rows = [
  ("Chip U2/U3 to clock module", min(gap("U2 chip", "DS3231 clock module"), gap("U3 chip", "DS3231 clock module"))),
  ("Chip U2/U3 to motor", min(gap("U2 chip", "vibration motor"), gap("U3 chip", "vibration motor"))),
  ("Clock module to SuperMini", gap("DS3231 clock module", "U1 SuperMini board")),
- ("Trimmed legs to battery bay roof", gap("trimmed legs (under)", base ^ box(28, 24, 56, 40, 0, 9.0))),
  ("Charger USB-C to left wall", gap("charger USB-C socket", "case base")),
 ]
 for name, g in rows: print(f"{name:40s} {g}")
@@ -40,16 +39,21 @@ print("charger board (17.5 wide) to post at hole 3", gap("charger board", post_h
 print("charger 17.0 wide to post", gap(box(-0.5, 29.5-8.5, 27.5, 29.5+8.5, FLOOR, FLOOR+1.2), post_h3))
 rails = base ^ box(3, 18, 24, 41, 1.7, 5) - cyl(3, 41, 6.2, 0, 12)
 print("charger board to rails", gap("charger board", rails))
-bay = base ^ box(28.4, 24.5, 55, 39.7, 1.7, 9.0)
-c = S["battery (with foam)"]
-print("battery bbox", [round(v,2) for v in c.bounding_box()])
-print("bay roof underside z, top z:")
+# ---- battery bay: box + press-in cover
+cover = S["battery cover"]; c = S["battery (with foam)"]
+print("battery top to cover plug", gap(c, cover))
+print("battery to bay walls", gap(c, base ^ box(27, 24, 56, 40, 1.7, 9.0)))
+print("cover pillars to PCB underside", gap(cover, "PCB"))
+print("cover to trimmed legs", gap(cover, "trimmed legs (under)"))
+print("charger board to bay end wall", gap("charger board", base ^ box(27.6, 24, 29, 40, 1.7, 9.0)))
+# is the cell boxed in? rays from points on the cell, in every direction, must hit the base or the cover
 import trimesh, numpy as np
-t = trimesh.load("base.stl")
-locs,_,_ = t.ray.intersects_location([[mx(40), my(32), 3]], [[0,0,1]]); print(sorted(set(np.round(locs[:,2],2))))
-for yy in [25.5, 25.9, 38.3, 38.9]:
-    locs,_,_ = t.ray.intersects_location([[mx(40), my(yy), 4]], [[0,0,1]]); print(" y", yy, sorted(set(np.round(locs[:,2],2))))
-for xx in [53.9, 54.1, 54.7, 54.9]:
-    locs,_,_ = t.ray.intersects_location([[mx(xx), my(32), 4]], [[0,0,1]]); print(" x", xx, sorted(set(np.round(locs[:,2],2))) if len(locs) else "open above")
-roof = sorted(set(np.round(t.ray.intersects_location([[mx(40), my(32), 3]], [[0, 0, 1]])[0][:, 2], 2)))[0]
-print("battery top to bay roof", round(roof - c.bounding_box()[5], 2))
+shell = trimesh.util.concatenate([trimesh.load("base.stl"), trimesh.load("cover_asm.stl")])
+lo, hi = np.array(c.bounding_box()[:3]), np.array(c.bounding_box()[3:])
+rng = np.random.default_rng(1)
+pts = lo + (hi - lo) * rng.uniform(0.05, 0.95, (400, 3))
+dirs = rng.normal(size=(400, 3)); dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+hit = shell.ray.intersects_any(pts, dirs)
+esc = pts[~hit]
+print(f"rays from the cell that escape the bay: {len(esc)} of 400",
+      "(all through the wire notch)" if len(esc) and np.all(esc[:, 2] < FLOOR + 3) else "")

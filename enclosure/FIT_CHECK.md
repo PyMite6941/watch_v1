@@ -12,6 +12,7 @@ This page is a check of the case files in `stl/`. They were tested against a 3D 
    - the clear skin over the display, which was 0.4 mm;
    - the floor of the pocket for the display's pins, which was 0.6 mm;
    - the strip under the charger's USB opening, which was 0.65 mm.
+3. **The battery bay was open at one end.** It is now a box closed on all four sides with a separate cover (`battery_cover.stl`) that presses into its top. Over the cell there is now 1.6 mm of plastic (a 0.8 mm plug and a 0.8 mm plate) instead of 1.0 mm. The only way out of the box is a 3 × 1.6 mm notch at the foot of the end wall for the two wires, at floor level and facing the charger board, well away from the legs under the PCB. The cover's two pillars stand up to 0.3 mm under the PCB, at spots with no pad above, so once the board is screwed on the cover cannot lift out. In the check, 400 rays fired in random directions from inside the cell all hit the box or its cover.
 
 ## What fits (gaps in mm, with the default part sizes)
 
@@ -24,8 +25,10 @@ This page is a check of the case files in `stl/`. They were tested against a 3D 
 | Tallest resistors (R11, R12, R14) | dome ring | 1.2 |
 | C4 | lid boss | 0.3 |
 | SuperMini board | battery bay wall | 0.38 |
-| Trimmed legs under the board | battery bay roof | 1.38 |
-| Battery (25 × 12 × 5 + 0.4 foam) | bay roof | 0.2 |
+| Trimmed legs under the board | battery cover | 0.95 |
+| Battery (25 × 12 × 5 + 0.4 foam) | cover plug | 0.2 |
+| Cover pillars | PCB underside | 0.3 |
+| Charger board | bay end wall | 0.2 |
 | Charger board (17.5 mm wide) | corner post | 0 (touching, still fits) |
 | Charger board | its rails | 0.3 |
 
@@ -36,7 +39,7 @@ No part collides with another. Both USB openings line up with their sockets (les
 
 ## Sizes that must be right when you build it
 
-- **Battery:** no bigger than 25.5 × 12.6 mm, and 5.2 mm thick with its foam. A 26.5 mm long cell hits the charger, and a 5.5 mm thick one hits the bay roof.
+- **Battery:** no bigger than 25.5 × 12.6 mm, and 5.2 mm thick with its foam. A 26.5 mm long cell hits the charger, and a 5.5 mm thick one stops the cover from going in.
 - **Clock module:** take its 5-pin socket off, or it is 12 mm tall and does not fit. Without the socket it is about 4 mm, and it lies on the floor near J1.
 - **Motor:** flat on the floor under U2.
 - **Resistors:** at most 9 mm tall above the board. At 10 mm they touch the dome ring.
@@ -47,4 +50,4 @@ No part collides with another. Both USB openings line up with their sockets (les
 - The LED dome's walls are 0.6 mm, and the lid strip between the dome's hole and the display window is 0.6 mm. Making them thicker would push the LED off the window.
 - The light-sensor hole overlaps the display window by 0.35 mm, which leaves a thin sliver. With a clear lid you can set `ldr_hole_d = 0`, because the sensor sees through the plastic.
 - The ring of plastic round each screw counterbore is 0.55 mm. This comes from the original design.
-- The battery bay walls are exactly 0.8 mm.
+- The battery bay walls and its cover plate are exactly 0.8 mm.

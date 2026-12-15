@@ -20,9 +20,11 @@ echo 'include <lib.scad>
 translate(concat(at(led_center), [z_wall - collar_t])) led_dome();' > dome_asm.scad
 echo 'include <lib.scad>
 translate(concat(at(led_center), [z_pcb + pcb[2]])) led_spacer();' > spacer_asm.scad
-for f in base lid_asm dome_asm spacer_asm; do xvfb-run -a openscad -q -o $f.stl $f.scad; done
+echo 'include <lib.scad>
+battery_cover_in_place();' > cover_asm.scad
+for f in base lid_asm dome_asm spacer_asm cover_asm; do xvfb-run -a openscad -q -o $f.stl $f.scad; done
 python3 "$P/extract.py" >/dev/null 2>&1                      # parts.json: every footprint's place and size
 echo "== clashes and tight spots";  python3 "$P/model.py" "$@"
 echo "== clearances";               python3 "$P/gaps.py" "$@"
-echo "== wall thickness";           python3 "$P/thick.py" base.stl lid_asm.stl dome_asm.stl spacer_asm.stl
+echo "== wall thickness";           python3 "$P/thick.py" base.stl lid_asm.stl dome_asm.stl spacer_asm.stl cover_asm.stl
 if [ "$1" = "" ]; then echo "== pictures in $B/render"; PYTHONPATH="$P" python3 "$P/render.py"; fi

@@ -4,7 +4,7 @@ import numpy as np, trimesh, manifold3d as mf
 import model
 M = mf.Manifold
 OUT = "render"; os.makedirs(OUT, exist_ok=True)
-COL = {"case base": [0.55, 0.75, 0.95, 0.35], "case lid": [0.55, 0.75, 0.95, 0.35], "LED dome": [0.9, 0.9, 1.0, 0.6]}
+COL = {"case base": [0.55, 0.75, 0.95, 0.35], "case lid": [0.55, 0.75, 0.95, 0.35], "LED dome": [0.9, 0.9, 1.0, 0.6], "battery cover": [0.95, 0.95, 1.0, 0.55]}
 def colour(name, group):
     if name in COL: return COL[name]
     if group == "pcb": return [0.1, 0.5, 0.2, 1]
