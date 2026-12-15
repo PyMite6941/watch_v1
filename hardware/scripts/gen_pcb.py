@@ -97,6 +97,7 @@ SILK = [  # (text, x, y, side, size)
     ("DP THIS EDGE", 29.0, 21.3, TOP, 0.8),                   # which way up the display goes
     ("USB-C THIS END >", 46.8, 15.6, BOT, 0.9),
     ("BATTERY SIDE", 29, 36.5, BOT, 1.0),
+    ("PCBWay", 49.5, 29.5, BOT, 1.0),                        # sponsor credit (PCBWay Future Innovators Program)
 ]
 for i in range(5):                                             # transistor legs, flat face towards the bottom edge
     SILK.append(("EBC", 15.27 + 5.5 * i, 41.6, TOP, 0.8))
