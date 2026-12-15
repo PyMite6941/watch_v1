@@ -37,6 +37,17 @@ for name, (s, g) in S.items():
     parts.append(dict(name=name, file=f, group=g, color=col, opacity=alpha, volume_mm3=round(s.volume(), 1), bbox=bb, where=side))
 
 # ---- clearances: every pair that comes within 3 mm (the case's own pieces are left out)
+CHARGER = {"charger board", "charger USB-C socket", "charger chips", "charger wire joints"}
+def by_design(a, b):
+    """Pairs that touch on purpose: parts standing on the board, the case clamping it, screws through it."""
+    ga, gb = S[a][1], S[b][1]
+    if "PCB" in (a, b) and ({ga, gb} & {"part", "case", "screw"}): return True
+    if a.startswith("screw") or b.startswith("screw"): return "part" not in (ga, gb)
+    if {a, b} in ({"LED spacer", "D3 RGB LED"}, {"LED dome", "case lid"}): return True
+    if {a, b} <= CHARGER or (a.startswith("U1") and b.startswith("U1")): return True
+    for x, y in ((a, b), (b, a)):                       # parts lying on the floor of the base
+        if x == "case base" and S[y][0].bounding_box()[2] <= model.FLOOR + 0.01: return True
+    return False
 def close(a, b, d):
     A, B = a.bounding_box(), b.bounding_box()
     return all(A[i] - d <= B[i + 3] and B[i] - d <= A[i + 3] for i in range(3))
@@ -47,9 +58,9 @@ for a, b in itertools.combinations(names, 2):
     if ga == gb == "case" or not close(sa, sb, 3.0): continue
     inter = (sa ^ sb).volume()
     if inter > 1e-3:
-        pairs.append(dict(a=a, b=b, gap=0.0, overlap_mm3=round(inter, 3))); continue
+        pairs.append(dict(a=a, b=b, gap=0.0, overlap_mm3=round(inter, 3), by_design=by_design(a, b))); continue
     g = sa.min_gap(sb, 3.0)
-    if g < 3.0: pairs.append(dict(a=a, b=b, gap=round(g, 2)))
+    if g < 3.0: pairs.append(dict(a=a, b=b, gap=round(g, 2), by_design=by_design(a, b)))
 
 # ---- free space: the inside of the case minus everything in it
 W, G, FL = model.WALL, model.GAP, model.FLOOR

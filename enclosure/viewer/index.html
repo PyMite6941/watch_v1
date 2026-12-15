@@ -93,6 +93,7 @@
 
     <h2>Tightest gaps</h2>
     <p class="sub">Every pair of parts closer than 1 mm. Red: touching or under 0.3 mm. Click a row to see both parts.</p>
+    <label class="inline sub"><input type="checkbox" id="gapAll"> Also show parts that touch on purpose (parts standing on the board, screws through it)</label>
     <div id="gaps"></div>
 
     <h2>How this works</h2>
@@ -236,7 +237,8 @@ function gapClass(g) { return g < 0.3 ? "bad" : g < 1 ? "warn" : "ok"; }
 function gapText(pr) { return pr.overlap_mm3 ? `overlap ${pr.overlap_mm3} mm³` : pr.gap.toFixed(2) + " mm"; }
 function buildGaps() {
   if (!data) return;
-  const rows = data.pairs.filter(p => p.gap < 1 && !(p.a.startsWith("screw") || p.b.startsWith("screw")));
+  const all = $("gapAll").checked;
+  const rows = data.pairs.filter(p => p.gap < 1 && (all || !p.by_design));
   const t = document.createElement("table");
   t.innerHTML = "<tr><th>Gap</th><th>Between</th></tr>";
   for (const pr of rows) {
@@ -287,7 +289,7 @@ function select(p, frame) {
     const near = data.pairs.filter(x => x.a === p.name || x.b === p.name).slice(0, 8);
     if (near.length) {
       html += `<table><tr><th>Closest parts</th><th>Gap</th></tr>`;
-      for (const x of near) html += `<tr><td>${x.a === p.name ? x.b : x.a}</td><td class="num ${gapClass(x.gap)}">${gapText(x)}</td></tr>`;
+      for (const x of near) if (!x.by_design) html += `<tr><td>${x.a === p.name ? x.b : x.a}</td><td class="num ${gapClass(x.gap)}">${gapText(x)}</td></tr>`;
       html += `</table>`;
     } else if (p.cat !== "air") html += `<p class="sub">Nothing within 3 mm.</p>`;
   }
@@ -470,6 +472,7 @@ function roughGaps(p) {
   if (!res.length) return "Nothing within 3 mm.";
   return "Closest (sampled corners, a rough guide):<br>" + res.slice(0, 6).map(([d, n]) => `<span class="${gapClass(d)}">${d.toFixed(2)} mm</span> ${n}`).join("<br>");
 }
+$("gapAll").onchange = buildGaps;
 $("pick").onchange = e => [...e.target.files].forEach(addMine);
 view.addEventListener("dragover", e => { e.preventDefault(); $("drop").style.display = "flex"; });
 view.addEventListener("dragleave", e => { if (e.target === $("drop")) $("drop").style.display = "none"; });
