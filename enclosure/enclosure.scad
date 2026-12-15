@@ -57,7 +57,7 @@ oled_view = [7.7, 30.0, 5.9];              // lit area: from / to along the modu
 digit_h = 14.2;                            // 0.56" 7-segment digits
 strip_t = 1.6;
 screen_pin_h = 2.5;                        // header plastic between the strip and the module
-screen_pocket_depth = 1.0;                 // pocket in the lid's top for the OLED's trimmed pins under the strip
+screen_pocket_depth = 0.8;                 // pocket in the lid's top for the OLED's trimmed pins under the strip (trim them to 0.8 mm); leaves 0.8 mm of lid, JLC3DP's thinnest resin wall
 // The screen clip: two side arms that run down both short sides of the case and hook
 // under its floor, joined over the top by a plate that braces on the lid.
 // MEASURE YOUR PRINTED CASE FIRST (lid screwed on), then export the clip:
@@ -88,7 +88,7 @@ lip_gap = 0.3;                 // lid lip to wall, each side: slides in without 
 
 /* [Openings] */
 window_margin = 0.3;
-window_membrane = 0.4;         // 0 = open hole; 0.4 = two clear layers over the display
+window_membrane = 0.8;         // 0 = open hole; 0.8 = a clear skin over the display (0.8 mm is the thinnest wall JLC3DP prints in resin; 0.4 is fine on an FDM printer)
 button_hole_d = 4.2;           // 6x6x13 mm tactile switch stem is 3.5 mm
 ldr_hole_d = 5.5;              // 0 = no hole (fine with a clear lid)
 
@@ -262,6 +262,18 @@ module strap_lug() {   // sits at z = 0 against a long wall, pointing in +y
 }
 
 module base() {
+  difference() {
+    base_body();
+    // screw paths: through the floor, with a counterbore for the head, cut last so that
+    // nothing added on the floor (posts, charger rails, battery bay) can close them
+    for (h = pcb_holes) translate(concat(at(h), [-1])) {
+        cylinder(d = screw_clear_d, h = z_pcb + 2);
+        cylinder(d = screw_head_d, h = screw_head_h + 1);
+    }
+  }
+}
+
+module base_body() {
     difference() {
         union() {
             rounded_box([outer[0], outer[1], z_wall], corner_r);
@@ -277,7 +289,7 @@ module base() {
         // charger USB opening in the left-hand wall
         if (charger[0] > 0)
             translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
-                       max(0.6, floor_t + charger_usb_z - usb_cutout[1] / 2)])
+                       max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
                 cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
         if (base_text != "") translate([0, 0, -1]) linear_extrude(base_text_depth + 1) base_text_2d();
         // vertical grooves in both side walls that the screen clip's ribs run in
@@ -543,7 +555,8 @@ module fit_test() {
     translate([30, 0, 0]) intersection() {
         lid_for_printing();
         translate([-1, -1, 0]) cube([wall + gap + 17, wall + gap + 17, total_h]);
-    }    translate([-at([battery_corner[0], 0])[0] + 1, 26, 0]) battery_test();
+    }
+    translate([-at([battery_corner[0], 0])[0] + 1, 26, 0]) battery_test();
 }
 
 // The battery bay with the floor under it: check that your cell slides in and is covered.
