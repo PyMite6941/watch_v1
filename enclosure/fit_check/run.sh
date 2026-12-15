@@ -1,0 +1,28 @@
+#!/bin/sh
+# Watch V1 fit check: builds the case from enclosure.scad, models every part from the KiCad board,
+# and checks that nothing collides, how much room each part has, and how thin the walls get.
+# Needs: openscad, xvfb-run (on a computer with a screen you can drop "xvfb-run -a"), python3 with
+#        manifold3d, trimesh, numpy, rtree   ->   python3 -m pip install manifold3d trimesh numpy rtree
+# Usage:  sh enclosure/fit_check/run.sh            (default part sizes)
+#         sh enclosure/fit_check/run.sh res=9.5 cell=25,12,5 dip=5 smt=1.2   (try other part sizes)
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+B="$HERE/build"; mkdir -p "$B"; cd "$B"
+P="$HERE"
+# lib.scad = enclosure.scad without its "if (part == ...)" lines, so other files can call its modules
+L=$(grep -n '^if (part == "base")' "$HERE/../enclosure.scad" | cut -d: -f1)
+head -n $((L - 1)) "$HERE/../enclosure.scad" > lib.scad
+echo 'include <lib.scad>
+base();' > base.scad
+echo 'include <lib.scad>
+lid();' > lid_asm.scad
+echo 'include <lib.scad>
+translate(concat(at(led_center), [z_wall - collar_t])) led_dome();' > dome_asm.scad
+echo 'include <lib.scad>
+translate(concat(at(led_center), [z_pcb + pcb[2]])) led_spacer();' > spacer_asm.scad
+for f in base lid_asm dome_asm spacer_asm; do xvfb-run -a openscad -q -o $f.stl $f.scad; done
+python3 "$P/extract.py" >/dev/null 2>&1                      # parts.json: every footprint's place and size
+echo "== clashes and tight spots";  python3 "$P/model.py" "$@"
+echo "== clearances";               python3 "$P/gaps.py" "$@"
+echo "== wall thickness";           python3 "$P/thick.py" base.stl lid_asm.stl dome_asm.stl spacer_asm.stl
+if [ "$1" = "" ]; then echo "== pictures in $B/render"; PYTHONPATH="$P" python3 "$P/render.py"; fi
