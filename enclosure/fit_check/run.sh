@@ -28,3 +28,4 @@ echo "== clashes and tight spots";  python3 "$P/model.py" "$@"
 echo "== clearances";               python3 "$P/gaps.py" "$@"
 echo "== wall thickness";           python3 "$P/thick.py" base.stl lid_asm.stl dome_asm.stl spacer_asm.stl cover_asm.stl
 if [ "$1" = "" ]; then echo "== pictures in $B/render"; PYTHONPATH="$P" python3 "$P/render.py"; fi
+echo "== 3D space viewer";              PYTHONPATH="$P" python3 "$P/export.py"

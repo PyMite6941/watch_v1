@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch V1 space viewer</title>
+<style>
+  :root { --bg:#f4f5f7; --panel:#fff; --line:#d9dde3; --text:#1d2330; --muted:#5d6675; --ok:#1d7a3a; --warn:#a36200; --bad:#b3261e; --accent:#2457c5; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background:var(--bg); }
+  #app { display:grid; grid-template-columns: 330px 1fr 320px; height:100vh; }
+  aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:12px 14px; }
+  aside.right { border-right:0; border-left:1px solid var(--line); }
+  h1 { font-size:17px; margin:0 0 2px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:18px 0 6px; }
+  .sub { color:var(--muted); font-size:12px; margin:0 0 8px; }
+  #view { position:relative; overflow:hidden; }
+  #view canvas { display:block; }
+  #hud { position:absolute; left:10px; bottom:10px; background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; pointer-events:none; white-space:pre; }
+  #toolbar { position:absolute; left:10px; top:10px; display:flex; gap:6px; flex-wrap:wrap; }
+  button, select, input[type=number] { font:inherit; }
+  button { background:#fff; border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .grp { margin:6px 0 2px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .row { display:flex; align-items:center; gap:6px; padding:2px 4px; border-radius:4px; cursor:pointer; font-size:13px; }
+  .row:hover { background:#eef2f8; }
+  .row.sel { background:#dfe8fb; }
+  .sw { width:12px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.25); flex:none; }
+  .row .name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .num { font-variant-numeric: tabular-nums; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; }
+  td, th { text-align:left; padding:3px 4px; border-bottom:1px solid #eef0f3; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#eef2f8; }
+  .bad { color:var(--bad); font-weight:600; } .warn { color:var(--warn); font-weight:600; } .ok { color:var(--ok); }
+  .card { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; background:#fafbfc; }
+  label.inline { display:flex; align-items:center; gap:6px; margin:4px 0; }
+  input[type=range] { width:100%; }
+  #drop { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(36,87,197,.12); border:3px dashed var(--accent); font-size:20px; color:var(--accent); }
+  #msg { color:var(--bad); font-size:13px; }
+  details summary { cursor:pointer; color:var(--accent); }
+  code { font-size:12px; background:#eef0f3; padding:0 3px; border-radius:3px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h1>Watch V1 space viewer</h1>
+    <p class="sub" id="made">Loading the fit-check model…</p>
+    <p id="msg"></p>
+
+    <h2>Show</h2>
+    <div id="groups"></div>
+
+    <h2>Cut through the watch</h2>
+    <label class="inline"><input type="checkbox" id="cutOn"> Cut along
+      <select id="cutAxis"><option value="x">left to right (x)</option><option value="y">top to bottom (y)</option><option value="z" selected>bottom to top (z)</option></select></label>
+    <input type="range" id="cutPos" min="0" max="100" value="50" step="0.1">
+    <div class="sub num" id="cutText"></div>
+    <label class="inline"><input type="checkbox" id="cutFlip"> Keep the other half</label>
+
+    <h2>Pull apart</h2>
+    <input type="range" id="explode" min="0" max="1" value="0" step="0.01">
+
+    <h2>Your own STL</h2>
+    <p class="sub">Drop an STL anywhere on the 3D view (or pick one) to try it in place. Files from <code>enclosure/stl/</code> are laid out for printing, so use the position boxes to put them back where they sit in the watch.</p>
+    <input type="file" id="pick" accept=".stl,.json" multiple>
+    <div id="mine"></div>
+  </aside>
+
+  <div id="view">
+    <div id="toolbar">
+      <button id="bMeasure" title="Click two points to measure between them">Measure</button>
+      <button id="bTop">Top</button><button id="bFront">Front</button><button id="bSide">Side</button><button id="bIso">3D</button>
+      <button id="bReset">Show all</button>
+    </div>
+    <div id="hud">Move the mouse over a part</div>
+    <div id="drop">Drop STL files here</div>
+  </div>
+
+  <aside class="right">
+    <h2 style="margin-top:0">Selected part</h2>
+    <div id="info" class="sub">Click a part in the view or in the list.</div>
+
+    <h2>Free space inside the case</h2>
+    <div id="free"></div>
+
+    <h2>Tightest gaps</h2>
+    <p class="sub">Every pair of parts closer than 1 mm. Red: touching or under 0.3 mm. Click a row to see both parts.</p>
+    <div id="gaps"></div>
+
+    <h2>How this works</h2>
+    <details><summary>Where the numbers come from</summary>
+      <p class="sub">The case comes straight from <code>enclosure/enclosure.scad</code>, built by OpenSCAD. Every part on the board is placed from the KiCad board file, with its real size, by <code>enclosure/fit_check/model.py</code>. The gaps are the true shortest distance between two solids, worked out by the <code>manifold3d</code> geometry library, and the free space is the inside of the case minus every solid. <code>fit_check/export.py</code> writes all of it into <code>viewer/model/</code>, and this page only draws it.</p>
+      <p class="sub">To refresh it after you change the case or the board: <code>sh enclosure/fit_check/run.sh</code>, then reload this page.</p>
+    </details>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+const $ = id => document.getElementById(id);
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.localClippingEnabled = true;
+renderer.setClearColor(0xeef1f5);
+view.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 2000);
+camera.up.set(0, 0, 1);                                  // the model is z-up, like OpenSCAD
+const controls = new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(60, -80, 120); scene.add(sun);
+const sun2 = new THREE.DirectionalLight(0xffffff, 0.5); sun2.position.set(-60, 80, -40); scene.add(sun2);
+
+const loader = new STLLoader();
+const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+let data = null, parts = [], selected = null, centre = new THREE.Vector3(31.5, 24.5, 12);
+const GROUPS = [
+  ["case", "Case (base, lid, dome, battery cover)"],
+  ["pcb", "Circuit board"],
+  ["above", "Parts above the board"],
+  ["below", "Parts below the board"],
+  ["screw", "Screws"],
+  ["air", "Free space (air left inside)"],
+  ["mine", "Your STLs"],
+];
+
+function groupOf(p) {
+  if (p.group === "case" || p.group === "pcb" || p.group === "screw") return p.group;
+  if (p.where === "below the board") return "below";
+  return "above";
+}
+
+function material(color, opacity) {
+  return new THREE.MeshStandardMaterial({
+    color, roughness: .55, metalness: .05, transparent: opacity < 1, opacity, depthWrite: opacity >= 1,
+    side: THREE.DoubleSide, clippingPlanes: [], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  });
+}
+
+function addMesh(geo, info) {
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  const mesh = new THREE.Mesh(geo, material(info.color, info.opacity ?? 1));
+  mesh.userData = info;
+  info.mesh = mesh; info.home = new THREE.Vector3();
+  scene.add(mesh);
+  parts.push(info);
+  return info;
+}
+
+async function loadAll() {
+  try {
+    const r = await fetch("model/model.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+  } catch (e) {
+    $("made").textContent = "No model found next to this page.";
+    $("msg").innerHTML = "Open this page through a small web server so it can read <code>model/</code>: in the repo folder run <code>python3 -m http.server</code> and go to <code>localhost:8000/enclosure/viewer/</code>. Or drop <code>model.json</code> and the STL files from <code>enclosure/viewer/model/</code> onto the view.";
+    buildLists(); resize(); fit(); return;
+  }
+  await Promise.all(data.parts.map(p => new Promise(res => loader.load("model/" + p.file, g => { addMesh(g, { ...p, cat: groupOf(p) }); res(); }, undefined, () => res()))));
+  await new Promise(res => loader.load("model/free_space.stl", g => {
+    addMesh(g, { name: "free space", file: "free_space.stl", group: "air", cat: "air", color: "#2bb3c0", opacity: .35, where: "air" });
+    res(); }, undefined, () => res()));
+  afterLoad();
+}
+
+function afterLoad() {
+  if (data) {
+    $("made").textContent = `Model made ${data.made}. ${data.parts.length} solids. Sizes in millimetres.`;
+    const h = data.heights;
+    centre.set(31.5, 24.5, h.lid_underside / 2);
+  }
+  // free space hidden at first: it hides everything else
+  for (const p of parts) if (p.cat === "air") p.mesh.visible = false;
+  buildLists(); buildFree(); buildGaps(); resize(); fit("iso"); setCutRange();
+}
+
+// ---------- lists
+const hidden = new Set(["air"]);
+function buildLists() {
+  const box = $("groups"); box.innerHTML = "";
+  for (const [g, label] of GROUPS) {
+    const list = parts.filter(p => p.cat === g);
+    if (!list.length) continue;
+    const head = document.createElement("div"); head.className = "grp";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !hidden.has(g);
+    cb.onchange = () => { cb.checked ? hidden.delete(g) : hidden.add(g); for (const p of list) p.mesh.visible = cb.checked; draw(); };
+    const sum = document.createElement("span"); sum.textContent = `${label} (${list.length}) ▸`;
+    head.append(cb, sum);
+    box.append(head);
+    const inner = document.createElement("div"); inner.style.display = "none"; inner.style.marginLeft = "18px";
+    sum.style.cursor = "pointer";
+    sum.onclick = () => { const open = inner.style.display === "none"; inner.style.display = open ? "" : "none"; sum.textContent = `${label} (${list.length}) ${open ? "▾" : "▸"}`; };
+    for (const p of list) {
+      const row = document.createElement("div"); row.className = "row"; p.row = row;
+      const c = document.createElement("input"); c.type = "checkbox"; c.checked = p.mesh.visible;
+      c.onclick = e => e.stopPropagation();
+      c.onchange = () => { p.mesh.visible = c.checked; draw(); };
+      p.cb = c;
+      const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = p.color;
+      const nm = document.createElement("span"); nm.className = "name"; nm.textContent = p.name;
+      row.append(c, sw, nm); row.onclick = () => select(p, true);
+      inner.append(row);
+    }
+    box.append(inner);
+  }
+}
+
+function buildFree() {
+  if (!data) { $("free").innerHTML = ""; return; }
+  const f = data.free_space, cm = v => (v / 1000).toFixed(1) + " cm³";
+  const pct = Math.round(100 * f.air_mm3 / f.inside_mm3);
+  $("free").innerHTML = `<table>
+    <tr><td>Inside the case</td><td class="num">${cm(f.inside_mm3)}</td></tr>
+    <tr><td>Air left (all of it)</td><td class="num">${cm(f.air_mm3)} (${pct}%)</td></tr>
+    <tr><td>Air under the board</td><td class="num">${cm(f.air_below_board_mm3)}</td></tr>
+    <tr><td>Air above the board</td><td class="num">${cm(f.air_above_board_mm3)}</td></tr></table>
+    <p class="sub">Most of the air is thin gaps between parts. Tick <b>Free space</b> on the left and cut through the watch to see where the real pockets are.</p>`;
+}
+
+function gapClass(g) { return g < 0.3 ? "bad" : g < 1 ? "warn" : "ok"; }
+function gapText(pr) { return pr.overlap_mm3 ? `overlap ${pr.overlap_mm3} mm³` : pr.gap.toFixed(2) + " mm"; }
+function buildGaps() {
+  if (!data) return;
+  const rows = data.pairs.filter(p => p.gap < 1 && !(p.a.startsWith("screw") || p.b.startsWith("screw")));
+  const t = document.createElement("table");
+  t.innerHTML = "<tr><th>Gap</th><th>Between</th></tr>";
+  for (const pr of rows) {
+    const tr = document.createElement("tr"); tr.className = "click";
+    tr.innerHTML = `<td class="num ${gapClass(pr.gap)}">${gapText(pr)}</td><td>${pr.a}<br>${pr.b}</td>`;
+    tr.onclick = () => showPair(pr);
+    t.append(tr);
+  }
+  $("gaps").innerHTML = ""; $("gaps").append(t);
+}
+
+function byName(n) { return parts.find(p => p.name === n); }
+function showPair(pr) {
+  const a = byName(pr.a), b = byName(pr.b);
+  for (const p of parts) p.mesh.visible = (p === a || p === b || p.cat === "pcb");
+  for (const p of parts) if (p.cb) p.cb.checked = p.mesh.visible;
+  select(a, false); highlight([a, b]);
+  fitTo([a, b]);
+}
+
+// ---------- selection
+let lit = [];
+function highlight(list) {
+  for (const p of lit) if (p.mesh) p.mesh.material.emissive.setHex(0x000000);
+  lit = list.filter(Boolean);
+  for (const p of lit) p.mesh.material.emissive.setHex(0x553300);
+  draw();
+}
+function size(p) {
+  const b = p.mesh.geometry.boundingBox;
+  return [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z].map(v => v.toFixed(1)).join(" × ");
+}
+function select(p, frame) {
+  if (selected?.row) selected.row.classList.remove("sel");
+  selected = p; if (!p) { $("info").textContent = "Click a part in the view or in the list."; highlight([]); return; }
+  p.row?.classList.add("sel");
+  highlight([p]);
+  let html = `<div class="card"><b>${p.name}</b><br><span class="sub">${p.where || ""}</span>
+    <table><tr><td>Size (x × y × z)</td><td class="num">${size(p)} mm</td></tr>`;
+  if (p.volume_mm3 != null) html += `<tr><td>Volume</td><td class="num">${(p.volume_mm3 / 1000).toFixed(2)} cm³</td></tr>`;
+  if (data && p.cat !== "air") {
+    const b = p.mesh.geometry.boundingBox, h = data.heights;
+    if (b.min.z >= h.pcb_top - .01) html += `<tr><td>Top above the board</td><td class="num">${(b.max.z - h.pcb_top).toFixed(1)} mm</td></tr><tr><td>Room left under the lid</td><td class="num">${(h.lid_underside - b.max.z).toFixed(1)} mm</td></tr>`;
+    if (b.max.z <= h.pcb_underside + .01 && b.min.z > 0.5) html += `<tr><td>Depth under the board</td><td class="num">${(h.pcb_underside - b.min.z).toFixed(1)} mm</td></tr>`;
+  }
+  html += "</table></div>";
+  if (data) {
+    const near = data.pairs.filter(x => x.a === p.name || x.b === p.name).slice(0, 8);
+    if (near.length) {
+      html += `<table><tr><th>Closest parts</th><th>Gap</th></tr>`;
+      for (const x of near) html += `<tr><td>${x.a === p.name ? x.b : x.a}</td><td class="num ${gapClass(x.gap)}">${gapText(x)}</td></tr>`;
+      html += `</table>`;
+    } else if (p.cat !== "air") html += `<p class="sub">Nothing within 3 mm.</p>`;
+  }
+  $("info").innerHTML = html;
+  if (frame) fitTo([p]);
+}
+
+// ---------- camera
+function boundsOf(list) {
+  const b = new THREE.Box3();
+  for (const p of list) if (p.mesh.visible || list.length < 3) b.expandByObject(p.mesh);
+  return b;
+}
+function fitTo(list) {
+  const b = boundsOf(list); if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(8, b.getSize(new THREE.Vector3()).length());
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c); camera.position.copy(c).addScaledVector(dir, r * 1.6); draw();
+}
+function fit(kind = "iso") {
+  const d = 140, c = centre;
+  const dirs = { top: [0, -0.001, 1], front: [0, -1, 0.15], side: [1, 0, 0.15], iso: [0.8, -1.1, 0.9] };
+  const v = new THREE.Vector3(...dirs[kind]).normalize();
+  controls.target.copy(c); camera.position.copy(c).addScaledVector(v, d); controls.update(); draw();
+}
+$("bTop").onclick = () => fit("top"); $("bFront").onclick = () => fit("front");
+$("bSide").onclick = () => fit("side"); $("bIso").onclick = () => fit("iso");
+$("bReset").onclick = () => {
+  for (const p of parts) { p.mesh.visible = !hidden.has(p.cat); if (p.cb) p.cb.checked = p.mesh.visible; }
+  select(null); fit("iso");
+};
+
+// ---------- cutting
+function setCutRange() {
+  const ax = $("cutAxis").value, max = { x: 63, y: 49, z: 26 }[ax];
+  $("cutPos").max = max; $("cutPos").value = (max / 2).toFixed(1); applyCut();
+}
+function applyCut() {
+  const on = $("cutOn").checked, ax = $("cutAxis").value, v = Number($("cutPos").value), flip = $("cutFlip").checked ? -1 : 1;
+  const n = { x: [-1, 0, 0], y: [0, -1, 0], z: [0, 0, -1] }[ax].map(k => k * flip);
+  cut.normal.set(...n); cut.constant = v * flip;
+  for (const p of parts) p.mesh.material.clippingPlanes = on ? [cut] : [];
+  let t = "";
+  if (on && data) {
+    const W = 2.5;
+    if (ax === "x") t = `x = ${v.toFixed(1)} mm in the model = ${(v - W).toFixed(1)} mm from the board's left edge`;
+    if (ax === "y") t = `y = ${v.toFixed(1)} mm in the model = ${(W + 44 - v).toFixed(1)} mm from the board's top edge`;
+    if (ax === "z") { const h = data.heights; t = `z = ${v.toFixed(1)} mm above the case bottom (${(v - h.pcb_top).toFixed(1)} mm from the board's top face)`; }
+  }
+  $("cutText").textContent = t; draw();
+}
+["cutOn", "cutAxis", "cutFlip"].forEach(id => $(id).onchange = () => { if (id === "cutAxis") setCutRange(); else applyCut(); });
+$("cutPos").oninput = applyCut;
+
+// ---------- pulling apart
+$("explode").oninput = () => {
+  const k = Number($("explode").value) * 25;
+  for (const p of parts) {
+    let dz = 0;
+    if (p.name === "case lid" || p.name === "LED dome") dz = 2.2 * k;
+    else if (p.cat === "above") dz = 1.4 * k;
+    else if (p.cat === "pcb" || p.name === "LED spacer") dz = 0.9 * k;
+    else if (p.cat === "below" && p.name !== "battery cover") dz = 0.45 * k;
+    else if (p.name === "battery cover") dz = 0.25 * k;
+    p.mesh.position.z = p.home.z + dz;
+  }
+  draw();
+};
+
+// ---------- hover, pick and measure
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let measuring = false, mPts = [], mObjs = [];
+function hitAt(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const vis = parts.filter(p => p.mesh.visible).map(p => p.mesh);
+  const on = $("cutOn").checked;
+  return ray.intersectObjects(vis, false).find(h => !on || cut.distanceToPoint(h.point) >= -1e-6);
+}
+function boardText(pt) {
+  if (!data) return `x ${pt.x.toFixed(1)}  y ${pt.y.toFixed(1)}  z ${pt.z.toFixed(1)}`;
+  const h = data.heights, bx = pt.x - 2.5, by = 46.5 - pt.y, dz = pt.z - h.pcb_top;
+  return `board x ${bx.toFixed(1)}  y ${by.toFixed(1)}   ${dz >= 0 ? "above board " + dz.toFixed(1) : "below board " + (h.pcb_underside - pt.z).toFixed(1)} mm`;
+}
+renderer.domElement.addEventListener("pointermove", e => {
+  const h = hitAt(e);
+  $("hud").textContent = h ? `${h.object.userData.name}\n${boardText(h.point)}` + (measuring ? "\nMeasure: click two points" : "") : (measuring ? "Measure: click two points" : "Move the mouse over a part");
+});
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;      // it was a drag
+  const h = hitAt(e);
+  if (measuring) { if (h) addMeasurePoint(h.point); return; }
+  select(h ? parts.find(p => p.mesh === h.object) : null, false);
+});
+$("bMeasure").onclick = () => {
+  measuring = !measuring; $("bMeasure").classList.toggle("on", measuring);
+  for (const o of mObjs) scene.remove(o); mObjs = []; mPts = []; draw();
+};
+function addMeasurePoint(p) {
+  if (mPts.length === 2) { for (const o of mObjs) scene.remove(o); mObjs = []; mPts = []; }
+  mPts.push(p.clone());
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.35, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd11a2a, depthTest: false }));
+  dot.position.copy(p); dot.renderOrder = 9; scene.add(dot); mObjs.push(dot);
+  if (mPts.length === 2) {
+    const [a, b] = mPts, d = a.distanceTo(b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0xd11a2a, depthTest: false }));
+    line.renderOrder = 9; scene.add(line); mObjs.push(line);
+    $("info").innerHTML = `<div class="card"><b>Measured: ${d.toFixed(2)} mm</b><table>
+      <tr><td>Left/right (x)</td><td class="num">${Math.abs(b.x - a.x).toFixed(2)} mm</td></tr>
+      <tr><td>Up/down the face (y)</td><td class="num">${Math.abs(b.y - a.y).toFixed(2)} mm</td></tr>
+      <tr><td>Height (z)</td><td class="num">${Math.abs(b.z - a.z).toFixed(2)} mm</td></tr></table>
+      <p class="sub">This is between the two points you clicked. The gap list on the right is the true shortest distance between whole parts.</p></div>`;
+  }
+  draw();
+}
+
+// ---------- your own STLs
+function addMine(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    if (file.name.endsWith(".json")) {          // a model.json dropped with its STLs
+      try { data = JSON.parse(rd.result); pendingJson(); } catch { $("msg").textContent = "That JSON file could not be read."; }
+      return;
+    }
+    const geo = loader.parse(rd.result);
+    const known = data?.parts.find(p => p.file === file.name) || (file.name === "free_space.stl" && { name: "free space", group: "air", color: "#2bb3c0", opacity: .35, where: "air" });
+    if (known) { const p = addMesh(geo, { ...known, cat: known.group === "air" ? "air" : groupOf(known) }); if (p.cat === "air") p.mesh.visible = false; buildLists(); applyCut(); fit("iso"); return; }
+    const p = addMesh(geo, { name: file.name, group: "mine", cat: "mine", color: "#e0457b", opacity: .8, where: "your file" });
+    mineControls(p); buildLists(); applyCut(); select(p, true);
+  };
+  rd.readAsArrayBuffer(file);
+}
+function pendingJson() {
+  buildFree(); buildGaps();
+  $("msg").textContent = ""; $("made").textContent = `Model made ${data.made}. Drop its STL files too.`;
+  for (const p of parts) { const k = data.parts.find(x => x.file === p.file); if (k) Object.assign(p, k); }
+}
+function mineControls(p) {
+  const d = document.createElement("div"); d.className = "card";
+  d.innerHTML = `<b>${p.name}</b><br>
+    <label class="inline">Move x <input type="number" step="0.1" value="0" style="width:70px"> y <input type="number" step="0.1" value="0" style="width:70px"> z <input type="number" step="0.1" value="0" style="width:70px"></label>
+    <label class="inline"><input type="checkbox"> Flip upside down (lids and domes are printed upside down)</label>
+    <button>Check its gaps</button> <button>Remove</button><div class="sub"></div>`;
+  const [ix, iy, iz] = d.querySelectorAll("input[type=number]"), flip = d.querySelector("input[type=checkbox]");
+  const [bGap, bDel] = d.querySelectorAll("button"), out = d.querySelector(".sub");
+  const upd = () => {
+    p.mesh.rotation.x = flip.checked ? Math.PI : 0;
+    p.mesh.position.set(+ix.value, +iy.value, +iz.value); p.home.copy(p.mesh.position); draw();
+  };
+  [ix, iy, iz, flip].forEach(i => i.oninput = upd);
+  bGap.onclick = () => { out.innerHTML = roughGaps(p); };
+  bDel.onclick = () => { scene.remove(p.mesh); parts.splice(parts.indexOf(p), 1); d.remove(); buildLists(); draw(); };
+  $("mine").append(d);
+}
+// A quick gap check for your own STL: the shortest distance from its corners to every other part's surface,
+// sampled. Good enough to spot a clash; run fit_check/run.sh for the exact numbers.
+function roughGaps(p) {
+  p.mesh.updateMatrixWorld();
+  const pos = p.mesh.geometry.attributes.position, pts = [];
+  const step = Math.max(1, Math.floor(pos.count / 1500));
+  for (let i = 0; i < pos.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(p.mesh.matrixWorld));
+  const res = [];
+  for (const q of parts) {
+    if (q === p || q.cat === "air" || !q.mesh.visible) continue;
+    q.mesh.updateMatrixWorld();
+    const qb = new THREE.Box3().setFromObject(q.mesh);
+    let best = Infinity;
+    const qp = q.mesh.geometry.attributes.position, qs = Math.max(1, Math.floor(qp.count / 1500)), qpts = [];
+    for (let i = 0; i < qp.count; i += qs) qpts.push(new THREE.Vector3().fromBufferAttribute(qp, i).applyMatrix4(q.mesh.matrixWorld));
+    for (const a of pts) {
+      if (qb.distanceToPoint(a) > 3) continue;
+      for (const b of qpts) { const d = a.distanceTo(b); if (d < best) best = d; }
+    }
+    if (best < 3) res.push([best, q.name]);
+  }
+  res.sort((a, b) => a[0] - b[0]);
+  if (!res.length) return "Nothing within 3 mm.";
+  return "Closest (sampled corners, a rough guide):<br>" + res.slice(0, 6).map(([d, n]) => `<span class="${gapClass(d)}">${d.toFixed(2)} mm</span> ${n}`).join("<br>");
+}
+$("pick").onchange = e => [...e.target.files].forEach(addMine);
+view.addEventListener("dragover", e => { e.preventDefault(); $("drop").style.display = "flex"; });
+view.addEventListener("dragleave", e => { if (e.target === $("drop")) $("drop").style.display = "none"; });
+view.addEventListener("drop", e => {
+  e.preventDefault(); $("drop").style.display = "none";
+  const files = [...e.dataTransfer.files];
+  files.sort((a, b) => (b.name.endsWith(".json") ? 1 : 0) - (a.name.endsWith(".json") ? 1 : 0));
+  files.forEach(addMine);
+});
+
+// ---------- drawing
+function resize() {
+  const r = view.getBoundingClientRect();
+  renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); draw();
+}
+let pending = false;
+function draw() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; renderer.render(scene, camera); }); }
+controls.addEventListener("change", draw);
+window.addEventListener("resize", resize);
+resize(); fit("iso"); loadAll();
+</script>
+</body>
+</html>
