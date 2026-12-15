@@ -57,7 +57,7 @@ oled_view = [7.7, 30.0, 5.9];              // lit area: from / to along the modu
 digit_h = 14.2;                            // 0.56" 7-segment digits
 strip_t = 1.6;
 screen_pin_h = 2.5;                        // header plastic between the strip and the module
-screen_pocket_depth = 1.0;                 // pocket in the lid's top for the OLED's trimmed pins under the strip
+screen_pocket_depth = 0.8;                 // pocket in the lid's top for the OLED's trimmed pins under the strip (trim them to 0.8 mm); leaves 0.8 mm of lid, JLC3DP's thinnest resin wall
 // The screen clip: two side arms that run down both short sides of the case and hook
 // under its floor, joined over the top by a plate that braces on the lid.
 // MEASURE YOUR PRINTED CASE FIRST (lid screwed on), then export the clip:
@@ -88,7 +88,7 @@ lip_gap = 0.3;                 // lid lip to wall, each side: slides in without 
 
 /* [Openings] */
 window_margin = 0.3;
-window_membrane = 0.4;         // 0 = open hole; 0.4 = two clear layers over the display
+window_membrane = 0.8;         // 0 = open hole; 0.8 = a clear skin over the display (0.8 mm is the thinnest wall JLC3DP prints in resin; 0.4 is fine on an FDM printer)
 button_hole_d = 4.2;           // 6x6x13 mm tactile switch stem is 3.5 mm
 ldr_hole_d = 5.5;              // 0 = no hole (fine with a clear lid)
 
@@ -133,16 +133,25 @@ strap_slot = 3.2;
 lug_bar = 3.0;
 lug_h = 3.5;
 
-/* [Battery bay: a closed tunnel on the floor, open only at the charger end] */
-// The cell sits in its own box at the bottom of the case: the case floor under it, thin walls on
-// three sides and a roof over it, so the sharp trimmed legs of the parts soldered through the PCB
-// cannot touch it. The open end faces the charger board, which closes it once the board is in.
+/* [Battery bay: a closed box on the floor with a press-in cover] */
+// The cell sits in its own box at the bottom of the case: the case floor under it, walls on all
+// four sides and a separate cover on top (part "battery_cover"), so no leg soldered through the
+// PCB can reach it from any direction. The cover's plug presses into the top of the box, and the
+// PCB above leaves it less room to lift than the plug is deep, so it cannot come out once the
+// board is in. The cell's two wires leave through a notch at the foot of the end wall that faces
+// the charger board. Drop the cell in from above, wires to the notch, then press the cover on.
 // Sized for a 25 x 12 x 5 mm cell ("501225", 100 mAh) plus a layer of foam tape. A 551521 cell
 // (21 x 15 x 5.5 mm) does NOT fit this bay: it is too wide. MEASURE YOUR CELL.
 battery = [25.5, 12.6, 5.6];   // inside of the bay: length (x), width, height; set length 0 for no bay
 battery_corner = [28.5, 25.8]; // inside top-left corner in PCB coordinates (just right of the charger board)
 bay_wall = 0.8;                // side and end walls
-bay_roof = 1.0;                // the shield between the cell and the PCB above it
+bay_cover_t = 0.8;             // the cover's plate, on top of the walls
+bay_cover_plug = 0.8;          // the cover's plug, inside the top of the walls
+bay_cover_fit = 0.15;          // plug to walls, each side
+bay_notch = [3.0, 1.6];        // wire notch at the foot of the charger-end wall: width, height
+bay_pillars = [[34.5, 33.5], [50.5, 28.3]];   // PCB x, y of the cover's two pillars: spots with no pad above (fit check)
+bay_pillar_d = 2.0;
+bay_pillar_gap = 0.3;          // pillar top to PCB underside
 
 /* [Personal touches] */
 // Engraved into the lid's outer face, in the strip below the display (clear of every hole).
@@ -188,12 +197,15 @@ assert(collar_trim - led_hole_flats / 2 >= 0.3, "collar has no rim on the displa
 assert(collar_d / 2 - hex(led_hole_flats) >= 0.8, "collar too small to hold at the hole's corners");
 assert(led_tip_above_pcb > above_pcb - collar_t, "the LED tip must reach into the dome's bore");
 assert(led_tip_above_pcb + 0.6 < above_pcb + lid_t + dome_h - dome_top_t, "the LED would touch the top of the dome");
-assert(battery[0] == 0 || battery[2] + bay_roof + 2.5 <= below_pcb,
-       "battery bay roof too close to the PCB: the parts' trimmed legs need about 2.5 mm");
-assert(battery[0] == 0 || battery_corner[0] >= charger[0] + 0.5,
-       "battery bay would overlap the charger board");
-echo(str("battery bay: inside ", battery[0], " x ", battery[1], " x ", battery[2], " mm, roof top ",
-         battery[2] + bay_roof, " mm above the floor, ", below_pcb - battery[2] - bay_roof, " mm below the PCB"));
+bay_top = battery[2] + bay_cover_plug + bay_cover_t;   // cover top above the floor
+assert(battery[0] == 0 || bay_top + 2.5 <= below_pcb,
+       "battery cover too close to the PCB: the parts' trimmed legs need about 2.5 mm");
+assert(battery[0] == 0 || bay_pillar_gap < bay_cover_plug,
+       "battery cover could lift out of the box: its pillars stop too far below the PCB");
+assert(battery[0] == 0 || battery_corner[0] - bay_wall >= charger[0] - gap + 0.15,   // charger[0] runs from the wall, gap left of the PCB edge
+       "battery bay end wall would overlap the charger board");
+echo(str("battery bay: inside ", battery[0], " x ", battery[1], " x ", battery[2], " mm, cover top ",
+         bay_top, " mm above the floor, ", below_pcb - bay_top, " mm below the PCB"));
 assert(led_spacer_h >= 0, "LED spacer would be negative: lower led_tip_above_pcb");
 
 // Screen Pack, derived. v = PCB y; z is measured up from the lid's top face.
@@ -262,6 +274,18 @@ module strap_lug() {   // sits at z = 0 against a long wall, pointing in +y
 }
 
 module base() {
+  difference() {
+    base_body();
+    // screw paths: through the floor, with a counterbore for the head, cut last so that
+    // nothing added on the floor (posts, charger rails, battery bay) can close them
+    for (h = pcb_holes) translate(concat(at(h), [-1])) {
+        cylinder(d = screw_clear_d, h = z_pcb + 2);
+        cylinder(d = screw_head_d, h = screw_head_h + 1);
+    }
+  }
+}
+
+module base_body() {
     difference() {
         union() {
             rounded_box([outer[0], outer[1], z_wall], corner_r);
@@ -277,7 +301,7 @@ module base() {
         // charger USB opening in the left-hand wall
         if (charger[0] > 0)
             translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
-                       max(0.6, floor_t + charger_usb_z - usb_cutout[1] / 2)])
+                       max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
                 cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
         if (base_text != "") translate([0, 0, -1]) linear_extrude(base_text_depth + 1) base_text_2d();
         // vertical grooves in both side walls that the screen clip's ribs run in
@@ -297,13 +321,16 @@ module base() {
     if (battery[0] > 0) battery_bay();
 }
 
-// A box on the floor with the left-hand end open (towards the charger board).
+// A box on the floor, closed on all four sides, open on top for the cover.
 module battery_bay() {
     difference() {
         translate(concat(at([battery_corner[0], battery_corner[1] + battery[1]]), [floor_t]))
             difference() {
-                translate([0, -bay_wall, 0]) cube([battery[0] + bay_wall, battery[1] + 2 * bay_wall, battery[2] + bay_roof]);
-                translate([-1, 0, -1]) cube([battery[0] + 1, battery[1], battery[2] + 1]);   // the cell's space
+                translate([-bay_wall, -bay_wall, 0])
+                    cube([battery[0] + 2 * bay_wall, battery[1] + 2 * bay_wall, battery[2] + bay_cover_plug]);
+                translate([0, 0, -1]) cube([battery[0], battery[1], battery[2] + bay_cover_plug + 2]);   // the cell's space
+                // wire notch at the foot of the charger-end wall
+                translate([-bay_wall - 1, (battery[1] - bay_notch[0]) / 2, -1]) cube([bay_wall + 2, bay_notch[0], bay_notch[1] + 1]);
             }
         // keep the screw paths clear where a wall passes a PCB post
         for (h = pcb_holes) translate(concat(at(h), [-1])) {
@@ -311,6 +338,22 @@ module battery_bay() {
             cylinder(d = screw_head_d, h = screw_head_h + 1);
         }
     }
+}
+
+// The bay's cover, as it prints and as it sits: plug at the bottom (into the box), plate on top,
+// and two pillars that stand up to just under the PCB, so the board holds the cover down.
+module battery_cover() {
+    translate([bay_cover_fit, bay_cover_fit, 0])
+        cube([battery[0] - 2 * bay_cover_fit, battery[1] - 2 * bay_cover_fit, bay_cover_plug + 0.01]);
+    translate([-bay_wall, -bay_wall, bay_cover_plug]) cube([battery[0] + 2 * bay_wall, battery[1] + 2 * bay_wall, bay_cover_t]);
+    for (c = bay_pillars)
+        translate([c[0] - battery_corner[0], battery_corner[1] + battery[1] - c[1], bay_cover_plug + bay_cover_t - 0.01])
+            cylinder(d = bay_pillar_d, h = below_pcb - bay_top - bay_pillar_gap + 0.01, $fn = 24);
+}
+
+// The cover in its place in the case.
+module battery_cover_in_place() {
+    translate(concat(at([battery_corner[0], battery_corner[1] + battery[1]]), [floor_t + battery[2]])) battery_cover();
 }
 
 // Lid in its assembled position (plate on top of the walls).
@@ -543,16 +586,18 @@ module fit_test() {
     translate([30, 0, 0]) intersection() {
         lid_for_printing();
         translate([-1, -1, 0]) cube([wall + gap + 17, wall + gap + 17, total_h]);
-    }    translate([-at([battery_corner[0], 0])[0] + 1, 26, 0]) battery_test();
+    }
+    translate([-at([battery_corner[0], 0])[0] + 1, 26, 0]) battery_test();
 }
 
 // The battery bay with the floor under it: check that your cell slides in and is covered.
 module battery_test() {
     intersection() {
         base();
-        translate(concat(at([battery_corner[0] - 1, battery_corner[1] + battery[1] + bay_wall + 0.5]), [0]))
-            cube([battery[0] + bay_wall + 1.5, battery[1] + 2 * bay_wall + 1, floor_t + battery[2] + bay_roof + 0.01]);
+        translate(concat(at([battery_corner[0] - bay_wall - 1, battery_corner[1] + battery[1] + bay_wall + 0.5]), [0]))
+            cube([battery[0] + 2 * bay_wall + 1.5, battery[1] + 2 * bay_wall + 1, floor_t + battery[2] + bay_cover_plug + 0.01]);
     }
+    translate(concat(at([battery_corner[0], battery_corner[1] + battery[1]]) + [0, -battery[1] - 2 * bay_wall - 4], [0])) battery_cover();
 }
 
 if (part == "base") base();
@@ -560,6 +605,7 @@ else if (part == "lid") lid_for_printing();
 else if (part == "plate") { base(); translate([0, outer[1] + 14, 0]) lid_for_printing(); }
 else if (part == "fit_test") fit_test();
 else if (part == "battery_test") battery_test();
+else if (part == "battery_cover") battery_cover();
 else if (part == "led_dome") led_dome();
 else if (part == "led_spacer") led_spacer();
 else if (part == "led_parts") { led_dome(); translate([collar_d / 2 + 6, 0, 0]) led_spacer(); }
@@ -572,6 +618,7 @@ else if (part == "screen_clip_test") screen_clip_for_printing() intersection() {
 else if (part == "screen_assembly") { base(); lid(); screen_pack_mock(); color("orange", 0.7) screen_clip(); }
 else {
     base();
+    if (battery[0] > 0) color("white", 0.8) battery_cover_in_place();
     %lid();
     translate(concat(at(led_center), [z_wall - collar_t])) color("white", 0.8) led_dome();
     color("green", 0.6) translate([wall + gap, wall + gap, z_pcb]) cube(pcb);
