@@ -134,7 +134,7 @@ Elecrow makes both the boards ([PCB](https://www.elecrow.com/pcb-manufacturing.h
 
 So **฿300 is reachable**, but only with all of these:
 
-1. **Skip the DS3231 module (−฿55).** The firmware already works without it: the watch re-syncs over Wi-Fi every 3 hours (`resync_h`), at about 0.1 mAh a sync, under 1 mAh a day from a 150 mAh cell. The cost: the time can drift by a minute or so between syncs, and a watch that cannot reach Wi-Fi keeps drifting. Keep the module only for a teacher whose bell schedule must be exact, or who has no usable Wi-Fi.
+1. **Skip the DS3231 module (−฿55).** The firmware already works without it: the watch re-syncs over Wi-Fi every 3 hours (`resync_h`), at about 0.1 mAh a sync, under 1 mAh a day from a 100 mAh cell. The cost: the time can drift by a minute or so between syncs, and a watch that cannot reach Wi-Fi keeps drifting. Keep the module only for a teacher whose bell schedule must be exact, or who has no usable Wi-Fi.
 2. **Buy the SuperMini, OLED, battery, display and motors from AliExpress in one parcel**, in 10-packs. Thailand adds 7% VAT to every parcel since 1 January 2026, so one parcel, not five. Thai shops cost ฿20–40 more per watch but arrive in days.
 3. **Print the case yourself in PETG** (about ฿10). Ordered resin prints can cost up to about $8 (฿260) a watch ([ORDERING.md](ORDERING.md)), which alone would break the budget.
 4. **Order 10 watch boards and 10 strips in one PCB parcel.** Shipping is the biggest unknown here, and on a 5-board order it can cost more than the boards.

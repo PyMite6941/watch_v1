@@ -196,7 +196,7 @@ Which pack suits which teacher: see [docs/IDEAS.md](../../docs/IDEAS.md), and th
 
 ## Battery life: watch out for power LEDs
 
-The watch has a 150 mAh battery and sleeps on microamps. Many cheap breakout boards have an always-on power LED drawing 1–3 mA, which on the always-on supply would **flatten the watch in 2–6 days** even when it is not being used. Before fitting any module:
+The watch has a 100 mAh battery and sleeps on microamps. Many cheap breakout boards have an always-on power LED drawing 1–3 mA, which on the always-on supply would **flatten the watch in 1–4 days** even when it is not being used. Before fitting any module:
 
 - **Best fix:** remove its power LED, or the LED's resistor (a hot iron and tweezers, or scrape it off with a knife). Then it can stay on 3V3.
 - **JP1 set to AUX** turns the module off while the watch sleeps, but not completely. The watch's 4.7 kΩ I²C pull-ups stay powered and can feed a little current into an unpowered module through its data pins. A module left on AUX can still draw up to about 1 mA through its data pins.
