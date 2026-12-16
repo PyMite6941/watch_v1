@@ -1211,13 +1211,13 @@ static void tftRender(uint32_t now) {
     lastTitle[0] = lastBatt[0] = lastL1[0] = lastL2[0] = lastLeft[0] = lastRight[0] = 1;   // never equal to real text
     lastTitle[1] = lastBatt[1] = lastL1[1] = lastL2[1] = lastLeft[1] = lastRight[1] = 0;
   }
-  static const uint8_t WHITE[3] = {255, 255, 255}, GREY[3] = {140, 140, 140}, ORANGE[3] = {255, 150, 0};
-  uint16_t grey = tftColour(GREY, dimLevel);
+  static const uint8_t RGB_WHITE[3] = {255, 255, 255}, RGB_GREY[3] = {140, 140, 140}, RGB_ORANGE[3] = {255, 150, 0};
+  uint16_t grey = tftColour(RGB_GREY, dimLevel);
 
   if (layout == 1) {                          // ---- the page list
     if (menuSel == lastMenu) return;
     lastMenu = menuSel;
-    tftLine(8, 8, "Go to...", tftColour(WHITE, dimLevel), 19);
+    tftLine(8, 8, "Go to...", tftColour(RGB_WHITE, dimLevel), 19);
     uint8_t n = menuCount(), rows = 7;
     uint8_t first = menuSel >= rows ? menuSel - rows + 1 : 0;
     for (uint8_t r = 0; r < rows; r++) {
@@ -1228,7 +1228,7 @@ static void tftRender(uint32_t now) {
       else if (i < n) strcpy(name, "Link to Studio");
       char row[24];
       snprintf(row, sizeof(row), "%s %s", i == menuSel ? ">" : " ", name);
-      const uint8_t *rgb = i < settings.views_n ? PAGE_RGB[settings.views[i]] : (i < totalViews() ? PAGE_RGB[VIEW_DICE] : ORANGE);
+      const uint8_t *rgb = i < settings.views_n ? PAGE_RGB[settings.views[i]] : (i < totalViews() ? PAGE_RGB[VIEW_DICE] : RGB_ORANGE);
       tftLine(4, 40 + r * 24, i < n ? row : "", i == menuSel ? tftColour(rgb, dimLevel) : grey, 19);
     }
     tftLine(4, 216, "MODE:down", grey, 9);
@@ -1238,7 +1238,7 @@ static void tftRender(uint32_t now) {
 
   // ---- a page
   uint8_t v = view();
-  const uint8_t *rgb = setMode ? ORANGE : (now < overlayUntil ? WHITE : (v < VIEW_COUNT ? PAGE_RGB[v] : PAGE_RGB[VIEW_COUNTER]));
+  const uint8_t *rgb = setMode ? RGB_ORANGE : (now < overlayUntil ? RGB_WHITE : (v < VIEW_COUNT ? PAGE_RGB[v] : PAGE_RGB[VIEW_COUNTER]));
   uint16_t on = tftColour(rgb, dimLevel);
   uint16_t off = tftColour(rgb, dimLevel / 12);           // unlit segments glow faintly, like a real display
 
@@ -1285,7 +1285,7 @@ static void tftRender(uint32_t now) {
     oledCompose(big, sizeof(big), words, sizeof(words), &icon);
   }
   wrapWords(words, l1, l2);
-  uint16_t wc = tftColour(WHITE, dimLevel);
+  uint16_t wc = tftColour(RGB_WHITE, dimLevel);
   if (strcmp(l1, lastL1) || on != lastOn) { strcpy(lastL1, l1); tftLine(6, 160, l1, wc, 19); }
   if (strcmp(l2, lastL2) || on != lastOn) { strcpy(lastL2, l2); tftLine(6, 182, l2, wc, 19); }
 
