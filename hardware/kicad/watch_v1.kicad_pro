@@ -333,6 +333,14 @@
       {
         "netclass": "Power",
         "pattern": "/MOTOR_N"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TFT_VCC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/LED_VDD"
       }
     ]
   },
