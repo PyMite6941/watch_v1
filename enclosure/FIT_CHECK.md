@@ -1,53 +1,61 @@
-# Case fit check (December 2026)
+# Case fit check, board r7 (December 2026)
 
-This page is a check of the case files in `stl/`. They were tested against a 3D model of the whole watch: the board with every part at its real size, plus the battery, the charger, the clock module, the motor and the screws. You can run the check yourself with `sh enclosure/fit_check/run.sh` (what it needs is at the top of that file).
+This page is a check of the case files in `stl/` against board r7 (the 1.3" colour screen). They were tested against a 3D model of the whole watch: the board with every part at its real size, the screen on its printed stand, the battery in its bay, the charger, the clock module, the motor and the screws. You can run the check yourself with `sh enclosure/fit_check/run.sh` (what it needs is at the top of that file). To check a board file other than `hardware/kicad/watch_v1.kicad_pcb`, run `BOARD=path/to/board.kicad_pcb sh enclosure/fit_check/run.sh`.
 
-![The whole watch cut in half through the battery](fit_check/pictures/cutaway.png)
+![The whole watch cut in half](fit_check/pictures/cutaway.png)
 
-## What was wrong, and is now fixed
+## What changed for r7
 
-1. **The base had no screw holes.** In the old `base.stl`, the 1.6 mm floor covered all four holes, so the screws had nowhere to go in. The reason was the order of the steps in `base()`: the holes were cut, and then the posts and the charger rails were added on top, which filled them in again. Now `base()` builds the body first and cuts the screw paths last, so nothing can close them.
-   ![Base from below, before and after](fit_check/pictures/screw_holes_before_after.png)
-2. **Three walls were thinner than a resin printer allows.** JLC3DP's smallest resin wall is 0.8 mm, so all three are now 0.8 mm:
-   - the clear skin over the display, which was 0.4 mm;
-   - the floor of the pocket for the display's pins, which was 0.6 mm;
-   - the strip under the charger's USB opening, which was 0.65 mm.
-3. **The battery bay was open at one end.** It is now a box closed on all four sides with a separate cover (`battery_cover.stl`) that presses into its top. Over the cell there is now 1.6 mm of plastic (a 0.8 mm plug and a 0.8 mm plate) instead of 1.0 mm. The only way out of the box is a 3 × 1.6 mm notch at the foot of the end wall for the two wires, at floor level and facing the charger board, well away from the legs under the PCB. The cover's two pillars stand up to 0.3 mm under the PCB, at spots with no pad above, so once the board is screwed on the cover cannot lift out. In the check, 400 rays fired in random directions from inside the cell all hit the box or its cover.
+1. **The screen sits on a printed stand.** `screen_stand.stl` is two rails and a cross brace, 4.5 mm tall. Two pegs drop into holes H5 and H6, and two notches clear the SuperMini's pins. The resistors under the screen lie flat (2.5 mm), so the module clears them by 2 mm.
+2. **The party-mode dome is bigger and sits top right.** The half-hexagon is now 10.4 mm across its flat sides and stands 3.6 mm above the lid (on r6 it was 6.8 mm across and 2.6 mm tall). It sits over the LED at board position (50.4, 10.5), with its flat sides facing left and right. The ring under the lid is trimmed on the right and round the lid's screw boss so it fits in the corner. The dome's sloping walls are 0.8 mm measured square to the slope.
+3. **The accessory socket J4 opens through the left wall,** in an opening just above the charger's USB opening (board y 25.2 to 33.8, 5.6 mm tall). There is no longer a hole in the lid for it.
+4. **The battery bay moved to the top right of the floor,** beside the clock module and above the charger. It is still a closed box with a press-in cover.
+5. **The motor lies on the floor under the SuperMini,** at board position (43, 29). The SuperMini's chips are 2.5 mm above it.
+6. **C1 and C2 were turned on edge on the board.** Lying the other way, their 5 mm discs ran 0.4 mm under the screen and its stand, which the check showed as a collision. `gen_pcb.py` now checks every capacitor's disc against the screen and stand, the way it already checked the transistors.
 
 ## What fits (gaps in mm, with the default part sizes)
 
 | Part | Next to | Gap |
 |---|---|---|
-| Display top | lid | 0.58 |
+| Screen glass top | lid | 2.7 |
+| Screen module | tallest flat resistor | 2.0 |
+| Screen module | J5 header plastic | 2.0 |
+| Screen module | Q3, the nearest transistor | 0.38 |
+| Screen module | C1 and C2 | 0.86 |
+| Screen stand rails | resistors R1 and R22 | 0.3 |
 | Button stems | lid holes | 0.34 |
-| RGB LED | light dome | 0.54 |
-| Accessory socket J4 | lid | 0.7 |
-| Tallest resistors (R11, R12, R14) | dome ring | 1.2 |
-| C4 | lid boss | 0.3 |
-| SuperMini board | battery bay wall | 0.38 |
-| Trimmed legs under the board | battery cover | 0.95 |
-| Battery (25 × 12 × 5 + 0.4 foam) | cover plug | 0.2 |
+| Party LED | dome | 0.54 |
+| Q4 and C5, beside the LED | dome ring | 2.2 or more |
+| Light sensor | lid | 0.39 |
+| Accessory socket J4 | left wall opening | 0.28 |
+| SuperMini USB-C | right wall | 2.0 |
+| SuperMini chips | motor | 2.46 |
+| SuperMini board | battery bay | 0.43 |
+| Battery (25 × 12 × 5 + 0.4 foam) | bay walls | 0.25 |
+| Battery | cover plug | 0.2 |
 | Cover pillars | PCB underside | 0.3 |
-| Charger board | bay end wall | 0.2 |
+| Clock module | battery bay | 3.0 |
+| Charger board | battery bay | 2.95 |
 | Charger board (17.5 mm wide) | corner post | 0 (touching, still fits) |
 | Charger board | its rails | 0.3 |
 
-No part collides with another. Both USB openings line up with their sockets (less than 0.05 mm off). Each screw head sits 0.9 mm inside its counterbore, and about 5 mm of thread grips the lid.
+No part collides with another, and the lid only touches the base at the wall top. Both USB openings line up with their sockets. In the check, 400 rays fired in random directions from inside the cell all hit the bay or its cover. Each screw head sits inside its counterbore, and about 5 mm of thread grips the lid.
 
 ![Inside, lid off](fit_check/pictures/inside_angle.png)
-![What lies on the floor: charger (blue), battery bay, clock module (purple), motor (yellow)](fit_check/pictures/floor_layout.png)
+![What lies on the floor: charger (blue), clock module (purple), battery bay (white), motor (yellow)](fit_check/pictures/floor_layout.png)
 
 ## Sizes that must be right when you build it
 
-- **Battery:** no bigger than 25.5 × 12.6 mm, and 5.2 mm thick with its foam. A 26.5 mm long cell hits the charger, and a 5.5 mm thick one stops the cover from going in.
-- **Clock module:** take its 5-pin socket off, or it is 12 mm tall and does not fit. Without the socket it is about 4 mm, and it lies on the floor near J1.
-- **Motor:** flat on the floor under U2.
-- **Resistors:** at most 9 mm tall above the board. At 10 mm they touch the dome ring.
+- **Screen module:** 27.8 × 39.2 mm board, 7 pins along one short edge. The window in the lid is placed from sellers' drawings, so measure where the lit area sits on yours and set `display_center` in `enclosure.scad`. With a clear lid a small error only shifts the frame round the picture.
+- **Resistors under the screen:** flat on the board, no more than 2.5 mm tall.
+- **C1 to C5:** small 100 nF discs, about 5 mm across, standing on their legs no more than 7.5 mm tall.
+- **Battery:** no bigger than 25.5 × 12.6 mm, and 5.2 mm thick with its foam.
+- **Clock module:** take its 5-pin socket off, or it is 12 mm tall and does not fit. Without the socket it is about 4 mm, and it lies on the floor at the top left.
+- **Motor:** a 10 mm coin motor, 3 mm thick, glued flat on the floor under the SuperMini.
+- **Q5's legs on the back:** trim them short. Their solder joints end 0.1 mm from the SuperMini's header.
 - **Charger board:** 17.5 mm wide just fits. A wider board needs its edge sanded.
 
 ## Thin spots that remain (fine on an FDM printer, may be flagged by a resin service)
 
-- The LED dome's walls are 0.6 mm, and the lid strip between the dome's hole and the display window is 0.6 mm. Making them thicker would push the LED off the window.
-- The light-sensor hole overlaps the display window by 0.35 mm, which leaves a thin sliver. With a clear lid you can set `ldr_hole_d = 0`, because the sensor sees through the plastic.
 - The ring of plastic round each screw counterbore is 0.55 mm. This comes from the original design.
-- The battery bay walls and its cover plate are exactly 0.8 mm.
+- The battery bay walls, its cover plate and the dome's walls are exactly 0.8 mm.
