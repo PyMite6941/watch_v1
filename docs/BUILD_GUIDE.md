@@ -48,7 +48,7 @@ The screen module stands on a printed stand on the front; the processor board ha
 | Step | Side | Parts | Watch out for |
 |---|---|---|---|
 | 1 | Back | U1 (SuperMini) | Components and USB socket facing **away** from the PCB, USB-C towards the right edge. Check each printed pad name (5V, GND, 3V3, 4, 3 …) against the SuperMini's own labels before soldering. Plastic spacer against the PCB; trim the legs flush on the front, because the screen stand sits over some of them. |
-| 2 | Front | Resistors (18 of them, in three rows in the middle) | Lying **flat** against the board, not standing: the screen sits 4.5 mm above them. Values are in [BOM.md](BOM.md); read the bands or measure each one. |
+| 2 | Front | Resistors (16 of them, in rows in the middle) | Lying **flat** against the board, not standing: the screen sits 4.5 mm above them. Values are in [BOM.md](BOM.md); read the bands or measure each one. |
 | 3 | Front | Diodes D1, D2 | Band (cathode) matches the printed band. |
 | 4 | Front | Capacitors C1–C5 | Either way round. |
 | 5 | Front | Transistors Q1–Q5 | Q1, Q3, Q5 are **2N2222**; Q2, Q4 are **2N3906**. Do not swap them. Flat side matches the outline. |
