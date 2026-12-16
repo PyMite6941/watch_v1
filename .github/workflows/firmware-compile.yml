@@ -32,12 +32,18 @@ jobs:
 
       - uses: arduino/setup-arduino-cli@v2
 
-      - name: Install the ESP32 boards (esp32 by Espressif Systems, 3.x)
+      - name: Install the ESP32 boards (esp32 by Espressif Systems, newest 3.x)
         run: |
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+          # The build guide uses version 3.x. Version 4 changed the Bluetooth
+          # library, so take the newest 3.x release, not the newest overall.
+          V=$(arduino-cli core search esp32:esp32 --all --format json \
+                | jq -r '.platforms[]? | select(.id=="esp32:esp32") | .releases | keys[]' \
+                | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          echo "Using esp32:esp32@${V:-3.3.13}"
+          arduino-cli core install "esp32:esp32@${V:-3.3.13}"
 
       - name: Install the libraries
         run: |
