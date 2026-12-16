@@ -53,9 +53,9 @@ PLACE = {
     "J5": (TOP, 90, 21.38, 3.85),         # screen header, pin 1 (GND) on the left
     # --- top-left strip: screen power switch, MODE button, accessory socket, light sensor
     "Q1": (TOP, 0, 6.6, 8.0),
-    "C2": (TOP, 0, 11.7, 8.0),
+    "C2": (TOP, 90, 12.95, 5.85),         # standing on edge (turned 90) so the 5 mm disc stays clear of the screen stand
     "Q2": (TOP, 0, 6.6, 12.9),
-    "C1": (TOP, 0, 11.7, 13.0),
+    "C1": (TOP, 90, 12.95, 11.35),
     "SW1": (TOP, 0, 4.0, 16.5),
     "C3": (TOP, 0, 1.6, 23.7),
     "C4": (TOP, 0, 7.0, 23.7),
@@ -309,6 +309,12 @@ def check(fps):
                 cx = pad_xy(fp, "2")[0]
                 body_in = cx + 2.45 > sx0 and cx - 2.45 < sx1 and y2 > sy0 and y0 < sy1
                 expect(not body_in, f"{ref} body (5 mm tall) stays clear of the screen above it")
+            if ref.startswith("C"):                      # a 100 nF disc is about 5 mm across and 2.6 mm thick, 7 mm tall
+                (ax, ay), (bx, by) = pad_xy(fp, "1"), pad_xy(fp, "2")
+                cx, cy = (ax + bx) / 2, (ay + by) / 2
+                hx, hy = (2.6, 1.3) if abs(ay - by) < 0.1 else (1.3, 2.6)
+                body_in = cx + hx > sx0 - 0.3 and cx - hx < sx1 + 0.3 and cy + hy > sy0 - 0.3 and cy - hy < sy1 + 0.3
+                expect(not body_in, f"{ref} disc (7 mm tall) stays clear of the screen and its stand")
         if ref.startswith("R") and ref != "R21":
             expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
     return ok
