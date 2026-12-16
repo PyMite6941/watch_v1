@@ -38,69 +38,75 @@ FP_DIR = os.environ.get(
 BOARD_W, BOARD_H = 58.0, 44.0
 OX, OY = 100.0, 100.0           # where the board sits on the KiCad page
 HOLES = [(3, 3), (55, 3), (3, 41), (55, 41)]
-POWER_NETS = ["GND", "+3V3", "VBUS", "VBAT", "MOTOR_N"]
+POWER_NETS = ["GND", "+3V3", "VBUS", "VBAT", "MOTOR_N", "TFT_VCC", "LED_VDD"]
+
+# The screen module (1.3" ST7789, 27.78 x 39.22 mm) sits portrait over the middle of the
+# board, 4.5 mm up on the printed screen stand. Only flat resistors and trimmed pin
+# stubs go under it. Its outline on the board:
+SCREEN = (15.11, 2.39, 42.89, 41.61)
+UNDER_SCREEN_OK = ("R", "J5", "J1", "J2", "J3", "H")      # refs allowed inside SCREEN (top side)
 
 TOP, BOT = "top", "bottom"
 # ref: (side, rotation, x, y) where x, y is the top-left corner of the box around the pad centres
 PLACE = {
-    "DS1": (TOP, 90, 22.65, 7.88),
-    "U1": (BOT, None, 37.86, 8.0),        # rotation chosen so the USB-C end faces the right edge
-    "U2": (BOT, 90, 2.2, 7.0),
-    "U3": (BOT, 90, 2.2, 17.0),
-    "J1": (BOT, 0, 24.0, 10.42),
-    "J4": (TOP, 90, 43.2, 1.4),           # accessory socket, reached through the lid
-    "C4": (TOP, 90, 51.4, 1.8),
-    "C1": (TOP, 0, 6.8, 3.0),
-    "R22": (TOP, 270, 11.95, 1.8),        # I2C pull-ups, in line with R1-R8
-    "R23": (TOP, 270, 15.05, 1.8),
-    # --- strip below the display, top side (row A: sensors, LED, small parts)
-    "C2": (TOP, 0, 3.0, 27.0),
-    "C3": (TOP, 0, 8.0, 27.0),
-    "R21": (TOP, 0, 12.8, 27.7),
-    "R20": (TOP, 270, 19.0, 26.8),
-    "R17": (TOP, 270, 22.1, 26.8),
-    "D3": (TOP, 0, 27.095, 29.5),         # 1 mm clear of the old spot: room for the lid's LED dome (enclosure.scad)
-    "R14": (TOP, 270, 33.8, 26.8),
-    "R15": (TOP, 270, 36.9, 26.8),
-    "R16": (TOP, 270, 40.0, 26.8),
-    "D1": (TOP, 0, 43.2, 26.9),
-    "SW1": (TOP, 0, 4.5, 32.4),
-    "SW2": (TOP, 0, 47.0, 32.4),
-    "R18": (TOP, 270, 40.4, 33.3),
-    "R19": (TOP, 270, 43.5, 33.3),
-    "D2": (TOP, 0, 41.3, 39.5),
-    "J2": (BOT, 90, 43.2, 42.3),
-    "J3": (BOT, 90, 7.0, 42.0),
+    "U1": (BOT, None, 37.86, 21.2),       # rotation chosen so the USB-C end faces the right edge
+    "J5": (TOP, 90, 21.38, 3.85),         # screen header, pin 1 (GND) on the left
+    # --- top-left strip: screen power switch, MODE button, accessory socket, light sensor
+    "Q1": (TOP, 0, 6.7, 8.0),
+    "C2": (TOP, 0, 11.7, 8.0),
+    "Q2": (TOP, 0, 6.7, 13.0),
+    "C1": (TOP, 0, 11.7, 13.0),
+    "SW1": (TOP, 0, 4.0, 16.5),
+    "C3": (TOP, 0, 1.6, 23.7),
+    "C4": (TOP, 0, 7.0, 23.7),
+    "J4": (TOP, 0, 9.78, 26.96),          # lies flat, opening faces the case's left side above the charger port
+    "R21": (TOP, 0, 5.0, 35.7),           # light sensor, seen through the lid
+    "D1": (TOP, 0, 11.3, 36.8),
+    # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
+    "D3": (TOP, 0, 48.5, 10.5),           # LED centre (50.4, 10.5): the lid's half-hexagon dome sits over it
+    "Q3": (TOP, 0, 44.0, 17.0),
+    "Q4": (TOP, 0, 49.5, 17.0),
+    "C5": (TOP, 0, 54.4, 17.0),
+    "SW2": (TOP, 0, 47.0, 26.5),
+    "Q5": (TOP, 0, 43.5, 39.5),
+    "D2": (TOP, 0, 48.9, 39.5),
+    # --- wire pads for the modules on the case floor (soldered from the bottom)
+    "J1": (BOT, 90, 8.0, 2.0),            # DS3231 clock module
+    "J2": (BOT, 90, 11.0, 41.0),          # TP4056 charger
+    "J3": (BOT, 90, 19.8, 41.0),          # vibration motor
+    "H5": (TOP, 0, 16.6, 30.0),           # screen stand pegs
+    "H6": (TOP, 0, 41.6, 11.0),
 }
-for i in range(8):
-    PLACE[f"R{i + 1}"] = (TOP, 270, 18.15 + 3.1 * i, 1.8)
-for i in range(5):
-    PLACE[f"Q{i + 1}"] = (TOP, 0, 14.0 + 5.5 * i, 39.7)
-    PLACE[f"R{9 + i}"] = (TOP, 270, 15.27 + 5.5 * i, 33.3)
+# Flat resistors under the screen, in three rows of up to six, 3 mm apart (pad 2 at the top).
+# The vibration motor is glued to the case floor, so their pin stubs need no room under it.
+RES_GRID = [
+    ["R1", "R2", "R3", "R8", "R4", "R5"],
+    ["R22", "R23", "R9", "R7", "R6", "R13"],
+    [None, None, "R20", "R18", "R19", "R10"],
+]
+for row, refs in enumerate(RES_GRID):
+    for col, ref in enumerate(refs):
+        if ref:
+            PLACE[ref] = (TOP, 90, 18.5 + 3.0 * col, 7.5 + 10.0 * row)
 for i, (hx, hy) in enumerate(HOLES):
     PLACE[f"H{i + 1}"] = (TOP, 0, hx, hy)
 
 SILK = [  # (text, x, y, side, size)
-    ("WATCH V1 r6", 29, 43.0, TOP, 0.8),
-    ("MODE", 7.75, 39.6, TOP, 0.9),
-    ("SET", 50.25, 39.6, TOP, 0.9),
-    ("G BAT CHG", 45.74, 40.3, BOT, 0.8),
-    ("MOTOR + -", 8.3, 40.0, BOT, 0.8),
-    ("RTC", 27.3, 9.4, BOT, 0.8),
-    ("3V3", 27.3, 10.42, BOT, 0.8), ("SDA", 27.3, 12.96, BOT, 0.8), ("SCL", 27.3, 15.5, BOT, 0.8),
-    ("NC", 27.3, 18.04, BOT, 0.8), ("GND", 27.3, 20.58, BOT, 0.8),
-    ("ACCESSORY", 45.74, 6.2, BOT, 0.8),
-    ("1", 41.3, 1.4, TOP, 0.8),                               # accessory socket pin 1
-    ("RKGB", 29.0, 32.0, TOP, 0.8),                           # RGB LED legs, left to right
-    ("12", 21.0, 7.88, TOP, 0.8), ("7", 36.9, 7.88, TOP, 0.8),      # display corner pins
-    ("1", 21.2, 23.12, TOP, 0.8), ("6", 36.9, 23.12, TOP, 0.8),
-    ("DP THIS EDGE", 29.0, 21.3, TOP, 0.8),                   # which way up the display goes
-    ("USB-C THIS END >", 46.8, 15.6, BOT, 0.9),
-    ("BATTERY SIDE", 29, 36.5, BOT, 1.0),
-    ("PCBWay", 49.5, 29.5, BOT, 1.0),                        # sponsor credit (PCBWay Future Innovators Program)
+    ("WATCH V1 r7", 29.0, 42.6, BOT, 0.8),
+    ("PCBWay", 29.0, 40.4, BOT, 1.0),                        # sponsor credit (PCBWay Future Innovators Program)
+    ("MODE", 7.25, 14.9, TOP, 0.8),
+    ("SET", 50.25, 33.0, TOP, 0.8),
+    ("1", 21.38, 1.9, TOP, 0.8),                              # screen header pin 1 (GND)
+    ("SCREEN", 29.0, 1.4, BOT, 0.8),
+    ("1", 48.5, 8.6, TOP, 0.8),                               # LED leg 1 (DOUT)
+    ("1", 13.9, 26.96, TOP, 0.8),                             # accessory socket pin 1
+    ("RTC 3V3 SDA SCL NC GND", 13.08, 4.0, BOT, 0.7),
+    ("G BAT CHG", 13.54, 39.3, BOT, 0.8),
+    ("+ -", 21.07, 42.9, BOT, 0.7),
+    ("MOTOR", 26.2, 41.0, BOT, 0.7),
+    ("USB-C THIS END >", 46.8, 18.6, BOT, 0.8),
+    ("BATTERY UNDER HERE", 38.5, 10.7, BOT, 0.8),
 ]
-for i in range(5):                                             # transistor legs, flat face towards the bottom edge
-    SILK.append(("EBC", 15.27 + 5.5 * i, 41.6, TOP, 0.8))
 
 
 def mm(v):
@@ -258,16 +264,7 @@ def build():
         seg.SetWidth(mm(0.1))
         board.Add(seg)
 
-    # Corner pin numbers for the two DIP chips, printed on the side they are soldered to.
     silk = list(SILK)
-    for ref, rows in (("U2", "both"), ("U3", "outer")):
-        ys = sorted({round(pad_xy(fps[ref], n)[1], 2) for n in ("1", "8", "9", "16")})
-        for n in ("1", "8", "9", "16"):
-            x, y = pad_xy(fps[ref], n)
-            top_row = abs(y - ys[0]) < 0.01
-            if ref == "U3" and top_row:
-                continue                                      # no room between the chips; U3's other row is labelled
-            silk.append((n, x, y - 1.45 if top_row else y + (1.19 if ref == "U2" else 1.45), BOT, 0.8))
     for text, x, y, side, size in silk:
         t = pcbnew.PCB_TEXT(board)
         t.SetText(text)
@@ -290,18 +287,26 @@ def check(fps):
         print(("  ok   " if cond else "  FAIL ") + msg)
         ok = ok and cond
 
-    x1, y1 = pad_xy(fps["DS1"], "1")
-    x6, _ = pad_xy(fps["DS1"], "6")
-    _, y12 = pad_xy(fps["DS1"], "12")
-    expect(abs(x1 - 22.65) < 0.01 and abs(y1 - 23.12) < 0.01 and x6 > x1 and y12 < y1,
-           "display pin 1 is bottom-left, pins 1-6 run left to right along the bottom")
     u1 = fps["U1"]
     expect(pad_xy(u1, "1")[0] > 55 and pad_xy(u1, "16")[0] > 55, "SuperMini USB-C end is at the right board edge")
+    p1, p7 = pad_xy(fps["J5"], "1"), pad_xy(fps["J5"], "7")
+    expect(abs(p1[0] - 21.38) < 0.01 and abs(p7[0] - 36.62) < 0.01 and abs(p1[1] - p7[1]) < 0.01,
+           "screen header runs left to right along the top, pin 1 (GND) on the left")
+    x1, y1 = pad_xy(fps["D3"], "1")
+    x4, _ = pad_xy(fps["D3"], "4")
+    expect(abs((x1 + x4) / 2 - 50.4) < 0.05 and abs(y1 - 10.5) < 0.01, "LED centre at (50.4, 10.5), under the dome")
+    j4 = [pad_xy(fps["J4"], n) for n in "123456"]
+    expect(max(x for x, _ in j4) < 12.5 and abs(j4[0][1] - 26.96) < 0.01, "accessory socket at the left edge, pin 1 at (12.32, 26.96)")
     for ref, fp in fps.items():
         x0, y0, x2, y2 = pad_box(fp)
         expect(x0 > 1.0 and y0 > 1.0 and x2 < BOARD_W - 1.0 and y2 < BOARD_H - 1.0, f"{ref} pads inside the outline")
-    for ref in [f"R{i}" for i in range(1, 9)]:
-        expect(pad_xy(fps[ref], "2")[1] > pad_xy(fps[ref], "1")[1], f"{ref} segment-side pad faces the display")
+        side = PLACE[ref][0]
+        if side == TOP and not ref.startswith(UNDER_SCREEN_OK):
+            sx0, sy0, sx1, sy1 = SCREEN
+            inside = x2 > sx0 and x0 < sx1 and y2 > sy0 and y0 < sy1
+            expect(not inside, f"{ref} is not under the screen")
+        if ref.startswith("R") and ref != "R21":
+            expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
     return ok
 
 
