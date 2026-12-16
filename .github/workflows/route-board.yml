@@ -14,7 +14,7 @@ on:
         description: "Freerouting optimisation passes"
         default: "100"
   push:
-    branches: [main]
+    branches: [main, colour-screen]   # colour-screen: the r7 board, routed before it reaches main
     paths:
       - hardware/scripts/design.py
       - hardware/scripts/gen_pcb.py
