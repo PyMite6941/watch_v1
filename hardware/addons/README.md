@@ -82,6 +82,8 @@ The minimum order is usually 5 boards. For more, choose the factory's own paneli
 
 ## The Screen Pack board
 
+> **Earlier board only.** The watch now has its own 1.3" colour screen, and the Screen Pack and screen clip no longer fit the lid. This section is kept for anyone building the earlier 4-digit watch; `screen_clip.stl` is no longer exported.
+
 A strip that holds a 0.91" I²C OLED **flat on top of the watch**, along the edge above the 7-segment digits. It plugs straight down into the watch's accessory socket through the lid's opening, and the printed **screen clip** snaps over it to hold everything down. What the screen shows, and how teachers design their own screens, is in [docs/OLED_SCREENS.md](../../docs/OLED_SCREENS.md).
 
 r2: 40.5 × 10.9 mm, 2 layers, all through-hole: one 2×3 header and two columns of holes for the module's own pins.
