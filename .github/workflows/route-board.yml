@@ -20,6 +20,8 @@ on:
       - hardware/scripts/gen_pcb.py
       - hardware/kicad/watch_v1.pretty/**
       - hardware/scripts/freeroute.py
+      - hardware/scripts/check_wiring.py
+      - firmware/watch_v1/config.h   # the wiring audit checks the pins in it
       - .github/workflows/route-board.yml
 
 permissions:
