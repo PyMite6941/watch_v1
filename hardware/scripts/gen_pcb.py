@@ -52,24 +52,24 @@ PLACE = {
     "U1": (BOT, None, 37.86, 21.2),       # rotation chosen so the USB-C end faces the right edge
     "J5": (TOP, 90, 21.38, 3.85),         # screen header, pin 1 (GND) on the left
     # --- top-left strip: screen power switch, MODE button, accessory socket, light sensor
-    "Q1": (TOP, 0, 6.7, 8.0),
+    "Q1": (TOP, 0, 6.6, 8.0),
     "C2": (TOP, 0, 11.7, 8.0),
-    "Q2": (TOP, 0, 6.7, 13.0),
+    "Q2": (TOP, 0, 6.6, 12.9),
     "C1": (TOP, 0, 11.7, 13.0),
     "SW1": (TOP, 0, 4.0, 16.5),
     "C3": (TOP, 0, 1.6, 23.7),
     "C4": (TOP, 0, 7.0, 23.7),
     "J4": (TOP, 0, 9.78, 26.96),          # lies flat, opening faces the case's left side above the charger port
-    "R21": (TOP, 0, 5.0, 35.7),           # light sensor, seen through the lid
+    "R21": (TOP, 0, 5.0, 36.2),           # light sensor, seen through the lid
     "D1": (TOP, 0, 11.3, 36.8),
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
     "D3": (TOP, 0, 48.5, 10.5),           # LED centre (50.4, 10.5): the lid's half-hexagon dome sits over it
     "Q3": (TOP, 0, 44.4, 17.0),
-    "Q4": (TOP, 0, 49.5, 17.0),
-    "C5": (TOP, 0, 54.4, 17.0),
+    "Q4": (TOP, 0, 50.0, 17.0),
+    "C5": (TOP, 90, 56.0, 15.75),
     "SW2": (TOP, 0, 47.0, 26.5),
-    "Q5": (TOP, 0, 44.4, 39.5),
-    "D2": (TOP, 0, 49.3, 39.5),
+    "Q5": (TOP, 90, 45.5, 38.6),
+    "D2": (TOP, 90, 48.9, 39.0),
     # --- wire pads for the modules on the case floor (soldered from the bottom)
     "J1": (BOT, 90, 8.0, 2.0),            # DS3231 clock module
     "J2": (BOT, 90, 11.0, 41.0),          # TP4056 charger
@@ -100,10 +100,10 @@ SILK = [  # (text, x, y, side, size)
     ("SCREEN", 29.0, 1.4, BOT, 0.8),
     ("1", 48.5, 8.6, TOP, 0.8),                               # LED leg 1 (DOUT)
     ("1", 13.9, 26.96, TOP, 0.8),                             # accessory socket pin 1
-    ("RTC 3V3 SDA SCL NC GND", 13.08, 4.0, BOT, 0.7),
+    ("RTC 3V3 SDA SCL NC GND", 13.08, 4.0, BOT, 0.8),
     ("G BAT CHG", 13.54, 39.3, BOT, 0.8),
-    ("+ -", 21.07, 42.9, BOT, 0.7),
-    ("MOTOR", 26.2, 41.0, BOT, 0.7),
+    ("+ -", 21.07, 42.9, BOT, 0.8),
+    ("MOTOR", 26.2, 41.0, BOT, 0.8),
     ("USB-C THIS END >", 46.8, 18.6, BOT, 0.8),
     ("BATTERY UNDER HERE", 38.5, 10.7, BOT, 0.8),
 ]
