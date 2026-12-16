@@ -64,12 +64,12 @@ PLACE = {
     "D1": (TOP, 0, 11.3, 36.8),
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
     "D3": (TOP, 0, 48.5, 10.5),           # LED centre (50.4, 10.5): the lid's half-hexagon dome sits over it
-    "Q3": (TOP, 0, 44.0, 17.0),
+    "Q3": (TOP, 0, 44.4, 17.0),
     "Q4": (TOP, 0, 49.5, 17.0),
     "C5": (TOP, 0, 54.4, 17.0),
     "SW2": (TOP, 0, 47.0, 26.5),
-    "Q5": (TOP, 0, 43.5, 39.5),
-    "D2": (TOP, 0, 48.9, 39.5),
+    "Q5": (TOP, 0, 44.4, 39.5),
+    "D2": (TOP, 0, 49.3, 39.5),
     # --- wire pads for the modules on the case floor (soldered from the bottom)
     "J1": (BOT, 90, 8.0, 2.0),            # DS3231 clock module
     "J2": (BOT, 90, 11.0, 41.0),          # TP4056 charger
@@ -305,6 +305,10 @@ def check(fps):
             sx0, sy0, sx1, sy1 = SCREEN
             inside = x2 > sx0 and x0 < sx1 and y2 > sy0 and y0 < sy1
             expect(not inside, f"{ref} is not under the screen")
+            if ref.startswith("Q"):                      # a TO-92 body is about 4.8 mm across, centred on pad 2
+                cx = pad_xy(fp, "2")[0]
+                body_in = cx + 2.45 > sx0 and cx - 2.45 < sx1 and y2 > sy0 and y0 < sy1
+                expect(not body_in, f"{ref} body (5 mm tall) stays clear of the screen above it")
         if ref.startswith("R") and ref != "R21":
             expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
     return ok
