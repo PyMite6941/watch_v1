@@ -81,26 +81,27 @@ Every line of the lists above, priced. Every price links to the page it came fro
 | DS3231 clock module (optional) | 1 | ฿70 | ฿70 | [mcucity 2741](https://www.mcucity.com/product/2741) | 14 Dec | In stock. The repo notes said ฿55 |
 | Coin vibration motor, 1027 | 1 | ฿35 | ฿35 | [O.R. Technology AC119](https://www.ortech-online.com/product/1223) | 14 Dec | Flash-sale price |
 | Wire and foam tape | — | about ฿10 | ฿10 | Estimate | — |  |
-| Base and lid, clear resin (JLC3DP 8001, clear-coat finish) | 1 set | $7.51 | ฿255 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 14 Dec | Base $5.10, lid $2.41. This quote was for the earlier case; upload the new files to get today's price. White 9600 resin is $1.58 for both |
-| LED dome, spacer, screen stand, battery cover | 1 set | — | — | Not priced | — | A few grams; add to the same upload |
+| Base and lid, clear resin (JLC3DP 8001 transparent, clear-coat finish) | 1 set | $7.73 | ฿263 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | Base $5.19, lid $2.54, for the current case files. White 9600 resin is $1.64 for both |
+| Battery cover, LED dome, screen stand, same clear resin | 3 | $1.97 | ฿201 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | $1.97 is JLC3DP's smallest price for one clear part. Clear resin takes 5 days to build (4 days for $21.46 in total) |
+| LED spacer | 1 | — | — | Not printable at JLC3DP | 17 Dec | At 6.6 × 3.2 × 3 mm it is under JLC3DP's resin minimum of 2 × 2 × 10 mm. Make it by hand from clear plastic or print it locally |
 | M2 × 16 mm screws | 4 | about ฿2.50 | ฿10 | Estimate | — |  |
 | 22 mm strap | 1 | about ฿25 | ฿25 | Estimate from [COSTS.md](COSTS.md) | — |  |
-| Slow post to Thailand, case parcel | 1 | $1.50 | ฿51 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 14 Dec | Economical Global Direct, 7–9 business days |
+| Slow post to Thailand, case parcel | 1 | $1.50 | ฿51 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | Economical Global Direct, 7–9 business days |
 | Slow post to Thailand, board parcel | 1 | $1.50 | ฿51 | [JLCPCB quote](https://cart.jlcpcb.com/quote) | 13 Dec | Same service |
-| 7 % Thai VAT on the imported parcels |  |  | ฿28 | Thai Revenue Department rule | — | Charged on every parcel since 1 January 2026 |
+| 7 % Thai VAT on the imported parcels |  |  | ฿43 | Thai Revenue Department rule | — | Charged on every parcel since 1 January 2026 |
 
 | Group | Total |
 |---|---|
 | Parts on the board | ฿306 |
 | Parts wired to it | ฿214 |
-| Case, screws and strap | ฿290 |
-| Post and VAT | ฿130 |
-| **One watch** | **about ฿940 ($27.64)** |
-| **Cash for the first watch** (you pay for all 5 boards) | **about ฿1,057** |
+| Case, screws and strap | ฿499 |
+| Post and VAT | ฿145 |
+| **One watch** | **about ฿1,164 ($34.20)** |
+| **Cash for the first watch** (you pay for all 5 boards) | **about ฿1,280** |
 
-Cheaper for a batch: print the case yourself in PETG (about ฿10 instead of ฿255), skip the DS3231 (−฿70), and share one board parcel between many watches. [COSTS.md › Getting a whole watch to ฿300](COSTS.md#getting-a-whole-watch-to-300) has the full plan.
+Cheaper for a batch: print the case yourself in PETG (about ฿10 instead of ฿464), or order it in white 9600 resin ($2.60 for the same five parts), skip the DS3231 (−฿70), and share one board parcel between many watches. [COSTS.md › Getting a whole watch to ฿300](COSTS.md#getting-a-whole-watch-to-300) has the full plan.
 
-**Having the board soldered at the factory.** On 14 December 2026 PCBWay's quote for one board soldered on both sides (17 kinds of part, 42 through-hole parts), five bare boards and DHL shipping was $34.00: $5 for the boards, $29 for the soldering (a promotion; the normal price shown was $214.78), and the shipping cancelled out by a discount. PCBWay buys the parts and bills them separately after reviewing the order. That quote was for the earlier board with the 4-digit display; the colour-screen board has 15 kinds of part, so get a new quote with the new Gerber zip and parts list. The screen is easiest to solder yourself after the board arrives. The wired-on parts, case and strap are still bought separately.
+**Having the board soldered at the factory.** On 17 December 2026 PCBWay's quote for the colour-screen board (58 × 44 mm, 2 layers, 15 kinds of part, 33 through-hole parts on both sides, no surface-mount parts), with one board soldered, five bare boards and DHL post to Thailand (3–5 business days), was **$34.00**: $5 for the boards and $29 for the soldering (a promotion; the normal price shown was $208.95). The $28.84 DHL charge was cancelled out by a discount. PCBWay buys the parts and bills them separately after it reviews the order; the board's own parts cost about ฿100 at shop prices, so expect a few dollars more. The quote page gives no soldering time; PCBWay confirms it after the review. Customs duty and VAT are extra. The screen is easiest to solder yourself after the board arrives. The wired-on parts, case and strap are still bought separately.
 
 ## Packs (optional, per teacher)
 
