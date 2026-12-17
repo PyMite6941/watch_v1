@@ -87,23 +87,25 @@ Every watch gets a Screen Pack: a 0.91" OLED on a strip that lies on the lid, he
 
 | Part | Volume |
 |---|---|
-| `base.stl` | 15.7 cm³ |
-| `lid.stl` (or a patterned lid) | 4.5 cm³ |
-| `screen_clip.stl` | 5.2 cm³ |
-| `screen_clip_test.stl` (print once, to check the fit) | 2.3 cm³ |
-| `led_dome.stl` + `led_spacer.stl` | 0.2 cm³ |
-| **All five** (without the test piece) | **25.6 cm³** |
+| `base.stl` | 15.8 cm³ |
+| `lid.stl` (or a patterned lid) | 5.2 cm³ |
+| `screen_stand.stl` | 0.6 cm³ |
+| `battery_cover.stl` | 0.6 cm³ |
+| `led_dome.stl` + `led_spacer.stl` | 0.4 cm³ |
+| **All six** | **22.6 cm³** |
 
 ### Elecrow: the quote is still to get
 
 Elecrow makes both the boards ([PCB](https://www.elecrow.com/pcb-manufacturing.html)) and the printed parts ([3D printing](https://www.elecrow.com/3d-printing-service.html), quoted by material weight from the uploaded STL), so a whole watch could come in one parcel. **Neither price is here.** Both quote pages only show a price once the form is filled in, and on 17 November 2026 the PCB page froze the browser twice while loading its form, before any price showed. To get the quote yourself:
 
 1. **Boards:** on the PCB page enter 2 layers, 1.6 mm, HASL, then the size and quantity of each design: watch board **58 × 44 mm**, Screen Pack strip **40.5 × 10.9 mm**, Pack Base (size in [ORDERING.md](ORDERING.md)). Pick 5 or 10, and Thailand for shipping. Uploading the Gerber zip fills in the size by itself.
-2. **Printed parts:** on the 3D-printing page upload `base.stl`, `lid.stl`, `screen_clip.stl`, `led_dome.stl` and `led_spacer.stl`, and pick the material.
+2. **Printed parts:** on the 3D-printing page upload `base.stl`, `lid.stl`, `screen_stand.stl`, `battery_cover.stl`, `led_dome.stl` and `led_spacer.stl`, and pick the material.
 3. Put the same files into JLCPCB / JLC3DP with Thailand as the country and compare the **totals with shipping**: for one small parcel, shipping decides it, not the board price.
 
 
 ## Getting a whole watch to ฿300
+
+> **Written for the earlier board with the 4-digit LED display.** The colour screen costs ฿180 on its own ([Cybertice](https://www.cybertice.com/product/2517/tft-display-ips-1-3-inch-7p-spi-hd-65k-full-color-lcd-module-st7789-for-arduino), checked 16 December 2026), against about ฿25 for the display and two shift registers it replaced, so a colour-screen watch lands nearer **฿440** with everything else below. The same 1.3" module is often under $3 on AliExpress in 5-packs (not checked), which would bring it back towards ฿350. The full, sourced price list for the current board is in [BOM.md](BOM.md#what-one-watch-costs-prices-checked-14-to-16-december-2026).
 
 **Target: about ฿300 a watch, screen included.** Checked 10 December 2026. Thai shop prices are from the shops' own pages (Lazada showed a robot check, so it is not used here). AliExpress and Alibaba figures are in US dollars, converted at **฿33 per US$ (assumed, check the day's rate)**. Rows marked *estimate* have no listing behind them yet: get a real price before relying on them.
 
