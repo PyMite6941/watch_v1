@@ -130,6 +130,7 @@ bx0, by0 = BX + (BL - L) / 2, BY + (BW - W) / 2
 add("battery (with foam)", box(bx0, by0, bx0 + L, by0 + W, *floor(0, H + 0.4)), "part")
 add("DS3231 clock module", box(6.0, 1.0, 22.0, 15.0, *floor(0, 4.0)), "part")        # 16 x 14, socket removed
 add("vibration motor", cyl(43.0, 29.0, 10.0, *floor(0, 3.0)), "part")             # under the SuperMini
+add("battery plug", box(28.2, 20.0, 28.2 + 4.6, 20.0 + 13.0, *floor(0, 3.6)), "part")    # mated 1.25 mm 2-pin pair (enclosure.scad plug)
 
 # ---- screws: M2 x 16 pan head, head seated in the counterbore
 for hx, hy in [(3, 3), (55, 3), (3, 41), (55, 41)]:
