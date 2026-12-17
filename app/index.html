@@ -197,6 +197,15 @@
       <div class="chips" id="views"></div>
     </section>
     <section>
+      <h2>How the colour screen looks</h2>
+      <p class="sub">A drawing of the watch's 1.3 inch screen, made the same way the watch draws it, with example numbers. On the watch: MODE goes to the next page, SET does what the bottom right says, holding MODE opens the page list, and holding both buttons for 2 seconds links to Watch Studio.</p>
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+        <label>Page <select id="tftPage"></select></label>
+        <label class="inline"><input type="checkbox" id="tftMenu"> Show the page list (hold MODE)</label>
+      </div>
+      <div class="oledbox" style="margin-top:8px"><canvas id="tftCanvas" width="240" height="240" style="width:240px;height:240px;image-rendering:auto" aria-label="Drawing of the watch's colour screen"></canvas></div>
+    </section>
+    <section>
       <h2>Personal</h2>
       <div class="grid">
         <div><label>Watch name</label><input type="text" id="name" maxlength="16"></div>
@@ -335,8 +344,8 @@
       </div>
     </section>
     <section>
-      <h2>Letters the display can show</h2>
-      <p class="sub">Four seven-segment digits cannot draw every letter. These work; anything else shows as a blank.</p>
+      <h2>Letters the big digits can show</h2>
+      <p class="sub">The four big digits on the screen are drawn as seven-segment digits, so they cannot draw every letter. These work; anything else shows as a blank. The two lines of words under the digits can show any English letter.</p>
       <div id="alphabet"></div>
     </section>
   </div>
@@ -346,7 +355,7 @@
   <div id="tab-screens" class="tab hide">
     <section>
       <h2>OLED screens</h2>
-      <p class="sub" id="scrPanelText">With the Screen Pack plugged in, the watch shows its screens in words and pictures on a small OLED. Design your own here; anything you leave alone uses the watch's built-in design.</p>
+      <p class="sub" id="scrPanelText">For a small OLED screen plugged into the accessory socket (J4). The watch's own colour screen does not use these designs: it shows the big digits and two lines of words, as drawn under Screens on the Settings tab. Design your own here; anything you leave alone uses the watch's built-in design.</p>
       <table id="scrList"></table>
       <div class="row" style="margin-top:10px">
         <button class="primary" id="btnScrNew">New screen</button>
@@ -775,7 +784,98 @@ function showInfo(i) {
 async function refreshInfo() { info = await send({ cmd: "info" }); showInfo(info); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"); }
 
+// ------------------------------------------------------------ colour screen drawing
+// Copies tftRender() in firmware/watch_v1/watch_v1.ino: same places, sizes and colours.
+// Each built-in page: [title, colour (r, g, b), what SET does, example digits, example words].
+const TFT_PAGES = {
+  time: ["Clock", [0, 220, 255], "light", null, null], seconds: ["Seconds", [0, 220, 255], "light", null, null],
+  date: ["Date", [255, 160, 40], "light", null, null], battery: ["Battery", [80, 230, 90], "light", " 87", "Battery 4.02 V"],
+  stopwatch: ["Stopwatch", [255, 220, 0], "start", "0125", "Stopwatch"], timer: ["Timer", [255, 80, 60], "start", "0500", "Timer: press SET to start"],
+  counter: ["Counter", [170, 120, 255], "+1", "  12", "Tally"], dice: ["Dice", [255, 255, 255], "roll", "   4", "Dice, 6 sides"],
+  period: ["Bells", [120, 200, 255], "light", "1834", "Until the next bell"], mesh: ["Watches", [255, 110, 200], "buzz", "   3", "Watches nearby"],
+  temp: ["Temperature", [255, 140, 60], "hold:log", "24.5C", "Temperature"], humidity: ["Humidity", [80, 170, 255], "hold:log", " 61", "Humidity"],
+  pressure: ["Pressure", [180, 180, 200], "hold:log", "1009", "Air pressure"], tuner: ["Tuner", [120, 255, 160], "light", "A  0", "In tune"],
+  metronome: ["Metronome", [255, 200, 120], "on/off", " 120", "Metronome"], weather: ["Weather", [90, 200, 255], "more", " 31C", "Partly cloudy"] };
+function tftFill() {
+  const sel = $("tftPage"), keep = sel.value;
+  const list = views.length ? views : ["time"];
+  sel.innerHTML = list.map(v => "<option value='" + v + "'>" + (TFT_PAGES[v] ? TFT_PAGES[v][0] : v) + "</option>").join("");
+  if (list.includes(keep)) sel.value = keep;
+  tftDraw();
+}
+function tftDraw() {
+  const c = $("tftCanvas"); if (!c) return;
+  const g = c.getContext("2d"), list = views.length ? views : ["time"];
+  const rgb = a => "rgb(" + a.join(",") + ")", dim = (a, k) => rgb(a.map(x => Math.round(x * k)));
+  const grey = rgb([140, 140, 140]), white = rgb([255, 255, 255]);
+  const box = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+  // the watch's text: its 6 x 8 font at size 2, so 12 x 16 pixels a letter
+  const line = (x, y, text, col, width, right) => {
+    text = String(text).slice(0, width);
+    if (right) x += (width - text.length) * 12;
+    g.fillStyle = col; g.font = "bold 16px ui-monospace, Menlo, Consolas, monospace"; g.textBaseline = "top";
+    for (let i = 0; i < text.length; i++) g.fillText(text[i], x + i * 12, y);
+  };
+  g.fillStyle = "#000"; g.fillRect(0, 0, 240, 240);
+  const n = list.length;
+  if ($("tftMenu").checked) {                       // the page list
+    line(8, 8, "Go to...", white, 19);
+    const names = list.map(v => TFT_PAGES[v] ? TFT_PAGES[v][0] : v).concat(["Set the clock", "Link to Studio"]);
+    const at = Math.max(0, list.indexOf($("tftPage").value));
+    const first = at >= 7 ? at - 6 : 0;
+    for (let r = 0; r < 7 && first + r < names.length; r++) {
+      const i = first + r, page = TFT_PAGES[list[i]];
+      const col = i === at ? (page ? rgb(page[1]) : rgb([255, 150, 0])) : grey;
+      line(4, 40 + r * 24, (i === at ? "> " : "  ") + names[i], col, 19);
+    }
+    line(4, 216, "MODE:down", grey, 9); line(116, 216, "SET:open", grey, 10, true);
+    return;
+  }
+  const key = $("tftPage").value || list[0], page = TFT_PAGES[key] || ["?", [170, 120, 255], "go", "", ""];
+  const on = rgb(page[1]), off = dim(page[1], 1 / 12);     // unlit segments glow faintly, as on the watch
+  line(8, 8, page[0], on, 13); line(172, 8, "87%", grey, 5, true);
+  if (n > 1) {                                      // one dot for each page, the one on show filled in
+    const step = 14, x0 = 120 - (n - 1) * step / 2, idx = list.indexOf(key);
+    for (let i = 0; i < n && i < 16; i++) {
+      g.beginPath(); g.arc(x0 + i * step, 38, i === idx ? 4 : 3, 0, 7);
+      if (i === idx) { g.fillStyle = on; g.fill(); } else { g.strokeStyle = grey; g.lineWidth = 1; g.stroke(); }
+    }
+  }
+  // the four big digits (DIG_X, DIG_Y, DIG_W, DIG_H, DIG_T in the firmware)
+  const now = new Date(), two = v => String(v).padStart(2, "0");
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dateWords = DAYS[now.getDay()] + " " + two(now.getDate()) + " " + MON[now.getMonth()];
+  let digits = page[3], words = page[4], dots = [false, false, false, false];
+  if (key === "time") { digits = two(now.getHours()) + two(now.getMinutes()); words = dateWords; dots[1] = true; }
+  else if (key === "seconds") { digits = two(now.getMinutes()) + two(now.getSeconds()); words = dateWords; dots[1] = true; }
+  else if (key === "date") { digits = two(now.getDate()) + two(now.getMonth() + 1); words = DAYS[now.getDay()] + " " + now.getFullYear(); dots[1] = true; }
+  else if (key === "stopwatch" || key === "timer" || key === "period") dots[1] = true;
+  if (digits.includes(".")) { dots[digits.indexOf(".") - 1] = true; digits = digits.replace(".", ""); }
+  digits = (digits + "    ").slice(0, 4);
+  const X = [9, 65, 129, 185], Y = 58, W = 46, H = 88, T = 9, h2 = H / 2, t2 = Math.floor(T / 2), v = h2 - T - t2 - 2;
+  for (let d = 0; d < 4; d++) {
+    const bits = GLYPHS[digits[d]] ?? 0, x = X[d];
+    const seg = [[x + T + 1, Y, W - 2 * T - 2, T], [x + W - T, Y + T + 1, T, v], [x + W - T, Y + h2 + t2 + 1, T, v],
+      [x + T + 1, Y + H - T, W - 2 * T - 2, T], [x, Y + h2 + t2 + 1, T, v], [x, Y + T + 1, T, v], [x + T + 1, Y + h2 - t2, W - 2 * T - 2, T]];
+    seg.forEach((r, i) => box(r[0], r[1], r[2], r[3], 3, bits >> i & 1 ? on : off));
+    if (d === 1) {                                  // this digit's dot is the clock's colon
+      const cx = Math.floor((X[1] + W + X[2]) / 2) - 4;
+      box(cx, Y + Math.floor(H * 3 / 10), 8, 8, 2, dots[1] ? on : off); box(cx, Y + Math.floor(H * 6 / 10), 8, 8, 2, dots[1] ? on : off);
+    } else box(x + W + 1, Y + H - T, 7, T, 2, dots[d] ? on : off);
+  }
+  // the words: two lines of up to 19 letters, split at a space
+  let l1 = words, l2 = "";
+  if (words.length > 19) {
+    let cut = 19; while (cut > 0 && words[cut] !== " ") cut--; if (!cut) cut = 19;
+    l1 = words.slice(0, cut); l2 = words.slice(cut).trim(); if (l2.length > 19) l2 = l2.slice(0, 17) + "..";
+  }
+  line(6, 160, l1, white, 19); line(6, 182, l2, white, 19);
+  const act = page[2], right = !act ? "" : act.startsWith("hold:") ? act : "SET:" + act;
+  line(4, 216, "MODE:next", grey, 9); line(116, 216, right, grey, 10, true);
+}
+
 function drawChips() {
+  tftFill();
   $("views").innerHTML = "";
   const order = views.concat(Object.keys(VIEWS).filter(v => !views.includes(v)));
   for (const v of order) {
@@ -1887,6 +1987,7 @@ $("restoreFile").onchange = () => run(async () => {
 $("btnReboot").onclick = () => run(() => ok(send({ cmd: "reboot" })));
 $("btnFactory").onclick = () => { if (confirm("Erase every setting and saved Wi-Fi network on the watch?")) run(() => ok(send({ cmd: "factory_reset" }))); };
 $("btnRaw").onclick = () => run(async () => { await send(JSON.parse($("raw").value || '{"cmd":"info"}')); });
+$("tftPage").onchange = tftDraw; $("tftMenu").onchange = tftDraw;
 drawChips();
 drawKits();
 drawTemplates();

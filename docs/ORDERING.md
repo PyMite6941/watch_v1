@@ -21,7 +21,7 @@ The add-on boards each have their own zip, ready in the repository:
 | Board | Upload | Size |
 |---|---|---|
 | Pack Base (sensor packs) | `hardware/addons/pack_base/fab/pack_base_gerbers.zip` | 20 × 18.6 mm |
-| Screen Pack (OLED strip) | `hardware/addons/screen_pack/fab/screen_pack_gerbers.zip` | 40.5 × 10.9 mm |
+| Screen Pack (OLED strip, earlier 4-digit case only) | `hardware/addons/screen_pack/fab/screen_pack_gerbers.zip` | 40.5 × 10.9 mm |
 
 Every zip is the standard set factories ask for: copper, solder mask and silkscreen for both sides, drill files (plated and unplated holes separately), and the board outline on its own layer (`*-Edge_Cuts.gm1`). The outline layer is the only one with the board shape on it, which is what factories such as Elecrow require for routed edges and slots. Each zip is well under 1 MB; the usual upload limit is 30 MB, zip or rar. Upload the zip as it is; do not unpack it.
 
@@ -63,7 +63,7 @@ Rules depend on the country you are shipping to, so check yours before paying:
 
 ## The case
 
-Six printed parts in `enclosure/stl/`: `base.stl`, `lid.stl`, `battery_cover.stl` (closes the battery bay), `led_dome.stl` (the hexagonal light dome over the RGB LED), `led_spacer.stl` (sets the LED's height) and `screen_clip.stl` (holds the Screen Pack's OLED on the lid; it hooks under the case, so measure your printed case and print `screen_clip_test.stl` first, as in [hardware/addons](../hardware/addons/README.md#the-screen-clip); print it lying on its front face, as the STL is). Print `fit_test.stl` first; it includes a slice of the battery bay to try your cell in. Clearances are set for a first print to fit without sanding: 0.5 mm round the board, 0.3 mm round the lid's lip, 0.2 mm round the dome's stem, 0.3 mm round the LED.
+Six printed parts in `enclosure/stl/`: `base.stl`, `lid.stl`, `battery_cover.stl` (closes the battery bay), `led_dome.stl` (the half-hexagon party mode dome over the LED, top right), `led_spacer.stl` (sets the LED's height) and `screen_stand.stl` (holds the colour screen 4.5 mm above the board). Print `fit_test.stl` first; it includes a slice of the battery bay to try your cell in. Clearances are set for a first print to fit without sanding: 0.5 mm round the board, 0.3 mm round the lid's lip, 0.2 mm round the dome's stem, 0.3 mm round the LED.
 
 Optional extras in the same folder: lids with an engraved pattern (`lid_honeycomb`, `lid_binary`, `lid_staff`, `lid_sine`), a desk stand (`desk_stand.stl`, about 25 g) and a vented sensor probe case (`probe_sleeve.stl` + `probe_plug.stl`). Which suits whom: [`kits/`](../kits/README.md).
 
@@ -162,7 +162,7 @@ Order-of-magnitude only, excluding shipping and tax, for a batch of about five. 
 | SuperMini, display, chips, clock module, charger, battery, motor | 8–12 |
 | Passives, switches, LED, socket, screws | 2 |
 | Printed case, with the screen clip | 1 (own printer) to 8 (ordered resin) |
-| Screen Pack: 0.91" OLED, strip board, headers | 1.50–2.50 (see [COSTS.md](COSTS.md#one-whole-watch-with-a-screen)) |
+| Screen Pack (earlier 4-digit case only): 0.91" OLED, strip board, headers | 1.50–2.50 (see [COSTS.md](COSTS.md#one-whole-watch-with-a-screen)) |
 | Strap | 2–4 |
 | Each extra sensor pack | 2–4 |
 
