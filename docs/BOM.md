@@ -34,7 +34,8 @@ J1, J2 and J3 on the board are rows of solder pads for wires, not connectors to 
 
 | Qty | Part | Connects to | Notes |
 |---|---|---|---|
-| 1 | Li-Po cell, 3.7 V, about 100 mAh, **25 × 12 × 5 mm or smaller**, **with protection circuit** | Charger board B+ / B− | Size "501225". It lives in a closed battery bay at the bottom of the case, 25.5 × 12.6 × 5.6 mm inside. Measure before printing: a cell more than 12.6 mm wide (such as a 551521) does not fit. |
+| 1 | Li-Po cell, 3.7 V, about 100 mAh, **25 × 12 × 5 mm or smaller**, **with protection circuit** | Charger board B+ / B−, through the battery plug | Size "501225". It lives in a closed battery bay at the bottom of the case, 25.5 × 12.6 × 5.6 mm inside. Measure before printing: a cell more than 12.6 mm wide (such as a 551521) does not fit. |
+| 1 | 2-pin 1.25 mm plug and socket pair on short wires (Molex PicoBlade style, sold as "JST 1.25" or "MX1.25" pigtails) | Cell leads to charger B+ / B− | Makes the cell swappable with no soldering. Plugged together the pair is about 4.3 × 3.3 mm across and lies in a 4.6 × 13 × 3.6 mm space on the floor beside the charger. Many small cells come with the plug half already on their leads. |
 | 1 | TP4056 charger board **with protection** (the kind with six pads: IN+, IN−, B+, B−, OUT+, OUT−) | J2: GND, BAT, CHG | Its own USB socket is the watch's charging port. USB-C boards are about 28 × 17.5 mm, micro-USB ones 26 × 17 mm — set `charger` in the enclosure file to match. |
 | 1 | 12 kΩ resistor, **0805 surface-mount** (or see note) | Replaces the charger board's R<sub>PROG</sub> | **Required.** The board ships set for 1000 mA, far too much for a 100 mAh cell. 12 kΩ gives about 100 mA, the most a 100 mAh cell should take; 20 kΩ gives about 60 mA if you want slower, gentler charging. |
 | 1 | DS3231 real-time-clock module, small type ("DS3231 for Raspberry Pi", about 14 × 14 mm) | J1: 3V3, SDA, SCL, GND | Optional but recommended: without it the watch must re-sync over Wi-Fi every 3 hours to stay accurate. |
@@ -74,6 +75,7 @@ Every line of the lists above, priced. Every price links to the page it came fro
 | 2×3 female socket, right-angle | 1 | $0.09 | ฿3.10 | [LCSC C2897423](https://www.lcsc.com/product-detail/C2897423.html) | 16 Dec | Through hole, right angle; 7458 in stock |
 | Watch V1 PCB | ⅕ of 5 | $4.00 for 5 | ฿27 | [JLCPCB quote](https://cart.jlcpcb.com/quote) | 13 Dec | PCBWay is $5 for 5 |
 | Li-Po 100 mAh 501225 with protection | 1 | ฿50 | ฿50 | [Cybertice 3018](https://www.cybertice.com/product/3018) | 15 Dec | In stock; the listing says it has a protection circuit. Fits the battery bay |
+| 1.25 mm 2-pin plug and socket pair | 1 | about ฿40 | ฿40 | [The Pi Hut, Adafruit 4720](https://www.thepihut.com/products/adafruit-1-25mm-pitch-2-pin-cable-matching-pair-40cm-long) | 17 Dec | £0.90 there, in stock; converted roughly. Thai shops sell the same "JST 1.25 2 pin" pairs, price not checked |
 | TP4056 USB-C charger board with protection | 1 | ฿8 | ฿8 | [mcucity 4203](https://www.mcucity.com/product/4203) | 14 Dec | In stock |
 | 12 kΩ 0805 resistor for the charger | 1 | about ฿1 | ฿1 | Estimate | — |  |
 | DS3231 clock module (optional) | 1 | ฿70 | ฿70 | [mcucity 2741](https://www.mcucity.com/product/2741) | 14 Dec | In stock. The repo notes said ฿55 |
@@ -90,11 +92,11 @@ Every line of the lists above, priced. Every price links to the page it came fro
 | Group | Total |
 |---|---|
 | Parts on the board | ฿306 |
-| Parts wired to it | ฿174 |
+| Parts wired to it | ฿214 |
 | Case, screws and strap | ฿290 |
 | Post and VAT | ฿130 |
-| **One watch** | **about ฿900 ($26.47)** |
-| **Cash for the first watch** (you pay for all 5 boards) | **about ฿1,017** |
+| **One watch** | **about ฿940 ($27.64)** |
+| **Cash for the first watch** (you pay for all 5 boards) | **about ฿1,057** |
 
 Cheaper for a batch: print the case yourself in PETG (about ฿10 instead of ฿255), skip the DS3231 (−฿70), and share one board parcel between many watches. [COSTS.md › Getting a whole watch to ฿300](COSTS.md#getting-a-whole-watch-to-300) has the full plan.
 
