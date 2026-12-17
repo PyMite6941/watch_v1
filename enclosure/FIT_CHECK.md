@@ -12,6 +12,7 @@ This page is a check of the case files in `stl/` against board r7 (the 1.3" colo
 4. **The battery bay moved to the top right of the floor,** beside the clock module and above the charger. It is still a closed box with a press-in cover.
 5. **The motor lies on the floor under the SuperMini,** at board position (43, 29). The SuperMini's chips are 2.5 mm above it.
 6. **C1 and C2 were turned on edge on the board.** Lying the other way, their 5 mm discs ran 0.4 mm under the screen and its stand, which the check showed as a collision. `gen_pcb.py` now checks every capacitor's disc against the screen and stand, the way it already checked the transistors.
+7. **The battery can be swapped.** Its wires now end in a 2-pin 1.25 mm plug instead of being soldered to the charger. The joined plug lies flat on the floor in a 4.6 × 13 × 3.6 mm space between the battery bay and the motor, just right of the charger, with a 1.5 mm rail on its right. The bay's wire notch moved to the bottom corner of its left wall, so the wires drop straight down to the plug. How to change the cell is in [BUILD_GUIDE.md](../docs/BUILD_GUIDE.md#changing-the-battery).
 
 ## What fits (gaps in mm, with the default part sizes)
 
@@ -38,6 +39,11 @@ This page is a check of the case files in `stl/` against board r7 (the 1.3" colo
 | Charger board | battery bay | 2.95 |
 | Charger board (17.5 mm wide) | corner post | 0 (touching, still fits) |
 | Charger board | its rails | 0.3 |
+| Battery plug | charger board | 0.7 |
+| Battery plug | battery bay (room for the wires) | 2.2 |
+| Battery plug | its rail | 0.3 |
+| Battery plug | motor | 4.0 |
+| Battery plug | SuperMini above it | 3.9 |
 
 No part collides with another, and the lid only touches the base at the wall top. Both USB openings line up with their sockets. In the check, 400 rays fired in random directions from inside the cell all hit the bay or its cover. Each screw head sits inside its counterbore, and about 5 mm of thread grips the lid.
 
@@ -50,6 +56,7 @@ No part collides with another, and the lid only touches the base at the wall top
 - **Resistors under the screen:** flat on the board, no more than 2.5 mm tall.
 - **C1 to C5:** small 100 nF discs, about 5 mm across, standing on their legs no more than 7.5 mm tall.
 - **Battery:** no bigger than 25.5 × 12.6 mm, and 5.2 mm thick with its foam.
+- **Battery plug:** a 1.25 mm pitch 2-pin pair (Molex PicoBlade style). Plugged together it must fit in 4.6 × 13 × 3.6 mm. A bigger 2.0 mm "JST PH" pair (6 × 4.5 mm across) does not fit there.
 - **Clock module:** take its 5-pin socket off, or it is 12 mm tall and does not fit. Without the socket it is about 4 mm, and it lies on the floor at the top left.
 - **Motor:** a 10 mm coin motor, 3 mm thick, glued flat on the floor under the SuperMini.
 - **Q5's legs on the back:** trim them short. Their solder joints end 0.1 mm from the SuperMini's header.

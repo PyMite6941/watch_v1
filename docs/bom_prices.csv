@@ -13,6 +13,7 @@ On the board,R21,GL5528 light sensor (LDR),1,0.0227,USD,LCSC C10081,https://www.
 On the board,J4,2x3 female socket right-angle 8.5 mm,1,0.091,USD,LCSC C2897423,https://www.lcsc.com/product-detail/C2897423.html,2026-12-16,through hole right angle; 7458 in stock
 On the board,PCB,Watch V1 board (1 of 5),0.2,4.00,USD,JLCPCB quote,https://cart.jlcpcb.com/quote,2026-12-13,PCBWay is $5 for 5
 Wired on,BT,Li-Po 3.7 V 100 mAh 501225 with protection,1,50,THB,cybertice product 3018,https://www.cybertice.com/product/3018,2026-12-15,fits the battery bay (25.5 x 12.6 x 5.6 mm inside)
+Wired on,PLUG,1.25 mm 2-pin plug and socket pair (PicoBlade style),1,40,THB,The Pi Hut (Adafruit 4720) GBP 0.90 converted roughly,https://www.thepihut.com/products/adafruit-1-25mm-pitch-2-pin-cable-matching-pair-40cm-long,2026-12-17,makes the battery swappable
 Wired on,CHG,TP4056 USB-C charger board with protection,1,8,THB,mcucity product 4203,https://www.mcucity.com/product/4203,2026-12-14,
 Wired on,RPROG,12k 0805 resistor for the charger,1,1,THB,estimate,,,
 Wired on,RTC,DS3231 clock module (optional),1,70,THB,mcucity product 2741,https://www.mcucity.com/product/2741,2026-12-14,was 55 in the repo notes; skip to save 70

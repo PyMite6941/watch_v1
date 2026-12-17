@@ -158,6 +158,19 @@ bay_cover_t = 0.8;             // the cover's plate, on top of the walls
 bay_cover_plug = 0.8;          // the cover's plug, inside the top of the walls
 bay_cover_fit = 0.15;          // plug to walls, each side
 bay_notch = [3.0, 1.6];        // wire notch at the foot of the left-hand end wall: width, height
+bay_notch_y = 0.3;             // notch's distance from the charger-side long wall (r7 plug: at that corner, so the wires turn straight down to the plug)
+
+/* [Battery plug: the cell is swappable] */
+// The cell is not soldered to the charger: its wires end in a 2-pin 1.25 mm pitch plug
+// (Molex PicoBlade 51021 / 51047 style, sold as a "JST 1.25" or "MX1.25" pigtail pair), and the
+// matching socket's wires are soldered to the charger's B+ and B- pads. To change the cell:
+// take out the 4 screws, lift the lid and the board, press the bay cover off, unplug the cell,
+// plug in the new one and put it all back. No soldering.
+// The mated pair lies flat on the floor between the battery bay and the vibration motor, beside
+// the charger board, with a low rail on its right so it cannot slide under the motor.
+plug = [4.6, 13.0, 3.6];       // mated pair with its crimps, outside size: width (x), length (y), height; width 0 = no plug space
+plug_corner = [28.2, 20.0];    // its top-left corner in PCB coordinates
+plug_rail = [1.0, 1.5, 0.3];   // rail width, height, gap to the plug
 bay_pillars = [[38.5, 9.0], [46.0, 8.0]];   // PCB x, y of the cover's two pillars: spots with no pad above (fit check)
 bay_pillar_d = 2.0;
 bay_pillar_gap = 0.3;          // pillar top to PCB underside
@@ -224,6 +237,8 @@ assert(battery[0] == 0 || bay_pillar_gap < bay_cover_plug,
 assert(battery[0] == 0 || battery_corner[0] - bay_wall >= charger[0] - gap + 0.15 ||   // charger[0] runs from the wall, gap left of the PCB edge
        battery_corner[1] + battery[1] + bay_wall <= charger_center_y - charger[1] / 2 - 0.3,   // or the bay is wholly above the charger
        "battery bay end wall would overlap the charger board");
+assert(plug[0] == 0 || plug_corner[0] >= charger[0] - gap + 0.3, "battery plug would sit on the charger board");
+assert(plug[0] == 0 || plug_corner[1] >= battery_corner[1] + battery[1] + bay_wall + 1.2, "no room for the wires between the bay and the plug");
 echo(str("battery bay: inside ", battery[0], " x ", battery[1], " x ", battery[2], " mm, cover top ",
          bay_top, " mm above the floor, ", below_pcb - bay_top, " mm below the PCB"));
 assert(led_spacer_h >= 0, "LED spacer would be negative: lower led_tip_above_pcb");
@@ -349,6 +364,15 @@ module base_body() {
     }
     // battery bay
     if (battery[0] > 0) battery_bay();
+    // rail on the right of the battery plug
+    if (plug[0] > 0)
+        translate(concat(at([plug_corner[0] + plug[0] + plug_rail[2], plug_corner[1] + plug[1]]), [floor_t - 0.01]))
+            cube([plug_rail[0], plug[1], plug_rail[1] + 0.01]);
+}
+
+// The battery plug's space, for the fit check and the assembly picture.
+module battery_plug() {
+    translate(concat(at([plug_corner[0], plug_corner[1] + plug[1]]), [floor_t])) cube(plug);
 }
 
 // A box on the floor, closed on all four sides, open on top for the cover.
@@ -360,7 +384,7 @@ module battery_bay() {
                     cube([battery[0] + 2 * bay_wall, battery[1] + 2 * bay_wall, battery[2] + bay_cover_plug]);
                 translate([0, 0, -1]) cube([battery[0], battery[1], battery[2] + bay_cover_plug + 2]);   // the cell's space
                 // wire notch at the foot of the charger-end wall
-                translate([-bay_wall - 1, (battery[1] - bay_notch[0]) / 2, -1]) cube([bay_wall + 2, bay_notch[0], bay_notch[1] + 1]);
+                translate([-bay_wall - 1, bay_notch_y, -1]) cube([bay_wall + 2, bay_notch[0], bay_notch[1] + 1]);
             }
         // keep the screw paths clear where a wall passes a PCB post
         for (h = pcb_holes) translate(concat(at(h), [-1])) {
@@ -683,6 +707,7 @@ else if (part == "screen_assembly") { base(); lid(); screen_pack_mock(); color("
 else {
     base();
     if (battery[0] > 0) color("white", 0.8) battery_cover_in_place();
+    if (plug[0] > 0) color("orange", 0.9) battery_plug();
     %lid();
     translate(concat(at(led_center), [z_wall - collar_t])) color("white", 0.8) led_dome();
     color("green", 0.6) translate([wall + gap, wall + gap, z_pcb]) cube(pcb);

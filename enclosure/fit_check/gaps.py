@@ -36,6 +36,10 @@ rows = [
  ("Clock module to charger", gap("DS3231 clock module", "charger board")),
  ("Clock module to wire joints J1", gap("DS3231 clock module", "J1 wire joints")),
  ("Charger USB-C to left wall", gap("charger USB-C socket", "case base")),
+ ("Battery plug to charger board", min(gap("battery plug", "charger board"), gap("battery plug", "charger wire joints"))),
+ ("Battery plug to motor", gap("battery plug", "vibration motor")),
+ ("Battery plug to SuperMini", min(gap("battery plug", "U1 chips"), gap("battery plug", "U1 SuperMini board"), gap("battery plug", "U1 SuperMini headers"))),
+ ("Battery plug to trimmed legs", gap("battery plug", "trimmed legs (under)")),
 ]
 for name, g in rows: print(f"{name:42s} {g}")
 # lid onto base: they touch only at the wall top
@@ -50,6 +54,8 @@ print("battery to bay walls", gap("battery (with foam)", bay))
 print("clock module to bay wall", gap("DS3231 clock module", bay))
 print("motor to bay wall", gap("vibration motor", bay))
 print("charger board to bay", gap("charger board", bay))
+print("battery plug to bay wall", gap("battery plug", bay))
+print("battery plug to its rail", gap("battery plug", base ^ box(32.8, 19.0, 35.0, 34.0, 1.65, 4.0)))
 print("J4 socket to left-wall opening edges", gap("J4 accessory socket", base ^ box(-3, 20, 0.5, 40, Z_TOP - 1, Z_WALL)))
 # ---- battery bay: box + press-in cover
 cover = S["battery cover"]; c = S["battery (with foam)"]

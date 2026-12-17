@@ -15,7 +15,7 @@ From a bag of parts to a working watch. Read it through once before starting; al
 Do this first; it is the one fiddly surface-mount job.
 
 1. Replace the charge-current resistor on the TP4056 board with 12 kΩ ([BOM.md](BOM.md) explains which one and why).
-2. Solder the battery leads to **B+** and **B−**. Red to B+. Check twice: reversing a lithium cell destroys the board and can start a fire.
+2. The cell plugs in, so it can be swapped later without soldering. Solder the **socket** half of the 1.25 mm 2-pin pair to **B+** and **B−**, with about 25 mm of wire. Fit the **plug** half to the cell's leads, if it doesn't come with one, and cover each joint with heat-shrink. Before you plug in, check with a multimeter that the cell's red wire meets the socket wire that goes to B+. Reversing a lithium cell destroys the board and can start a fire.
 3. Plug a USB charger into the board: its "charging" light comes on, then the "full" light when done. With a multimeter, OUT+ to OUT− reads 3.7–4.2 V.
 
 ## 2. Flash and test the processor board on its own
@@ -94,11 +94,24 @@ Then solder the screen, connect the charger board, and unplug USB: the watch sho
    - **Clock module (DS3231):** unsolder or cut off its 5-pin socket, so it is about 4 mm thick. Stick it flat on the floor with foam tape, coin cell up, in the top-left corner under J1.
    - **Motor:** stick it flat on the floor under the SuperMini, below the middle of the right half of the board, clear of the charger and the battery bay.
    - **Screen window:** measure where the lit area sits on your screen module. If its centre is not about 13.9 mm from the module's left edge and 22.2 mm from its pin edge, set `display_center` in `enclosure.scad` and export the lid again. With a clear lid this only moves the frame round the picture.
-   Then trim every leg on the underside of the PCB flush with the solder joints: a long leg is the thing most likely to poke the battery. Trim Q5's legs short too, because they end next to the SuperMini's header. Put a strip of foam tape on the cell and solder its leads to the charger board. Drop the cell into the battery bay (the low box at the top right of the floor), with its wires running out through the notch at the foot of its left-hand wall. Press the battery cover (`battery_cover.stl`) into the top of the box, pillars up. Then lay the charger board on the floor between its two rails, USB socket in the lower opening of the left wall; a square of foam tape holds it. The cell is now boxed in on every side: floor under it, walls round it, and 1.6 mm of cover over it. Once the PCB is screwed on, the cover's two pillars stop just under the board, so the cover cannot lift out.
+   Then trim every leg on the underside of the PCB flush with the solder joints: a long leg is the thing most likely to poke the battery. Trim Q5's legs short too, because they end next to the SuperMini's header. Put a strip of foam tape on the cell. Drop it into the battery bay (the low box at the top right of the floor), with its wires running out through the notch at the bottom corner of its left-hand wall. Run the wires down past the bay and plug them into the charger's socket wires. Lay the joined plug flat on the floor between the bay and the motor, just right of the charger board, against its low rail. Press the battery cover (`battery_cover.stl`) into the top of the box, pillars up. Then lay the charger board on the floor between its two rails, USB socket in the lower opening of the left wall; a square of foam tape holds it. The cell is now boxed in on every side: floor under it, walls round it, and 1.6 mm of cover over it. Once the PCB is screwed on, the cover's two pillars stop just under the board, so the cover cannot lift out.
 4. Lower the PCB onto the four posts, wires tucked along the floor, not over the battery cover. J4's opening lines up with the upper opening in the left wall.
 5. Push the LED dome up through the hexagonal hole from the inside of the lid, so its ring lies flat against the lid's underside (it only fits one way round: the ring's straight edges face the screen and the right wall). Lid on: the LED slides up into the dome's bore; buttons and light sensor line up with their holes, and the screen shows through its window. The lid clamps the ring, so the dome cannot fall out or turn. Hold SET on the clock page for party mode: the dome walks smoothly through the rainbow.
 6. Four M2 × 16 screws from underneath. Snug only; the plastic strips easily.
 7. Thread the strap through both lugs.
+
+## Changing the battery
+
+The cell is not soldered in, so when it stops holding a charge you can fit a new one with a screwdriver:
+
+1. Take out the four screws from underneath and lift the lid off.
+2. Lift the board out. It stays joined to the floor parts by its wires, so tip it to one side.
+3. Unplug the cell from the 2-pin plug next to the charger board.
+4. Press the battery cover off with a fingernail (it has no screws), and lift the cell out by its foam tape.
+5. Put the new cell in, wires through the notch, then press the cover back on and plug it in.
+6. Board back on the posts, lid on, four screws.
+
+Use the same size of cell, 25 × 12 × 5 mm ("501225") with a protection circuit, and check its plug's red wire lines up with B+ before you plug it in. Some cells are sold with the plug wired the other way round.
 
 ## 7. Final check
 
