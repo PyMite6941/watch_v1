@@ -19,10 +19,13 @@ Wired on,RPROG,12k 0805 resistor for the charger,1,1,THB,estimate,,,
 Wired on,RTC,DS3231 clock module (optional),1,70,THB,mcucity product 2741,https://www.mcucity.com/product/2741,2026-12-14,was 55 in the repo notes; skip to save 70
 Wired on,M1,10 mm coin vibration motor 3 V,1,35,THB,ortech-online AC119,https://www.ortech-online.com/product/1223,2026-12-14,flash-sale price; my old 10 was too low
 Wired on,WIRE,thin stranded wire and foam tape,1,10,THB,estimate,,,
-Case and strap,BASE,clear resin base (8001),1,5.10,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,white 9600 resin is cheaper
-Case and strap,LID,clear resin lid (8001),1,2.41,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,
-Case and strap,DOME,"LED dome, spacer, screen stand, battery cover",1,0,USD,not priced,,,a few grams; add to the JLC3DP upload
+Case and strap,BASE,clear resin base (8001 transparent),1,5.19,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,clear-coat finish; white 9600 resin is $1.23
+Case and strap,LID,clear resin lid (8001 transparent),1,2.54,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,clear-coat finish
+Case and strap,COVER,clear resin battery cover (8001 transparent),1,1.97,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,$1.97 is the smallest price per part
+Case and strap,DOME,clear resin party-mode LED dome (8001 transparent),1,1.97,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,
+Case and strap,STAND,clear resin screen stand (8001 transparent),1,1.97,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,
+Case and strap,SPACER,LED spacer (6.6 x 3.2 x 3 mm),1,0,THB,not printable at JLC3DP,,2026-12-17,too small for JLC3DP resin (needs 2 x 2 x 10 mm or more); make it by hand or print it locally
 Case and strap,SCREWS,M2 x 16 mm pan-head screws,4,2.5,THB,estimate,,,
 Case and strap,STRAP,22 mm nylon strap,1,25,THB,estimate (repo COSTS.md),,,
-Shipping and tax,SHIP1,JLC3DP slow post to Thailand,1,1.50,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-14,UPS $9
+Shipping and tax,SHIP1,JLC3DP slow post to Thailand,1,1.50,USD,JLC3DP quote,https://jlc3dp.com/3d-printing-quote,2026-12-17,Economical Global Direct Line 7-9 business days; UPS $9
 Shipping and tax,SHIP2,JLCPCB slow post to Thailand (whole board order),1,1.50,USD,JLCPCB quote,https://cart.jlcpcb.com/quote,2026-12-13,share one parcel with the case to pay once
