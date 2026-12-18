@@ -1114,7 +1114,7 @@ static const char *const PAGE_TITLE[VIEW_COUNT] = {
 // What SET does on each page (short press), shown bottom right.
 static const char *const PAGE_SET[VIEW_COUNT] = {
   "light", "light", "light", "light", "start", "start", "+1", "roll", "light", "buzz",
-  "hold:log", "hold:log", "hold:log", "light", "on/off", "more"
+  "hold:log", "hold:log", "hold:log", "light", "start", "more"
 };
 
 static uint16_t tftColour(const uint8_t rgb[3], uint8_t level) {
@@ -1123,8 +1123,14 @@ static uint16_t tftColour(const uint8_t rgb[3], uint8_t level) {
 
 // A fixed-width line of text: drawn with its background, so the old words vanish without a flash.
 static void tftLine(int16_t x, int16_t y, const char *text, uint16_t fg, uint8_t width, bool right = false) {
-  char buf[24];
-  int len = strlen(text);
+  char buf[24], plain[24];
+  int len = 0;                                // the built-in font has the degree sign as one character:
+  for (const char *p = text; *p && len < (int)sizeof(plain) - 1; p++) {   // turn the 2-byte UTF-8 one into it
+    if ((uint8_t)p[0] == 0xC2 && (uint8_t)p[1] == 0xB0) { plain[len++] = (char)0xF7; p++; }   // 0xF7 = degree in GFX's font
+    else plain[len++] = *p;
+  }
+  plain[len] = 0;
+  text = plain;
   if (len > width) len = width;
   int pad = width - len;
   int at = 0;
@@ -1260,7 +1266,7 @@ static void tftRender(uint32_t now) {
   int16_t dots = setMode ? -2 : viewIndex * 64 + totalViews();
   if (dots != lastDots) {
     lastDots = dots;
-    tft.fillRect(0, 34, TFT_W, 8, ST77XX_BLACK);
+    tft.fillRect(0, 33, TFT_W, 11, ST77XX_BLACK);   // the filled dot reaches y 34 to 42
     uint8_t n = totalViews();
     if (!setMode && n > 1) {
       int16_t step = 14, x0 = TFT_W / 2 - (n - 1) * step / 2;
@@ -1278,7 +1284,7 @@ static void tftRender(uint32_t now) {
   char words[96] = "", l1[24], l2[24];
   if (setMode) {
     static const char *const FIELD[F_COUNT] = { "Hour", "Minute", "Month", "Day", "Year" };
-    snprintf(words, sizeof(words), "%s - MODE: next, hold MODE: save", FIELD[field]);
+    snprintf(words, sizeof(words), "%s - MODE next, hold MODE save", FIELD[field]);
   } else if (now >= overlayUntil) {
     char big[32];
     const char *icon = nullptr;
