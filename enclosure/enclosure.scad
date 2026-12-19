@@ -95,7 +95,7 @@ lip_gap = 0.3;                 // lid lip to wall, each side: slides in without 
 
 /* [Openings] */
 window_margin = 0.3;
-window_membrane = 0.8;         // 0 = open hole; 0.8 = a clear skin over the display (0.8 mm is the thinnest wall JLC3DP prints in resin; 0.4 is fine on an FDM printer)
+window_membrane = 1.2;         // 0 = open hole; otherwise a clear skin over the display. 1.2 (Dec 2026) takes a hard 5 kg thumb press with room to spare; 0.8 is the thinnest wall JLC3DP prints in resin; 0.4 is fine on an FDM printer
 button_hole_d = 4.2;           // 6x6x13 mm tactile switch stem is 3.5 mm
 ldr_hole_d = 5.5;              // 0 = no hole (fine with a clear lid)
 
@@ -107,16 +107,34 @@ ldr_hole_d = 5.5;              // 0 = no hole (fine with a clear lid)
 // round bore with clearance on every side, and lights the whole dome.
 led_d = 5.0;                   // LED body
 led_bore_gap = 0.3;            // LED to bore, each side
-dome_wall = 0.8;               // dome wall (JLC3DP's thinnest resin wall; 2 lines on a 0.4 mm nozzle)
+dome_wall = 1.0;               // dome wall (r7 snap: 1.0 for strength; JLC3DP's thinnest resin wall is 0.8)
 dome_flats = 10.4;             // stem and dome base across the flats (r7: bigger dome, as asked); 0 = as small as the LED allows
 dome_fit = 0.2;                // stem to lid hole, each side
 dome_h = 3.6;                  // how far the dome stands above the lid
 dome_top_flats = 6.0;          // across the flats of the dome's flat top
-dome_top_t = 1.0;              // light-spreading thickness over the LED
+dome_top_t = 1.2;              // light-spreading thickness over the LED (also takes a press on the dome)
 collar_t = 0.8;
 collar_d = 14.1;               // the ring under the lid; trimmed straight on the display side
 collar_cut_right = 6.4;        // r7: trimmed this far right of the LED, clear of the lid's lip (0 = no trim); also cut round a lid boss
 bore_chamfer = 0.6;            // lead-in at the bore's mouth that guides the LED in
+// How the dome is held. "snap": it sits on top of the lid and two spring fingers on its left and right
+// flats click under two short skirts below the lid, so it snaps on from outside and pulls off with a
+// fingernail in the notch beside it (December 2026). "collar": the older ring under the lid, which
+// only comes out with the lid unscrewed.
+dome_mount = "snap";           // [snap, collar]
+dome_base_flats = 12.0;        // snap: the dome's foot on the lid top, wider than the hole so a press on the dome goes into the lid
+dome_foot_t = 0.8;             // snap: solid ring at the dome's foot that joins the shell to the fingers
+dome_band = 0.8;               // snap: upright band at the foot before the slope starts
+snap_t = 0.8;                  // finger thickness (JLC3DP's recommended minimum wall)
+snap_slot = 0.5;               // slot each side of a finger
+snap_skirt_h = 3.5;            // how far the skirts hang below the lid; longer = more flexible fingers
+snap_skirt_t = 1.0;
+snap_hook = 0.45;              // hook sticks out this far past the finger (0.25 of it catches under the skirt)
+snap_in_angle = 30;            // lead-in slope, from the push direction: low = easy to push on
+snap_out_angle = 50;           // catch slope, from the push direction: 50 holds firmly (a side knock under about 25 N leaves it on) but still pulls off
+snap_play = 0.05;              // up-down play between hook and skirt
+snap_root = 0.3;               // the slots stop this far below the lid top, so a solid ring ties the stem together
+pry_notch = [2.6, 1.2, 0.6];   // snap: notch in the lid top under the dome's right foot: width, reach, depth
 led_tip_above_pcb = 11.6;      // where the LED's tip ends up (set by the LED spacer)
 led_body_h = 8.6;              // a standard 5 mm LED: flange to tip
 usb_cutout = [13.0, 7.5];      // wide enough for a USB-C plug's plastic body
@@ -222,13 +240,40 @@ echo(str("LED: spacer ", led_spacer_h, " mm, lid hole ", led_hole_flats, " mm ac
          "lid wall to the window ", led_to_window - led_hole_flats / 2, " mm, collar rim on the display side ",
          collar_trim - led_hole_flats / 2, " mm"));
 assert(led_to_window - led_hole_flats / 2 >= 0.5, "LED hole too close to the display window");
-assert(collar_trim - led_hole_flats / 2 >= 0.3, "collar has no rim on the display side");
-assert(collar_d / 2 - hex(led_hole_flats) >= 0.8, "collar too small to hold at the hole's corners");
-assert(collar_cut_right == 0 || collar_cut_right - led_hole_flats / 2 >= 0.8, "collar has no rim on the right");
-assert(collar_cut_right == 0 || at(led_center)[0] + collar_cut_right <= outer[0] - wall - lip_gap - lip_t - 0.2,
+if (dome_mount == "collar") assert(collar_trim - led_hole_flats / 2 >= 0.3, "collar has no rim on the display side");
+if (dome_mount == "collar") assert(collar_d / 2 - hex(led_hole_flats) >= 0.8, "collar too small to hold at the hole's corners");
+if (dome_mount == "collar") assert(collar_cut_right == 0 || collar_cut_right - led_hole_flats / 2 >= 0.8, "collar has no rim on the right");
+if (dome_mount == "collar") assert(collar_cut_right == 0 || at(led_center)[0] + collar_cut_right <= outer[0] - wall - lip_gap - lip_t - 0.2,
        "collar would hit the lid's lip on the right");
-assert(led_tip_above_pcb > above_pcb - collar_t, "the LED tip must reach into the dome's bore");
-assert(led_tip_above_pcb + 0.6 < above_pcb + lid_t + dome_h - dome_top_t, "the LED would touch the top of the dome");
+if (dome_mount == "collar") assert(led_tip_above_pcb > above_pcb - collar_t, "the LED tip must reach into the dome's bore");
+if (dome_mount == "collar") assert(led_tip_above_pcb + 0.6 < above_pcb + lid_t + dome_h - dome_top_t, "the LED would touch the top of the dome");
+// Snap dome, derived. Fingers are the stem's left and right flats; the root is at the lid's top face.
+snap_w = stem_flats / sqrt(3) - 2 * snap_slot;          // finger width along its flat
+snap_dz = snap_hook / tan(snap_out_angle);              // height of the catch slope
+snap_in_dz = snap_hook / tan(snap_in_angle);            // height of the lead-in slope
+snap_bend = snap_hook - dome_fit;                       // how far a finger bends as its hook passes the hole
+snap_catch = snap_hook - dome_fit;                      // hook width under the skirt
+// catch slope placed so the skirt's inner bottom edge sits snap_play above it
+snap_top_z = -(lid_t + snap_skirt_h) - snap_play + (dome_fit / snap_hook) * snap_dz;   // top of the catch slope (z = 0 is the lid top)
+snap_L = -snap_top_z - snap_root;                       // finger length, root (slot top) to catch
+snap_strain = 1.5 * snap_t * snap_bend / (snap_L * snap_L);
+snap_E = 2100;                                          // JLC3DP 8001 resin flexural modulus, MPa
+snap_P = snap_w * snap_t * snap_t * snap_E * snap_strain / (6 * snap_L);   // force to bend one finger, N
+snap_mu = 0.3;
+snap_on_N = 2 * snap_P * (snap_mu + tan(snap_in_angle)) / (1 - snap_mu * tan(snap_in_angle));
+snap_off_N = 2 * snap_P * (snap_mu + tan(snap_out_angle)) / (1 - snap_mu * tan(snap_out_angle));
+if (dome_mount == "snap") {
+    echo(str("Snap dome: fingers ", snap_w, " x ", snap_t, " mm, ", snap_L, " mm long, bend ", snap_bend,
+             " mm, strain ", round(snap_strain * 1000) / 10, " %, push on about ", round(snap_on_N * 10) / 10,
+             " N, pull off about ", round(snap_off_N * 10) / 10, " N"));
+    assert(snap_strain <= 0.015, "snap fingers bend too far for resin (keep strain at 1.5 % or less)");
+    assert(dome_base_flats >= led_hole_flats + 1.0, "the dome's foot must overlap the lid round the hole");
+    assert(stem_flats / 2 - snap_t - snap_bend >= led_bore_d / 2 + 0.3, "fingers would hit the LED as they bend");
+    assert(led_tip_above_pcb + 0.6 < above_pcb + lid_t + dome_h - dome_top_t, "the LED would touch the top of the dome");
+    assert(at(led_center)[0] + led_hole_flats / 2 + snap_skirt_t <= outer[0] - wall - lip_gap + 0.01,
+           "right skirt would stick out past the lid's lip");
+}
+
 bay_top = battery[2] + bay_cover_plug + bay_cover_t;   // cover top above the floor
 assert(battery[0] == 0 || bay_top + 2.5 <= below_pcb,
        "battery cover too close to the PCB: the parts' trimmed legs need about 2.5 mm");
@@ -421,6 +466,11 @@ module lid() {
                 translate([lip_t, lip_t, -1])
                     cube([inner[0] - 2 * lip_gap - 2 * lip_t, inner[1] - 2 * lip_gap - 2 * lip_t, lip_h + 2]);
             }
+            // snap dome: the two skirts its fingers click under, on the hole's left and right flats
+            if (dome_mount == "snap") for (side = [-1, 1])
+                translate(concat(at(led_center), [z_wall - snap_skirt_h]))
+                    translate([side > 0 ? led_hole_flats / 2 - 0.01 : -led_hole_flats / 2 - snap_skirt_t, -(snap_w + 2 * snap_slot) / 2, 0])
+                        cube([snap_skirt_t + 0.01, snap_w + 2 * snap_slot, snap_skirt_h + 0.01]);
             // bosses that press the PCB onto the posts
             for (h = pcb_holes) translate(concat(at(h), [z_pcb + pcb[2]]))
                 cylinder(d = boss_d, h = above_pcb);
@@ -433,6 +483,11 @@ module lid() {
             cube([display_size[0] + 2 * window_margin, display_size[1] + 2 * window_margin,
                   lip_h + 1 + lid_t - window_membrane + (window_membrane > 0 ? 0 : 1)]);
         for (b = button_centers) translate(concat(at(b), [z_wall - 1])) cylinder(d = button_hole_d, h = lid_t + 2);
+        // snap dome: notch in the lid top under the dome's right foot, for a fingernail
+        if (dome_mount == "snap")
+            translate(concat(at(led_center), [total_h - pry_notch[2]]))
+                translate([led_hole_flats / 2 - 0.01, -pry_notch[0] / 2, 0])
+                    cube([dome_base_flats / 2 - led_hole_flats / 2 + pry_notch[1], pry_notch[0], pry_notch[2] + 1]);
         // hexagonal hole for the LED dome's stem (flats left-right, like the dome)
         translate(concat(at(led_center), [z_wall - 1])) rotate(30) cylinder(r = hex(led_hole_flats), h = lid_t + 2, $fn = 6);
         if (ldr_hole_d > 0) translate(concat(at(ldr_center), [z_wall - 1])) cylinder(d = ldr_hole_d, h = lid_t + 2);
@@ -621,7 +676,7 @@ module screen_stand() {
 // Modelled standing on its collar (z = 0 = underside of the lid), which is also
 // how it prints: collar on the bed, no supports. Clear or translucent white
 // PETG / resin; a 0.4 mm nozzle; 0.12-0.16 mm layers make the facets crisp.
-module led_dome() {
+module led_dome_collar() {
     stem_h = collar_t + lid_t;
     difference() {
         union() {
@@ -648,6 +703,58 @@ module led_dome() {
             cylinder(r1 = hex(stem_flats - 2 * dome_shell),
                      r2 = hex(stem_flats - 2 * dome_shell - (stem_flats - dome_top_flats) * (dome_h - dome_top_t) / dome_h),
                      h = dome_h - dome_top_t + 0.01, $fn = 6);
+    }
+}
+
+module led_dome() { if (dome_mount == "snap") led_dome_snap(); else led_dome_collar(); }
+
+// The dome where it sits in the case.
+module led_dome_in_place() {
+    if (dome_mount == "snap") translate(concat(at(led_center), [total_h])) led_dome_snap();
+    else translate(concat(at(led_center), [z_wall - collar_t])) led_dome_collar();
+}
+
+// Snap dome, modelled where it sits: z = 0 is the lid's top face. It prints upside down or on its side;
+// JLC3DP chooses the orientation and supports for resin.
+module led_dome_snap() {
+    slope = (dome_base_flats - dome_top_flats) / 2 / (dome_h - dome_band);   // run per unit height, each side
+    dome_shell = dome_wall / cos(atan(slope));
+    inner_flats = stem_flats - 2 * snap_t;
+    difference() {
+        union() {
+            // the half-hexagon dome, standing on its foot on the lid; a short upright band at the foot
+            // keeps its bottom edge blunt, so the resin cannot chip there
+            rotate(30) cylinder(r = hex(dome_base_flats), h = dome_band + 0.01, $fn = 6);
+            translate([0, 0, dome_band]) rotate(30) cylinder(r1 = hex(dome_base_flats), r2 = hex(dome_top_flats), h = dome_h - dome_band, $fn = 6);
+            // the stem through the lid: a hexagonal tube
+            translate([0, 0, -lid_t]) rotate(30) cylinder(r = hex(stem_flats), h = lid_t + 0.01, $fn = 6);
+            // the two fingers carry on below the lid, past the skirts, and end in hooks
+            for (side = [-1, 1]) mirror([side < 0 ? 1 : 0, 0, 0]) {
+                bottom = snap_top_z - snap_dz - snap_in_dz;
+                translate([stem_flats / 2 - snap_t, -snap_w / 2, bottom]) cube([snap_t, snap_w, -bottom - lid_t + 0.01]);
+                // hook profile in x-z, swept along the finger's width
+                translate([0, snap_w / 2, 0]) rotate([90, 0, 0]) linear_extrude(snap_w)
+                    polygon([[stem_flats / 2 - 0.01, snap_top_z], [stem_flats / 2 + snap_hook, snap_top_z - snap_dz],
+                             [stem_flats / 2 - 0.01, snap_top_z - snap_dz - snap_in_dz]]);
+            }
+        }
+        // hollow dome: the shell is dome_wall thick square to its slope; a solid foot ring joins it to the stem
+        cav0 = max(dome_foot_t, dome_band);
+        translate([0, 0, cav0]) rotate(30)
+            cylinder(r1 = hex(dome_base_flats - 2 * dome_shell - 2 * slope * (cav0 - dome_band)),
+                     r2 = hex(dome_base_flats - 2 * dome_shell - 2 * slope * (dome_h - dome_top_t - dome_band)),
+                     h = dome_h - dome_top_t - cav0, $fn = 6);
+        // the stem's inside, open down to the LED (the light comes up through it)
+        translate([0, 0, -lid_t - 1]) rotate(30) cylinder(r = hex(inner_flats), h = lid_t + 1 + max(dome_foot_t, dome_band) + 0.02, $fn = 6);
+        // slots that free each finger from the rest of the stem, from below up to snap_root under the lid's top face
+        // (each slot runs on past the stem's corner, so no knife edge is left beside it)
+        for (side = [-1, 1]) for (e = [-1, 1])
+            translate([side * (stem_flats / 2 - snap_t / 2), e * (snap_w / 2 + (snap_slot + 0.8) / 2), -lid_t / 2 - 0.5 - snap_root])
+                cube([snap_t + 2.4, snap_slot + 0.8, lid_t + 1], center = true);
+        // below the solid ring only the two fingers stay: the stem's front and back corners are cut away,
+        // which leaves no thin slivers where the slots cross them
+        for (e = [-1, 1]) translate([-stem_flats, e > 0 ? snap_w / 2 + snap_slot : -stem_flats - snap_w / 2 - snap_slot, -lid_t - 1])
+            cube([2 * stem_flats, stem_flats, lid_t + 1 - snap_root]);
     }
 }
 
@@ -696,7 +803,7 @@ else if (part == "battery_cover") battery_cover();
 else if (part == "led_dome") led_dome();
 else if (part == "screen_stand") translate([0, 0, screen_stand_h]) mirror([0, 0, 1]) screen_stand();
 else if (part == "led_spacer") led_spacer();
-else if (part == "led_parts") { led_dome(); translate([collar_d / 2 + 6, 0, 0]) led_spacer(); }
+else if (part == "led_parts") { led_dome(); translate([max(collar_d, dome_base_flats) / 2 + 6, 0, 0]) led_spacer(); }
 else if (part == "screen_clip") screen_clip_for_printing() screen_clip();
 // Left end only (arm, hook, rib, end block): a cheap print to check the fit first.
 else if (part == "screen_clip_test") screen_clip_for_printing() intersection() {
@@ -709,7 +816,7 @@ else {
     if (battery[0] > 0) color("white", 0.8) battery_cover_in_place();
     if (plug[0] > 0) color("orange", 0.9) battery_plug();
     %lid();
-    translate(concat(at(led_center), [z_wall - collar_t])) color("white", 0.8) led_dome();
+    color("white", 0.8) led_dome_in_place();
     color("green", 0.6) translate([wall + gap, wall + gap, z_pcb]) cube(pcb);
     if (screen_pack) { screen_pack_mock(); color("orange", 0.5) screen_clip(); }
     else color("royalblue", 0.8) translate([wall + gap, wall + gap, z_pcb + pcb[2]]) screen_stand();
