@@ -7,7 +7,7 @@ This page is a check of the case files in `stl/` against board r7 (the 1.3" colo
 ## What changed for r7
 
 1. **The screen sits on a printed stand.** `screen_stand.stl` is two rails and a cross brace, 4.5 mm tall. Two pegs drop into holes H5 and H6, and two notches clear the SuperMini's pins. The resistors under the screen lie flat (2.5 mm), so the module clears them by 2 mm.
-2. **The party-mode dome is bigger and sits top right.** The half-hexagon is now 10.4 mm across its flat sides and stands 3.6 mm above the lid (on r6 it was 6.8 mm across and 2.6 mm tall). It sits over the LED at board position (50.4, 10.5), with its flat sides facing left and right. The ring under the lid is trimmed on the right and round the lid's screw boss so it fits in the corner. The dome's sloping walls are 0.8 mm measured square to the slope.
+2. **The party-mode dome sits top right and snaps on from outside** (see [The snap-on dome](#the-snap-on-dome-december-2026) below). It was first made bigger and moved top right: The half-hexagon is now 10.4 mm across its flat sides and stands 3.6 mm above the lid (on r6 it was 6.8 mm across and 2.6 mm tall). It sits over the LED at board position (50.4, 10.5), with its flat sides facing left and right. The ring under the lid is trimmed on the right and round the lid's screw boss so it fits in the corner. The dome's sloping walls are 0.8 mm measured square to the slope.
 3. **The accessory socket J4 opens through the left wall,** in an opening just above the charger's USB opening (board y 25.2 to 33.8, 5.6 mm tall). There is no longer a hole in the lid for it.
 4. **The battery bay moved to the top right of the floor,** beside the clock module and above the charger. It is still a closed box with a press-in cover.
 5. **The motor lies on the floor under the SuperMini,** at board position (43, 29). The SuperMini's chips are 2.5 mm above it.
@@ -25,8 +25,9 @@ This page is a check of the case files in `stl/` against board r7 (the 1.3" colo
 | Screen module | C1 and C2 | 0.86 |
 | Screen stand rails | resistors R1 and R22 | 0.3 |
 | Button stems | lid holes | 0.34 |
-| Party LED | dome | 0.54 |
-| Q4 and C5, beside the LED | dome ring | 2.2 or more |
+| Party LED | dome | 1.9 |
+| Q4 and C5, beside the LED | dome's fingers | 1.4 or more |
+| Screen module | dome's left finger | 1.97 |
 | Light sensor | lid | 0.39 |
 | Accessory socket J4 | left wall opening | 0.28 |
 | SuperMini USB-C | right wall | 2.0 |
@@ -65,4 +66,31 @@ No part collides with another, and the lid only touches the base at the wall top
 ## Thin spots that remain (fine on an FDM printer, may be flagged by a resin service)
 
 - The ring of plastic round each screw counterbore is 0.55 mm. This comes from the original design.
-- The battery bay walls, its cover plate and the dome's walls are exactly 0.8 mm.
+- The battery bay walls and its cover plate are exactly 0.8 mm. The dome's walls are now 1.0 mm and its top 1.2 mm, and its fingers 0.8 mm.
+
+## The snap-on dome (December 2026)
+
+Until now the dome was held by a ring under the lid, so it only came off with the lid unscrewed, and a press on the dome went straight onto the LED's tip. It now snaps on and off from outside.
+
+![The dome cut in half through the LED: fingers clicked under the skirts](fit_check/pictures/snap_cut.png)
+
+- **How it holds.** The dome stands on a 12 mm foot on the lid's top face. Below the foot, a hexagonal stem goes down through the lid's 10.8 mm hole. Two spring fingers on the stem's left and right flats carry on below the lid, past two short skirts that hang 3.5 mm under the lid, and end in small hooks that click under the skirts.
+- **On and off.** Push it straight down: the hooks' 30° lead-in bends each finger 0.25 mm and it clicks home at about 7 N (a firm thumb press). It pulls off at about 15 N (1.5 kg) with a fingernail or coin in the notch under its right foot. The 50° catch slope means a knock on its side under about 24 N leaves it on; a harder knock unclips it rather than breaking it.
+- **Will the resin take it?** Each finger is 5.0 × 0.8 mm and 4.7 mm long and bends 0.25 mm, a strain of 1.4 %. JLC3DP's 8001 resin stays springy to about 2.3 % (48 MPa ÷ 2,100 MPa) and breaks at 12 %, so it can be clicked on and off many times. `enclosure.scad` refuses to export a finger that would bend past 1.5 %.
+- **Fit, from the model** (`fit_check/snap.py`): no overlap between dome and lid. With the hooks clicked in, it can lift 0.05 mm before the hooks catch, cannot move down at all (the foot is on the lid), and slides 0.07 mm left or right and 0.23 mm front or back. Printing errors of ±0.1 mm still leave at least 0.15 mm of hook under each skirt.
+- **Room inside.** The skirts and fingers clear every part: C5 by 1.4 mm, the screen module by 1.97 mm, the LED by 1.9 mm. A finger still has 1.6 mm between it and the LED when it bends.
+
+## Strength (December 2026)
+
+`fit_check/strength.py` works these out by hand with standard plate and beam formulas, using JLC3DP's figures for 8001 resin (flexural strength 86 MPa, tensile 48 MPa, notched impact 28 J/m). They are estimates, not a test: treat the weakest ones as the places to be careful.
+
+| What | Load | Result |
+|---|---|---|
+| Dome top, fingertip press | 50 N (5 kg) | 14 MPa, safety ×6.2 |
+| Dome top, pen-tip press | 20 N (2 kg) | 23 MPa, safety ×3.8 |
+| Screen window (now 1.2 mm, was 0.8) | 50 N (5 kg) thumb | 26 MPa, safety ×3.3, bends 0.47 mm; the screen glass is 3.1 mm below |
+| Floor under the battery, hard press on the back | 50 N (5 kg) | safety ×3.2, bends 0.16 mm; the cell has 0.4 mm of foam |
+| Floor under the battery, pushed through by a pin | 0.5 mm pin | needs about 72 N (7 kg); a 1 mm nail needs about 145 N |
+| Strap lug | strap pull | breaks at about 157–236 N (16–24 kg) |
+
+The battery has the case floor under it, the bay walls and then the 2 mm case wall round it, and the bay cover, the PCB and the lid over it. Two things the sums can't cover: a drop onto a hard floor can chip a corner (this resin is stiff and about as brittle as acrylic), and the resin starts to soften at 53 °C, so the watch must not be left in a car in the sun.
