@@ -3,7 +3,9 @@ import os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "hardware", "scripts"))
 from sexpr import parse, find, first
-t = parse(open(os.path.join(ROOT, "hardware", "kicad", "watch_v1.kicad_pcb"), encoding="utf-8").read())
+# The board to read: the committed one, or another (e.g. a freshly placed one) named on the command line.
+PCB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "hardware", "kicad", "watch_v1.kicad_pcb")
+t = parse(open(PCB, encoding="utf-8").read())
 xs=[];ys=[]
 for g in find(t,"gr_line"):
     if str(first(g,"layer")[1])=="Edge.Cuts":
@@ -17,6 +19,8 @@ for fp in find(t,"footprint"):
     ref=None; fpname=str(fp[1])
     for p in find(fp,"property"):
         if p[1]=="Reference": ref=str(p[2])
+    for p in find(fp,"fp_text"):                 # older KiCad files
+        if p[1]=="reference" and ref is None: ref=str(p[2])
     def tr(x,y):
         t_=math.radians(fr); X=x*math.cos(t_)+y*math.sin(t_); Y=-x*math.sin(t_)+y*math.cos(t_)
         return fx+X-ox, fy+Y-oy

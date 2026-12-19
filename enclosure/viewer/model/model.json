@@ -1,0 +1,2513 @@
+{
+ "made": "2026-12-17 02:05 UTC",
+ "units": "mm",
+ "note": "z = 0 is the bottom of the case. Board coordinates: x = model x - 2.5, y = 46.5 - model y",
+ "heights": {
+  "floor_top": 1.6,
+  "pcb_underside": 11.6,
+  "pcb_top": 13.2,
+  "lid_underside": 23.7
+ },
+ "free_space": {
+  "inside_mm3": 58676.0,
+  "air_mm3": 39656.0,
+  "air_below_board_mm3": 18986.0,
+  "air_above_board_mm3": 20499.0
+ },
+ "parts": [
+  {
+   "name": "case base",
+   "file": "case_base.stl",
+   "group": "case",
+   "color": "#8cbff2",
+   "opacity": 0.35,
+   "volume_mm3": 15778.4,
+   "bbox": [
+    0.0,
+    -6.19,
+    0.0,
+    63.0,
+    55.19,
+    23.7
+   ],
+   "where": "case"
+  },
+  {
+   "name": "case lid",
+   "file": "case_lid.stl",
+   "group": "case",
+   "color": "#8cbff2",
+   "opacity": 0.35,
+   "volume_mm3": 5241.7,
+   "bbox": [
+    0.0,
+    0.0,
+    13.2,
+    63.0,
+    49.0,
+    25.3
+   ],
+   "where": "case"
+  },
+  {
+   "name": "battery cover",
+   "file": "battery_cover.stl",
+   "group": "case",
+   "color": "#f2f2ff",
+   "opacity": 0.55,
+   "volume_mm3": 571.4,
+   "bbox": [
+    27.5,
+    28.7,
+    7.2,
+    54.6,
+    42.9,
+    11.3
+   ],
+   "where": "case"
+  },
+  {
+   "name": "LED dome",
+   "file": "led_dome.stl",
+   "group": "case",
+   "color": "#e5e5ff",
+   "opacity": 0.6,
+   "volume_mm3": 312.4,
+   "bbox": [
+    45.85,
+    28.95,
+    22.9,
+    59.3,
+    43.05,
+    28.9
+   ],
+   "where": "case"
+  },
+  {
+   "name": "LED spacer",
+   "file": "led_spacer.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 46.1,
+   "bbox": [
+    49.6,
+    34.4,
+    13.2,
+    56.2,
+    37.6,
+    16.2
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "PCB",
+   "file": "pcb.stl",
+   "group": "pcb",
+   "color": "#197f33",
+   "opacity": 1,
+   "volume_mm3": 4058.9,
+   "bbox": [
+    2.5,
+    2.5,
+    11.6,
+    60.5,
+    46.5,
+    13.2
+   ],
+   "where": "through the board"
+  },
+  {
+   "name": "screen stand",
+   "file": "screen_stand.stl",
+   "group": "part",
+   "color": "#f2f2ff",
+   "opacity": 0.7,
+   "volume_mm3": 636.5,
+   "bbox": [
+    17.8,
+    5.1,
+    11.8,
+    45.2,
+    43.9,
+    17.7
+   ],
+   "where": "through the board"
+  },
+  {
+   "name": "screen module PCB",
+   "file": "screen_module_pcb.stl",
+   "group": "part",
+   "color": "#19338c",
+   "opacity": 1,
+   "volume_mm3": 1743.3,
+   "bbox": [
+    17.61,
+    4.89,
+    17.7,
+    45.39,
+    44.11,
+    19.3
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "screen glass",
+   "file": "screen_glass.stl",
+   "group": "part",
+   "color": "#0c0c14",
+   "opacity": 1,
+   "volume_mm3": 1303.9,
+   "bbox": [
+    18.5,
+    7.4,
+    19.3,
+    44.5,
+    36.9,
+    21.0
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "J5 screen header",
+   "file": "j5_screen_header.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 112.9,
+   "bbox": [
+    22.61,
+    41.38,
+    13.2,
+    40.39,
+    43.92,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "SW1 button",
+   "file": "sw1_button.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 217.1,
+   "bbox": [
+    6.75,
+    24.75,
+    13.2,
+    12.75,
+    30.75,
+    26.2
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "SW2 button",
+   "file": "sw2_button.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 217.1,
+   "bbox": [
+    49.75,
+    14.75,
+    13.2,
+    55.75,
+    20.75,
+    26.2
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "D3 RGB LED",
+   "file": "d3_rgb_led.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 158.6,
+   "bbox": [
+    50.0,
+    33.1,
+    16.2,
+    55.8,
+    38.9,
+    24.8
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R21 light sensor",
+   "file": "r21_light_sensor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 46.2,
+   "bbox": [
+    6.65,
+    8.15,
+    13.2,
+    11.75,
+    12.45,
+    21.2
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R22 resistor",
+   "file": "r22_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    19.75,
+    22.28,
+    13.2,
+    22.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R19 resistor",
+   "file": "r19_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    31.75,
+    12.28,
+    13.2,
+    34.25,
+    18.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R10 resistor",
+   "file": "r10_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    34.75,
+    12.28,
+    13.2,
+    37.25,
+    18.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R23 resistor",
+   "file": "r23_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    22.75,
+    22.28,
+    13.2,
+    25.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R2 resistor",
+   "file": "r2_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    22.75,
+    32.28,
+    13.2,
+    25.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R18 resistor",
+   "file": "r18_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    28.75,
+    12.28,
+    13.2,
+    31.25,
+    18.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R9 resistor",
+   "file": "r9_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    25.75,
+    22.28,
+    13.2,
+    28.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R6 resistor",
+   "file": "r6_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    31.75,
+    22.28,
+    13.2,
+    34.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R4 resistor",
+   "file": "r4_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    31.75,
+    32.28,
+    13.2,
+    34.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R1 resistor",
+   "file": "r1_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    19.75,
+    32.28,
+    13.2,
+    22.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R7 resistor",
+   "file": "r7_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    28.75,
+    22.28,
+    13.2,
+    31.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R3 resistor",
+   "file": "r3_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    25.75,
+    32.28,
+    13.2,
+    28.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R8 resistor",
+   "file": "r8_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    28.75,
+    32.28,
+    13.2,
+    31.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R13 resistor",
+   "file": "r13_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    34.75,
+    22.28,
+    13.2,
+    37.25,
+    28.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R5 resistor",
+   "file": "r5_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    34.75,
+    32.28,
+    13.2,
+    37.25,
+    38.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "R20 resistor",
+   "file": "r20_resistor.stl",
+   "group": "part",
+   "color": "#ccb27f",
+   "opacity": 1,
+   "volume_mm3": 36.4,
+   "bbox": [
+    25.75,
+    12.28,
+    13.2,
+    28.25,
+    18.1,
+    15.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "C1 capacitor",
+   "file": "c1_capacitor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 81.1,
+   "bbox": [
+    14.15,
+    31.3,
+    14.7,
+    16.75,
+    36.5,
+    20.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "C2 capacitor",
+   "file": "c2_capacitor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 81.1,
+   "bbox": [
+    14.15,
+    36.8,
+    14.7,
+    16.75,
+    42.0,
+    20.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "C3 capacitor",
+   "file": "c3_capacitor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 81.1,
+   "bbox": [
+    2.75,
+    21.5,
+    14.7,
+    7.95,
+    24.1,
+    20.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "C4 capacitor",
+   "file": "c4_capacitor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 81.1,
+   "bbox": [
+    8.15,
+    21.5,
+    14.7,
+    13.35,
+    24.1,
+    20.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "C5 capacitor",
+   "file": "c5_capacitor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 81.1,
+   "bbox": [
+    57.2,
+    26.9,
+    14.7,
+    59.8,
+    32.1,
+    20.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "D1 diode",
+   "file": "d1_diode.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 35.9,
+   "bbox": [
+    12.45,
+    8.35,
+    13.2,
+    16.74,
+    11.05,
+    21.2
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "D2 diode",
+   "file": "d2_diode.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 14.3,
+   "bbox": [
+    50.45,
+    4.01,
+    13.2,
+    52.35,
+    7.8,
+    19.7
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "Q1 transistor",
+   "file": "q1_transistor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 43.3,
+   "bbox": [
+    7.97,
+    36.75,
+    15.7,
+    12.77,
+    39.15,
+    20.5
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "Q2 transistor",
+   "file": "q2_transistor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 43.3,
+   "bbox": [
+    7.97,
+    31.85,
+    15.7,
+    12.77,
+    34.25,
+    20.5
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "Q3 transistor",
+   "file": "q3_transistor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 43.3,
+   "bbox": [
+    45.77,
+    27.75,
+    15.7,
+    50.57,
+    30.15,
+    20.5
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "Q4 transistor",
+   "file": "q4_transistor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 43.3,
+   "bbox": [
+    51.37,
+    27.75,
+    15.7,
+    56.17,
+    30.15,
+    20.5
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "Q5 transistor",
+   "file": "q5_transistor.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 43.3,
+   "bbox": [
+    47.35,
+    4.23,
+    15.7,
+    49.75,
+    9.03,
+    20.5
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "J4 accessory socket",
+   "file": "j4_accessory_socket.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 472.3,
+   "bbox": [
+    2.2,
+    13.14,
+    13.2,
+    15.4,
+    20.86,
+    18.3
+   ],
+   "where": "above the board"
+  },
+  {
+   "name": "trimmed legs (under)",
+   "file": "trimmed_legs_under.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 254.8,
+   "bbox": [
+    3.3,
+    4.16,
+    10.1,
+    59.3,
+    43.45,
+    11.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "U1 SuperMini headers",
+   "file": "u1_supermini_headers.stl",
+   "group": "part",
+   "color": "#33333f",
+   "opacity": 1,
+   "volume_mm3": 261.9,
+   "bbox": [
+    39.1,
+    8.79,
+    9.06,
+    59.4,
+    26.57,
+    11.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "U1 SuperMini board",
+   "file": "u1_supermini_board.stl",
+   "group": "part",
+   "color": "#33333f",
+   "opacity": 1,
+   "volume_mm3": 405.4,
+   "bbox": [
+    37.99,
+    8.68,
+    8.06,
+    60.51,
+    26.68,
+    9.06
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "U1 USB-C socket",
+   "file": "u1_usb_c_socket.stl",
+   "group": "part",
+   "color": "#33333f",
+   "opacity": 1,
+   "volume_mm3": 208.8,
+   "bbox": [
+    54.21,
+    13.21,
+    4.86,
+    61.51,
+    22.15,
+    8.06
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "U1 chips",
+   "file": "u1_chips.stl",
+   "group": "part",
+   "color": "#33333f",
+   "opacity": 1,
+   "volume_mm3": 208.8,
+   "bbox": [
+    38.99,
+    10.18,
+    7.06,
+    52.91,
+    25.18,
+    8.06
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "J1 wire joints",
+   "file": "j1_wire_joints.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 18.6,
+   "bbox": [
+    9.6,
+    43.6,
+    10.1,
+    21.56,
+    45.4,
+    11.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "J2 wire joints",
+   "file": "j2_wire_joints.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 11.2,
+   "bbox": [
+    12.6,
+    4.6,
+    10.1,
+    19.48,
+    6.4,
+    11.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "J3 wire joints",
+   "file": "j3_wire_joints.stl",
+   "group": "part",
+   "color": "#4c4c59",
+   "opacity": 1,
+   "volume_mm3": 7.4,
+   "bbox": [
+    21.4,
+    4.6,
+    10.1,
+    25.74,
+    6.4,
+    11.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "charger board",
+   "file": "charger_board.stl",
+   "group": "part",
+   "color": "#264ccc",
+   "opacity": 1,
+   "volume_mm3": 588.0,
+   "bbox": [
+    2.0,
+    8.25,
+    1.6,
+    30.0,
+    25.75,
+    2.8
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "charger USB-C socket",
+   "file": "charger_usb_c_socket.stl",
+   "group": "part",
+   "color": "#264ccc",
+   "opacity": 1,
+   "volume_mm3": 214.6,
+   "bbox": [
+    1.6,
+    12.53,
+    2.8,
+    9.1,
+    21.47,
+    6.0
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "charger chips",
+   "file": "charger_chips.stl",
+   "group": "part",
+   "color": "#264ccc",
+   "opacity": 1,
+   "volume_mm3": 372.0,
+   "bbox": [
+    10.5,
+    9.5,
+    2.8,
+    26.0,
+    24.5,
+    4.4
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "charger wire joints",
+   "file": "charger_wire_joints.stl",
+   "group": "part",
+   "color": "#264ccc",
+   "opacity": 1,
+   "volume_mm3": 112.0,
+   "bbox": [
+    26.5,
+    9.0,
+    2.8,
+    30.0,
+    25.0,
+    4.8
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "battery (with foam)",
+   "file": "battery_with_foam.stl",
+   "group": "part",
+   "color": "#f28c19",
+   "opacity": 1,
+   "volume_mm3": 1620.0,
+   "bbox": [
+    28.55,
+    29.8,
+    1.6,
+    53.55,
+    41.8,
+    7.0
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "DS3231 clock module",
+   "file": "ds3231_clock_module.stl",
+   "group": "part",
+   "color": "#99197f",
+   "opacity": 1,
+   "volume_mm3": 896.0,
+   "bbox": [
+    8.5,
+    31.5,
+    1.6,
+    24.5,
+    45.5,
+    5.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "vibration motor",
+   "file": "vibration_motor.stl",
+   "group": "part",
+   "color": "#d8cc33",
+   "opacity": 1,
+   "volume_mm3": 234.9,
+   "bbox": [
+    40.5,
+    12.5,
+    1.6,
+    50.5,
+    22.5,
+    4.6
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "battery plug",
+   "file": "battery_plug.stl",
+   "group": "part",
+   "color": "#f28c19",
+   "opacity": 1,
+   "volume_mm3": 215.3,
+   "bbox": [
+    30.7,
+    13.5,
+    1.6,
+    35.3,
+    26.5,
+    5.2
+   ],
+   "where": "below the board"
+  },
+  {
+   "name": "screw 3,3",
+   "file": "screw_3_3.stl",
+   "group": "screw",
+   "color": "#bfbfc6",
+   "opacity": 1,
+   "volume_mm3": 63.3,
+   "bbox": [
+    3.6,
+    41.6,
+    0.9,
+    7.4,
+    45.4,
+    18.5
+   ],
+   "where": "through the board"
+  },
+  {
+   "name": "screw 55,3",
+   "file": "screw_55_3.stl",
+   "group": "screw",
+   "color": "#bfbfc6",
+   "opacity": 1,
+   "volume_mm3": 63.3,
+   "bbox": [
+    55.6,
+    41.6,
+    0.9,
+    59.4,
+    45.4,
+    18.5
+   ],
+   "where": "through the board"
+  },
+  {
+   "name": "screw 3,41",
+   "file": "screw_3_41.stl",
+   "group": "screw",
+   "color": "#bfbfc6",
+   "opacity": 1,
+   "volume_mm3": 63.3,
+   "bbox": [
+    3.6,
+    3.6,
+    0.9,
+    7.4,
+    7.4,
+    18.5
+   ],
+   "where": "through the board"
+  },
+  {
+   "name": "screw 55,41",
+   "file": "screw_55_41.stl",
+   "group": "screw",
+   "color": "#bfbfc6",
+   "opacity": 1,
+   "volume_mm3": 63.3,
+   "bbox": [
+    55.6,
+    3.6,
+    0.9,
+    59.4,
+    7.4,
+    18.5
+   ],
+   "where": "through the board"
+  }
+ ],
+ "pairs": [
+  {
+   "a": "case base",
+   "b": "PCB",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "charger board",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "battery (with foam)",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "DS3231 clock module",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "vibration motor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "battery plug",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "screw 3,3",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "screw 55,3",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "screw 3,41",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "screw 55,41",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case lid",
+   "b": "PCB",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "case lid",
+   "b": "screw 3,3",
+   "gap": 0.0,
+   "overlap_mm3": 1.584,
+   "by_design": true
+  },
+  {
+   "a": "case lid",
+   "b": "screw 55,3",
+   "gap": 0.0,
+   "overlap_mm3": 1.584,
+   "by_design": true
+  },
+  {
+   "a": "case lid",
+   "b": "screw 3,41",
+   "gap": 0.0,
+   "overlap_mm3": 1.584,
+   "by_design": true
+  },
+  {
+   "a": "case lid",
+   "b": "screw 55,41",
+   "gap": 0.0,
+   "overlap_mm3": 1.584,
+   "by_design": true
+  },
+  {
+   "a": "LED spacer",
+   "b": "PCB",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "LED spacer",
+   "b": "D3 RGB LED",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "screen stand",
+   "gap": 0.0,
+   "overlap_mm3": 7.848,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "J5 screen header",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "SW1 button",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "SW2 button",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R21 light sensor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R22 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R19 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R10 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R23 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R2 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R18 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R9 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R6 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R4 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R1 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R7 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R3 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R8 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R13 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R5 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "R20 resistor",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "D1 diode",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "D2 diode",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "J4 accessory socket",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "trimmed legs (under)",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "U1 SuperMini headers",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "J1 wire joints",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "J2 wire joints",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "J3 wire joints",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "screen stand",
+   "b": "screen module PCB",
+   "gap": 0.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "screen glass",
+   "gap": 0.0,
+   "by_design": false
+  },
+  {
+   "a": "U1 SuperMini headers",
+   "b": "U1 SuperMini board",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "U1 SuperMini board",
+   "b": "U1 USB-C socket",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "U1 SuperMini board",
+   "b": "U1 chips",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "charger board",
+   "b": "charger USB-C socket",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "charger board",
+   "b": "charger chips",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "charger board",
+   "b": "charger wire joints",
+   "gap": 0.0,
+   "by_design": true
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "U1 SuperMini headers",
+   "gap": 0.09,
+   "by_design": false
+  },
+  {
+   "a": "PCB",
+   "b": "screw 3,3",
+   "gap": 0.15,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "screw 55,3",
+   "gap": 0.15,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "screw 3,41",
+   "gap": 0.15,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "screw 55,41",
+   "gap": 0.15,
+   "by_design": true
+  },
+  {
+   "a": "battery cover",
+   "b": "battery (with foam)",
+   "gap": 0.2,
+   "by_design": false
+  },
+  {
+   "a": "C3 capacitor",
+   "b": "C4 capacitor",
+   "gap": 0.2,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "J4 accessory socket",
+   "gap": 0.28,
+   "by_design": false
+  },
+  {
+   "a": "battery cover",
+   "b": "PCB",
+   "gap": 0.3,
+   "by_design": true
+  },
+  {
+   "a": "screen stand",
+   "b": "R22 resistor",
+   "gap": 0.3,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "R1 resistor",
+   "gap": 0.3,
+   "by_design": false
+  },
+  {
+   "a": "C1 capacitor",
+   "b": "C2 capacitor",
+   "gap": 0.3,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "SW1 button",
+   "gap": 0.34,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "SW2 button",
+   "gap": 0.34,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "Q3 transistor",
+   "gap": 0.38,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "R21 light sensor",
+   "gap": 0.39,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "U1 SuperMini board",
+   "gap": 0.43,
+   "by_design": false
+  },
+  {
+   "a": "R22 resistor",
+   "b": "R23 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R19 resistor",
+   "b": "R10 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R19 resistor",
+   "b": "R18 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R23 resistor",
+   "b": "R9 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R2 resistor",
+   "b": "R1 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R2 resistor",
+   "b": "R3 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R18 resistor",
+   "b": "R20 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R9 resistor",
+   "b": "R7 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R6 resistor",
+   "b": "R7 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R6 resistor",
+   "b": "R13 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R4 resistor",
+   "b": "R8 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R4 resistor",
+   "b": "R5 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "R3 resistor",
+   "b": "R8 resistor",
+   "gap": 0.5,
+   "by_design": false
+  },
+  {
+   "a": "charger chips",
+   "b": "charger wire joints",
+   "gap": 0.5,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "U1 SuperMini headers",
+   "gap": 0.54,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "D3 RGB LED",
+   "gap": 0.54,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "Q3 transistor",
+   "gap": 0.57,
+   "by_design": false
+  },
+  {
+   "a": "C3 capacitor",
+   "b": "J4 accessory socket",
+   "gap": 0.64,
+   "by_design": false
+  },
+  {
+   "a": "C4 capacitor",
+   "b": "J4 accessory socket",
+   "gap": 0.64,
+   "by_design": false
+  },
+  {
+   "a": "SW1 button",
+   "b": "C3 capacitor",
+   "gap": 0.65,
+   "by_design": false
+  },
+  {
+   "a": "SW1 button",
+   "b": "C4 capacitor",
+   "gap": 0.65,
+   "by_design": false
+  },
+  {
+   "a": "D2 diode",
+   "b": "Q5 transistor",
+   "gap": 0.7,
+   "by_design": false
+  },
+  {
+   "a": "charger board",
+   "b": "battery plug",
+   "gap": 0.7,
+   "by_design": false
+  },
+  {
+   "a": "charger wire joints",
+   "b": "battery plug",
+   "gap": 0.7,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "C3 capacitor",
+   "gap": 0.75,
+   "by_design": false
+  },
+  {
+   "a": "R21 light sensor",
+   "b": "D1 diode",
+   "gap": 0.76,
+   "by_design": false
+  },
+  {
+   "a": "Q3 transistor",
+   "b": "Q4 transistor",
+   "gap": 0.8,
+   "by_design": false
+  },
+  {
+   "a": "charger board",
+   "b": "screw 3,41",
+   "gap": 0.85,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "C1 capacitor",
+   "gap": 0.86,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "C2 capacitor",
+   "gap": 0.86,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "D1 diode",
+   "gap": 0.87,
+   "by_design": false
+  },
+  {
+   "a": "U1 SuperMini headers",
+   "b": "U1 chips",
+   "gap": 1.0,
+   "by_design": true
+  },
+  {
+   "a": "C5 capacitor",
+   "b": "Q4 transistor",
+   "gap": 1.03,
+   "by_design": false
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "U1 SuperMini board",
+   "gap": 1.04,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "C1 capacitor",
+   "gap": 1.05,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "C2 capacitor",
+   "gap": 1.05,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "D1 diode",
+   "gap": 1.06,
+   "by_design": false
+  },
+  {
+   "a": "SW1 button",
+   "b": "Q2 transistor",
+   "gap": 1.1,
+   "by_design": false
+  },
+  {
+   "a": "DS3231 clock module",
+   "b": "screw 3,3",
+   "gap": 1.1,
+   "by_design": false
+  },
+  {
+   "a": "R21 light sensor",
+   "b": "J4 accessory socket",
+   "gap": 1.13,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "charger wire joints",
+   "gap": 1.16,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "C5 capacitor",
+   "gap": 1.2,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "charger USB-C socket",
+   "gap": 1.2,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "charger chips",
+   "gap": 1.2,
+   "by_design": false
+  },
+  {
+   "a": "screen glass",
+   "b": "Q3 transistor",
+   "gap": 1.27,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "trimmed legs (under)",
+   "gap": 1.3,
+   "by_design": false
+  },
+  {
+   "a": "battery cover",
+   "b": "trimmed legs (under)",
+   "gap": 1.3,
+   "by_design": false
+  },
+  {
+   "a": "U1 USB-C socket",
+   "b": "U1 chips",
+   "gap": 1.3,
+   "by_design": true
+  },
+  {
+   "a": "C1 capacitor",
+   "b": "Q2 transistor",
+   "gap": 1.38,
+   "by_design": false
+  },
+  {
+   "a": "C2 capacitor",
+   "b": "Q1 transistor",
+   "gap": 1.38,
+   "by_design": false
+  },
+  {
+   "a": "C1 capacitor",
+   "b": "Q1 transistor",
+   "gap": 1.4,
+   "by_design": false
+  },
+  {
+   "a": "charger USB-C socket",
+   "b": "charger chips",
+   "gap": 1.4,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "J1 wire joints",
+   "gap": 1.47,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "C3 capacitor",
+   "gap": 1.5,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "C5 capacitor",
+   "gap": 1.5,
+   "by_design": false
+  },
+  {
+   "a": "PCB",
+   "b": "C1 capacitor",
+   "gap": 1.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "C2 capacitor",
+   "gap": 1.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "C3 capacitor",
+   "gap": 1.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "C4 capacitor",
+   "gap": 1.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "C5 capacitor",
+   "gap": 1.5,
+   "by_design": true
+  },
+  {
+   "a": "SW1 button",
+   "b": "C1 capacitor",
+   "gap": 1.5,
+   "by_design": false
+  },
+  {
+   "a": "LED spacer",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "screen glass",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "J1 wire joints",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "J2 wire joints",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "J5 screen header",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "SW1 button",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "SW2 button",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R21 light sensor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R22 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R19 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R10 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R23 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R2 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R18 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R9 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R6 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R4 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R1 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R7 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R3 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R8 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R13 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R5 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "R20 resistor",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "D1 diode",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "D2 diode",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "J4 accessory socket",
+   "b": "trimmed legs (under)",
+   "gap": 1.6,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "U1 SuperMini headers",
+   "gap": 1.61,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "trimmed legs (under)",
+   "gap": 1.73,
+   "by_design": false
+  },
+  {
+   "a": "screen glass",
+   "b": "C1 capacitor",
+   "gap": 1.75,
+   "by_design": false
+  },
+  {
+   "a": "screen glass",
+   "b": "C2 capacitor",
+   "gap": 1.75,
+   "by_design": false
+  },
+  {
+   "a": "screen glass",
+   "b": "D1 diode",
+   "gap": 1.76,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "U1 SuperMini headers",
+   "gap": 1.78,
+   "by_design": false
+  },
+  {
+   "a": "battery cover",
+   "b": "screen stand",
+   "gap": 1.81,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "Q5 transistor",
+   "gap": 1.85,
+   "by_design": false
+  },
+  {
+   "a": "D2 diode",
+   "b": "U1 SuperMini headers",
+   "gap": 1.88,
+   "by_design": false
+  },
+  {
+   "a": "J2 wire joints",
+   "b": "J3 wire joints",
+   "gap": 1.92,
+   "by_design": false
+  },
+  {
+   "a": "battery cover",
+   "b": "LED spacer",
+   "gap": 1.95,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "Q5 transistor",
+   "gap": 1.96,
+   "by_design": false
+  },
+  {
+   "a": "J5 screen header",
+   "b": "J1 wire joints",
+   "gap": 1.97,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "J5 screen header",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R22 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R19 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R10 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R23 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R2 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R18 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R9 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R6 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R4 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R1 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R7 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R3 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R8 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R13 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R5 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "R20 resistor",
+   "gap": 2.0,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "D2 diode",
+   "gap": 2.01,
+   "by_design": false
+  },
+  {
+   "a": "battery cover",
+   "b": "screw 55,3",
+   "gap": 2.01,
+   "by_design": true
+  },
+  {
+   "a": "battery cover",
+   "b": "U1 SuperMini board",
+   "gap": 2.02,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "U1 USB-C socket",
+   "gap": 2.03,
+   "by_design": false
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "U1 USB-C socket",
+   "gap": 2.04,
+   "by_design": false
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "U1 chips",
+   "gap": 2.04,
+   "by_design": false
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "J1 wire joints",
+   "gap": 2.04,
+   "by_design": false
+  },
+  {
+   "a": "R21 light sensor",
+   "b": "screw 3,41",
+   "gap": 2.06,
+   "by_design": false
+  },
+  {
+   "a": "U1 SuperMini headers",
+   "b": "U1 USB-C socket",
+   "gap": 2.13,
+   "by_design": true
+  },
+  {
+   "a": "battery cover",
+   "b": "U1 SuperMini headers",
+   "gap": 2.15,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "Q5 transistor",
+   "gap": 2.15,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "C5 capacitor",
+   "gap": 2.2,
+   "by_design": false
+  },
+  {
+   "a": "screen module PCB",
+   "b": "J4 accessory socket",
+   "gap": 2.21,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "Q5 transistor",
+   "gap": 2.23,
+   "by_design": false
+  },
+  {
+   "a": "U1 SuperMini board",
+   "b": "screw 55,41",
+   "gap": 2.23,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "screen glass",
+   "gap": 2.33,
+   "by_design": false
+  },
+  {
+   "a": "U1 SuperMini headers",
+   "b": "screw 55,41",
+   "gap": 2.34,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "J1 wire joints",
+   "gap": 2.35,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "Q3 transistor",
+   "gap": 2.4,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "Q4 transistor",
+   "gap": 2.4,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "J4 accessory socket",
+   "gap": 2.4,
+   "by_design": false
+  },
+  {
+   "a": "battery (with foam)",
+   "b": "screw 55,3",
+   "gap": 2.4,
+   "by_design": false
+  },
+  {
+   "a": "R13 resistor",
+   "b": "U1 SuperMini headers",
+   "gap": 2.45,
+   "by_design": false
+  },
+  {
+   "a": "U1 chips",
+   "b": "vibration motor",
+   "gap": 2.46,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "trimmed legs (under)",
+   "gap": 2.48,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "D1 diode",
+   "gap": 2.5,
+   "by_design": false
+  },
+  {
+   "a": "PCB",
+   "b": "Q1 transistor",
+   "gap": 2.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "Q2 transistor",
+   "gap": 2.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "Q3 transistor",
+   "gap": 2.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "Q4 transistor",
+   "gap": 2.5,
+   "by_design": true
+  },
+  {
+   "a": "PCB",
+   "b": "Q5 transistor",
+   "gap": 2.5,
+   "by_design": true
+  },
+  {
+   "a": "Q1 transistor",
+   "b": "Q2 transistor",
+   "gap": 2.5,
+   "by_design": false
+  },
+  {
+   "a": "LED spacer",
+   "b": "C5 capacitor",
+   "gap": 2.51,
+   "by_design": false
+  },
+  {
+   "a": "screen stand",
+   "b": "J3 wire joints",
+   "gap": 2.52,
+   "by_design": false
+  },
+  {
+   "a": "trimmed legs (under)",
+   "b": "J2 wire joints",
+   "gap": 2.52,
+   "by_design": false
+  },
+  {
+   "a": "PCB",
+   "b": "U1 SuperMini board",
+   "gap": 2.54,
+   "by_design": true
+  },
+  {
+   "a": "case base",
+   "b": "J2 wire joints",
+   "gap": 2.6,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "J3 wire joints",
+   "gap": 2.6,
+   "by_design": false
+  },
+  {
+   "a": "R10 resistor",
+   "b": "U1 SuperMini headers",
+   "gap": 2.62,
+   "by_design": false
+  },
+  {
+   "a": "D1 diode",
+   "b": "J4 accessory socket",
+   "gap": 2.65,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "D2 diode",
+   "gap": 2.69,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "screen glass",
+   "gap": 2.7,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "R21 light sensor",
+   "gap": 2.72,
+   "by_design": false
+  },
+  {
+   "a": "D1 diode",
+   "b": "J2 wire joints",
+   "gap": 2.88,
+   "by_design": false
+  },
+  {
+   "a": "case base",
+   "b": "screen module PCB",
+   "gap": 2.89,
+   "by_design": false
+  },
+  {
+   "a": "screen glass",
+   "b": "Q5 transistor",
+   "gap": 2.91,
+   "by_design": false
+  },
+  {
+   "a": "D3 RGB LED",
+   "b": "C5 capacitor",
+   "gap": 2.91,
+   "by_design": false
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Watch V1 - the single source of truth for the circuit.
+"""Watch V1 (board r7, colour screen) - the single source of truth for the circuit.
 
 gen_sch.py turns this into the KiCad schematic, gen_pcb.py into the board.
 Each part: reference, library symbol, value, footprint, {pin number: net}.
@@ -6,8 +6,8 @@ A net of None means "deliberately not connected".
 """
 
 R_V = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+R_H = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"   # lies flat, under the screen
 TO92 = "Package_TO_SOT_THT:TO-92_Inline"
-DIP16 = "Package_DIP:DIP-16_W7.62mm"
 CAP = "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
 
 PARTS = []
@@ -20,16 +20,16 @@ def part(ref, symbol, value, footprint, pins, note=""):
 # ---- MCU module. Pad numbers run like a DIP seen from the module's top, USB up.
 part("U1", "watch_v1:ESP32-C3_SuperMini", "ESP32-C3 SuperMini", "watch_v1:ESP32-C3_SuperMini", {
     "1": "CHRG",        # GPIO5
-    "2": "SR_DATA",     # GPIO6
-    "3": "SR_CLK",      # GPIO7
+    "2": "TFT_SCK",     # GPIO6  screen SPI clock
+    "3": "TFT_MOSI",    # GPIO7  screen SPI data
     "4": "SDA",         # GPIO8
     "5": "SCL",         # GPIO9
-    "6": "SR_LATCH",    # GPIO10
-    "7": "SR_OE",       # GPIO20
-    "8": "LDR_PWR",     # GPIO21
+    "6": "TFT_DC",      # GPIO10 screen data / command
+    "7": "HAPTIC_DRV",  # GPIO20 vibration motor
+    "8": "LDR_PWR",     # GPIO21 high while awake: light sensor, accessory AUX_PWR, screen and LED power
     "9": "VBAT_SENSE",  # GPIO0
     "10": "LDR_SENSE",  # GPIO1
-    "11": None,         # GPIO2 (strapping pin, unused)
+    "11": "LED_DATA",   # GPIO2  party-mode LED data (strapping pin: nothing here pulls it either way)
     "12": "BTN_MODE",   # GPIO3
     "13": "BTN_SET",    # GPIO4
     "14": "+3V3",
@@ -37,49 +37,48 @@ part("U1", "watch_v1:ESP32-C3_SuperMini", "ESP32-C3 SuperMini", "watch_v1:ESP32-
     "16": "VBUS",       # "5V" pin
 })
 
-# ---- Shift registers. U2 drives the segments, U3 the digits, RGB LED and motor.
-SEG = "ABCDEFG"
-sr_common = {"11": "SR_CLK", "12": "SR_LATCH", "13": "SR_OE", "10": "+3V3", "16": "+3V3", "8": "GND"}
-part("U2", "74xx:74HC595", "74HC595", DIP16, dict(sr_common, **{
-    "14": "SR_DATA", "9": "SR_CHAIN",
-    "15": "SR_A", "1": "SR_B", "2": "SR_C", "3": "SR_D", "4": "SR_E", "5": "SR_F", "6": "SR_G", "7": "SR_DP",
-}))
-part("U3", "74xx:74HC595", "74HC595", DIP16, dict(sr_common, **{
-    "14": "SR_CHAIN", "9": None,
-    "15": "DIG1_DRV", "1": "DIG2_DRV", "2": "DIG3_DRV", "3": "DIG4_DRV",
-    "4": "LED_R_DRV", "5": "LED_G_DRV", "6": "LED_B_DRV", "7": "HAPTIC_DRV",
-}))
-part("C1", "Device:C", "100nF", CAP, {"1": "+3V3", "2": "GND"})
-part("C2", "Device:C", "100nF", CAP, {"1": "+3V3", "2": "GND"})
+# ---- Screen: 1.3" IPS colour LCD, 240 x 240, ST7789, the common 7-pin module
+# (27.78 x 39.22 mm, pins GND VCC SCL SDA RES DC BLK, no CS). Its own pin header
+# solders straight into J5; the printed screen stand holds it level, 4.5 mm up.
+part("J5", "Connector_Generic:Conn_01x07", "SCREEN (GND VCC SCL SDA RES DC BLK)",
+     "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical", {
+         "1": "GND", "2": "TFT_VCC", "3": "TFT_SCK", "4": "TFT_MOSI",
+         "5": "TFT_RES", "6": "TFT_DC", "7": "TFT_VCC",   # BLK high = backlight on whenever the screen has power
+     })
+# The screen only has power while the watch is awake (its backlight alone draws about
+# 30 mA): LDR_PWR switches Q1, which switches the high-side PNP Q2.
+part("R1", "Device:R", "4.7k", R_H, {"1": "LDR_PWR", "2": "SCR_BASE"})
+part("Q1", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "SCR_BASE", "3": "SCR_SW"})
+part("R2", "Device:R", "1k", R_H, {"1": "SCR_SW", "2": "SCR_PBASE"})
+part("R3", "Device:R", "10k", R_H, {"1": "+3V3", "2": "SCR_PBASE"})
+part("Q2", "Transistor_BJT:Q_PNP_EBC", "2N3906", TO92, {"1": "+3V3", "2": "SCR_PBASE", "3": "TFT_VCC"})
+part("C2", "Device:C", "100nF", CAP, {"1": "TFT_VCC", "2": "GND"})
+# Reset: held low for about a millisecond each time the screen is powered up.
+part("R8", "Device:R", "10k", R_H, {"1": "TFT_VCC", "2": "TFT_RES"})
+part("C1", "Device:C", "100nF", CAP, {"1": "TFT_RES", "2": "GND"})
 
-# ---- Display: 0.56" 4-digit common cathode, 12 pins (5641AS / 5643 / CC56-12 pinout).
-part("DS1", "Display_Character:CC56-12GWA", "5643A-1 (CC, 0.56in)", "Display_7Segment:CC56-12GWA", {
-    "11": "SEG_A", "7": "SEG_B", "4": "SEG_C", "2": "SEG_D", "1": "SEG_E", "10": "SEG_F", "5": "SEG_G",
-    "3": "SEG_DP", "12": "DIG1", "9": "DIG2", "8": "DIG3", "6": "DIG4",
-})
-for i, s in enumerate(list(SEG) + ["DP"]):
-    part(f"R{i + 1}", "Device:R", "220", R_V, {"1": f"SR_{s}", "2": f"SEG_{s}"})
-for i in range(4):
-    part(f"R{9 + i}", "Device:R", "1k", R_V, {"1": f"DIG{i + 1}_DRV", "2": f"DIG{i + 1}_BASE"})
-    part(f"Q{1 + i}", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92,
-         {"1": "GND", "2": f"DIG{i + 1}_BASE", "3": f"DIG{i + 1}"})
+# ---- Party-mode LED: WS2812D-F5, a 5 mm LED with its own colour chip, one data wire.
+# Legs: 1 DOUT, 2 VDD, 3 GND, 4 DIN. It needs 3.7-5.3 V, so it runs from the battery,
+# switched like the screen (Q3, Q4) so it draws nothing while the watch sleeps.
+part("D3", "watch_v1:WS2812D-F5", "WS2812D-F5", "LED_THT:LED_D5.0mm-4_RGB",
+     {"1": None, "2": "LED_VDD", "3": "GND", "4": "LED_DIN"})
+part("R7", "Device:R", "330", R_H, {"1": "LED_DATA", "2": "LED_DIN"})
+part("R4", "Device:R", "4.7k", R_H, {"1": "LDR_PWR", "2": "LED_BASE"})
+part("Q3", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "LED_BASE", "3": "LED_SW"})
+part("R5", "Device:R", "1k", R_H, {"1": "LED_SW", "2": "LED_PBASE"})
+part("R6", "Device:R", "10k", R_H, {"1": "VBAT", "2": "LED_PBASE"})
+part("Q4", "Transistor_BJT:Q_PNP_EBC", "2N3906", TO92, {"1": "VBAT", "2": "LED_PBASE", "3": "LED_VDD"})
+part("C5", "Device:C", "100nF", CAP, {"1": "LED_VDD", "2": "GND"})
+# Keeps both switches off while the MCU is asleep or booting (its pins float then).
+part("R9", "Device:R", "100k", R_H, {"1": "LDR_PWR", "2": "GND"})
 
 # ---- Haptic motor (low-side switch + flyback diode).
-part("R13", "Device:R", "1k", R_V, {"1": "HAPTIC_DRV", "2": "HAPTIC_BASE"})
+part("R13", "Device:R", "1k", R_H, {"1": "HAPTIC_DRV", "2": "HAPTIC_BASE"})
+part("R10", "Device:R", "100k", R_H, {"1": "HAPTIC_DRV", "2": "GND"})   # motor stays off while the pin floats
 part("Q5", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "HAPTIC_BASE", "3": "MOTOR_N"})
 part("D2", "Device:D", "1N4148", "Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_AnodeUp", {"1": "+3V3", "2": "MOTOR_N"})
 part("J3", "Connector_Generic:Conn_01x02", "MOTOR (+, -)", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
      {"1": "+3V3", "2": "MOTOR_N"})
-
-# ---- RGB LED, 5 mm common cathode, legs in the order R, cathode, G, B.
-part("D3", "Device:LED_RKGB", "RGB LED 5mm CC", "LED_THT:LED_D5.0mm-4_RGB",
-     {"1": "LED_R_A", "2": "GND", "3": "LED_G_A", "4": "LED_B_A"})
-part("R14", "Device:R", "220", R_V, {"1": "LED_R_DRV", "2": "LED_R_A"})
-part("R15", "Device:R", "100", R_V, {"1": "LED_G_DRV", "2": "LED_G_A"})
-part("R16", "Device:R", "100", R_V, {"1": "LED_B_DRV", "2": "LED_B_A"})
-
-# ---- Shift-register output enable: pulled up so everything is off until the MCU boots.
-part("R17", "Device:R", "10k", R_V, {"1": "+3V3", "2": "SR_OE"})
 
 # ---- Buttons (to GND, MCU internal pull-ups).
 BTN = "Button_Switch_THT:SW_PUSH_6mm_H13mm"
@@ -87,14 +86,14 @@ part("SW1", "Switch:SW_Push", "MODE", BTN, {"1": "BTN_MODE", "2": "GND"})
 part("SW2", "Switch:SW_Push", "SET", BTN, {"1": "BTN_SET", "2": "GND"})
 
 # ---- Battery voltage divider.
-part("R18", "Device:R", "100k", R_V, {"1": "VBAT", "2": "VBAT_SENSE"})
-part("R19", "Device:R", "100k", R_V, {"1": "VBAT_SENSE", "2": "GND"})
+part("R18", "Device:R", "100k", R_H, {"1": "VBAT", "2": "VBAT_SENSE"})
+part("R19", "Device:R", "100k", R_H, {"1": "VBAT_SENSE", "2": "GND"})
 part("C3", "Device:C", "100nF", CAP, {"1": "VBAT_SENSE", "2": "GND"})
 
 # ---- Ambient light sensor, powered from a GPIO so it draws nothing in sleep.
 part("R21", "Device:R_Photo", "LDR GL5528", "OptoDevice:R_LDR_5.1x4.3mm_P3.4mm_Vertical",
      {"1": "LDR_PWR", "2": "LDR_SENSE"})
-part("R20", "Device:R", "10k", R_V, {"1": "LDR_SENSE", "2": "GND"})
+part("R20", "Device:R", "10k", R_H, {"1": "LDR_SENSE", "2": "GND"})
 
 # ---- Power. The battery feeds the SuperMini's 5V pin through a Schottky diode.
 # Charging has its OWN port: the TP4056 module's USB socket. The module's input
@@ -106,7 +105,8 @@ part("J2", "Connector_Generic:Conn_01x03", "TP4056 (GND, OUT+, CHRG)",
      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
      {"1": "GND", "2": "VBAT", "3": "CHRG"})
 
-# ---- Accessory port: a 2x3 socket on the watch face that add-on "packs" plug into.
+# ---- Accessory port: a 2x3 socket lying flat at the left edge, facing out through the
+# case's left side, just above the charging port. Add-on "packs" plug in from the side.
 #   1 GND      2 +3V3
 #   3 SDA      4 SCL        I2C bus (shared with the DS3231): sensors, displays
 #   5 AUX_PWR  6 AIN        AUX_PWR is 3.3 V that is only on while the watch is awake
@@ -114,14 +114,14 @@ part("J2", "Connector_Generic:Conn_01x03", "TP4056 (GND, OUT+, CHRG)",
 #                           AIN is an audio-rate analogue input: C4 couples it onto
 #                           the battery-sense ADC pin, so no extra GPIO is needed.
 part("J4", "Connector_Generic:Conn_02x03_Odd_Even", "ACCESSORY 2x3 socket",
-     "Connector_PinSocket_2.54mm:PinSocket_2x03_P2.54mm_Vertical",
+     "Connector_PinSocket_2.54mm:PinSocket_2x03_P2.54mm_Horizontal",
      {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL", "5": "LDR_PWR", "6": "AIN"})
 part("C4", "Device:C", "100nF", CAP, {"1": "AIN", "2": "VBAT_SENSE"})
 
 # ---- I2C pull-ups. The bus must idle high even when neither the clock module
 # nor a pack (both usually bring their own pull-ups) is fitted.
-part("R22", "Device:R", "4.7k", R_V, {"1": "+3V3", "2": "SDA"})
-part("R23", "Device:R", "4.7k", R_V, {"1": "+3V3", "2": "SCL"})
+part("R22", "Device:R", "4.7k", R_H, {"1": "+3V3", "2": "SDA"})
+part("R23", "Device:R", "4.7k", R_H, {"1": "+3V3", "2": "SCL"})
 
 # ---- Real-time clock module (wire pads).
 part("J1", "Connector_Generic:Conn_01x05", "DS3231 (VCC, SDA, SCL, NC, GND)",
@@ -130,6 +130,9 @@ part("J1", "Connector_Generic:Conn_01x05", "DS3231 (VCC, SDA, SCL, NC, GND)",
 
 for i in range(4):
     part(f"H{i + 1}", "Mechanical:MountingHole", "M2", "MountingHole:MountingHole_2.2mm_M2", {})
+# Two plain holes that the printed screen stand's pegs drop into.
+for i in range(2):
+    part(f"H{5 + i}", "Mechanical:MountingHole", "stand peg", "MountingHole:MountingHole_2.2mm_M2", {})
 
 POWER_NETS = ["GND", "+3V3", "VBUS", "VBAT"]
 

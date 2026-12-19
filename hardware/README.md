@@ -35,37 +35,34 @@ Every part that can go in the wrong way round is marked in three places: a note 
 | Part | On the real part | On the board | Counting |
 |---|---|---|---|
 | U1 SuperMini | USB-C socket at one end; pad names printed on it | Outline with the USB end drawn and "USB-C THIS END"; each pad's name printed (5V, GND, 3V3, 4, 3, 2, 1, 0 / 5, 6, 7, 8, 9, 10, 20, 21); pad 1 is square | Component side up, USB at the top: pads 1–8 down the left, 9–16 up the right. Pad 1 = GPIO5, pad 16 = 5V. |
-| U2, U3 74HC595 | Notch (and often a dot) at the pin 1 end | Notch in the outline; corner numbers **1, 8, 9, 16** printed beside the pads; pad 1 square | Notch up: 1–8 down the left, 9–16 up the right |
-| DS1 display | Decimal points along the bottom edge | "DP THIS EDGE"; corner pins **1, 6, 7, 12** printed | From the front: 1–6 left to right along the bottom, 7–12 right to left along the top |
-| Q1–Q5 | Flat face | Outline with the flat; **EBC** printed under each | Flat towards you, legs down: E, B, C |
-| D3 RGB LED | Longest leg = cathode | **RKGB** printed under it | Left to right: red, cathode, green, blue |
+| J5 colour screen | Pin names printed on the module: GND VCC SCL SDA RES DC BLK | Row of 7 holes along the top edge; pin 1 (GND) on the left, square pad | Screen face up, pins at the top: GND on the left, BLK on the right. Check your module prints the same order. |
+| Q1, Q3, Q5 (2N2222) and Q2, Q4 (2N3906) | Flat face | Outline with the flat; **EBC** printed under each | Flat towards you, legs down: E, B, C. Do not swap an NPN and a PNP: check the number printed on each. |
+| D3 WS2812D-F5 | Flat edge on the rim; leg 2 (VDD) is usually the longest | Outline with the flat; square pad = leg 1 | Legs 1 DOUT (not used), 2 VDD, 3 GND, 4 DIN |
 | D1, D2 | Band = cathode | "K" at the cathode pad | |
 | J4 accessory socket | — | **1** printed beside pin 1; square pad on the back | Top row 1 GND, 3 SDA, 5 AUX; bottom row 2 3V3, 4 SCL, 6 AIN. The lid opening has a round notch at the pin 1 corner. |
 | J1, J2, J3 wire pads | — | Every pad named: 3V3 SDA SCL NC GND / G BAT CHG / MOTOR + − | |
 
-Parts on the back of the board (U1, U2, U3) are drawn mirrored in KiCad's front view, as they must be; flip the view (`View → Flip Board View`) to see them as you will when soldering.
+Parts on the back of the board (U1) are drawn mirrored in KiCad's front view, as they must be; flip the view (`View → Flip Board View`) to see them as you will when soldering.
 
 ```
-   U2 / U3  (74HC595)                  DS1 from the front               Q1-Q5, flat face to you
-      ┌──╮╭──┐                    12  11  10   9   8   7                    ┌─────────┐
-  QB 1│  ╰╯  │16 VCC             ┌──────────────────────┐                   │         │
-  QC 2│      │15 QA              │  8.   8.   8.   8.   │                   └─┬──┬──┬─┘
-  QD 3│      │14 SER             └──────────────────────┘                     E  B  C
-  QE 4│      │13 /OE               1   2   3   4   5   6
-  QF 5│      │12 RCLK                                                   J4 from the front
-  QG 6│      │11 SRCLK           D3, legs down                          ╭ notch
-  QH 7│      │10 /SRCLR           R  K  G  B                            ● 1 GND  3 SDA  5 AUX
- GND 8│      │9  QH'                 └ longest                            2 3V3  4 SCL  6 AIN
-      └──────┘
+   J5 screen header, from the front                Q1-Q5, flat face to you
+   ● 1 GND  2 VCC  3 SCL  4 SDA  5 RES  6 DC  7 BLK       ┌─────────┐
+                                                          │         │
+   D3 WS2812D-F5, legs down, flat on the left             └─┬──┬──┬─┘
+     1 DOUT  2 VDD  3 GND  4 DIN                            E  B  C
+
+   J4 from the front (it points out of the left side)
+   ● 1 GND  3 SDA  5 AUX
+     2 3V3  4 SCL  6 AIN
 ```
 
 ## Reading the schematic
 
-The sheet is drawn as an annotated netlist: every pin has a short stub and a label, and **pins with the same label are connected**. There are no long wires to follow. Each block has a title (MCU, segment driver, display, power…).
+The sheet is drawn as an annotated netlist: every pin has a short stub and a label, and **pins with the same label are connected**. There are no long wires to follow. Each block has a title (MCU, screen, party LED, power…).
 
 ## The circuit in one paragraph
 
-A Li-Po cell feeds the SuperMini's 5 V pin through Schottky diode D1; the SuperMini's own regulator makes 3.3 V for everything. The cell is charged by a separate TP4056 board through *its* USB socket, which is deliberately not connected to the SuperMini's USB — that port stays free for data. Two 74HC595 shift registers turn four processor pins into sixteen outputs: U2 drives the eight display segments through 220 Ω resistors; U3 switches the four digits (through NPN transistors Q1–Q4), the three colours of the RGB LED, and the vibration motor (through Q5). The shift registers' output-enable pin is driven with PWM for brightness and pulled high by R17 so nothing lights before the firmware starts. A DS3231 keeps time on the I²C bus, which also goes to accessory socket J4. R18/R19 halve the battery voltage for measurement; C4 couples the accessory socket's audio input onto that same pin. The light sensor divider (R21/R20) and the socket's AUX pin are powered from a processor pin so they cost nothing in sleep.
+A Li-Po cell feeds the SuperMini's 5 V pin through Schottky diode D1; the SuperMini's own regulator makes 3.3 V for everything. The cell is charged by a separate TP4056 board through *its* USB socket, which is deliberately not connected to the SuperMini's USB — that port stays free for data. The 1.3" colour screen (ST7789, 240 × 240) talks to the processor over SPI on J5. It only gets power while the watch is awake: Q1 and Q2 switch it on from 3.3 V, and R8 with C1 holds its reset low for a moment at each power-up. The party mode LED D3 is a WS2812D-F5, a 5 mm LED with its own colour chip, set by one data wire through R7; Q3 and Q4 switch its supply from the battery, so neither the screen nor the LED draws anything in sleep. R9 keeps both switches off while the processor boots, and R10 does the same for the motor. Q5 drives the vibration motor, with D2 across it. A DS3231 keeps time on the I²C bus, which also goes to accessory socket J4. R18/R19 halve the battery voltage for measurement; C4 couples the accessory socket's audio input onto that same pin. The light sensor divider (R21/R20) and the socket's AUX pin are powered from a processor pin so they cost nothing in sleep.
 
 | GPIO | Net | Purpose |
 |---|---|---|

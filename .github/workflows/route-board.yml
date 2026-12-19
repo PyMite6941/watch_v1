@@ -14,12 +14,14 @@ on:
         description: "Freerouting optimisation passes"
         default: "100"
   push:
-    branches: [main]
+    branches: [main, colour-screen]   # colour-screen: the r7 board, routed before it reaches main
     paths:
       - hardware/scripts/design.py
       - hardware/scripts/gen_pcb.py
       - hardware/kicad/watch_v1.pretty/**
       - hardware/scripts/freeroute.py
+      - hardware/scripts/check_wiring.py
+      - firmware/watch_v1/config.h   # the wiring audit checks the pins in it
       - .github/workflows/route-board.yml
 
 permissions:
@@ -102,10 +104,14 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B routed-board
+          # From main the result goes to "routed-board"; from any other branch to "routed-<branch>",
+          # so trying a new layout on a branch never overwrites the routed main board.
+          target=routed-board
+          [ "$GITHUB_REF_NAME" = main ] || target="routed-$GITHUB_REF_NAME"
+          git checkout -B "$target"
           git add -f hardware/kicad/watch_v1.kicad_pcb hardware/kicad/watch_v1.kicad_pro hardware/kicad/watch_v1.pads.json \
                      hardware/kicad/watch_v1.ses hardware/kicad/watch_v1.ses.json \
                      hardware/fab/watch_v1_gerbers.zip hardware/fab/watch_v1_drc.rpt
           git commit -m "Routed board and Gerbers" -m "Made by the Route the board workflow: Freerouting, wiring audit, design-rule check, export_fab.py."
-          git push -f origin routed-board
-          echo "Routed board pushed to the routed-board branch: open a pull request from it." >> "$GITHUB_STEP_SUMMARY"
+          git push -f origin "$target"
+          echo "Routed board pushed to the $target branch: open a pull request from it." >> "$GITHUB_STEP_SUMMARY"

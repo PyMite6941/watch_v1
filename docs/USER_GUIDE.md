@@ -8,9 +8,21 @@ This watch was built by hand for you. It is see-through on purpose: everything i
 
 | Button | Press | Hold (about 1 second) |
 |---|---|---|
-| **MODE** (left) | Next screen | Set the clock by hand |
-| **SET** (right) | Depends on the screen — see below | Depends on the screen |
+| **MODE** (left) | Next page | Page list: jump straight to any page |
+| **SET** (right) | This page's action. The bottom-right corner of the screen says what it is, for example `SET:start` | Depends on the page |
 | **Both together, 2 seconds** | | Link mode: turns Bluetooth on so Watch Studio can connect. Shows `LInk`. |
+
+The screen always shows the page's name at the top, the battery at the top right, a row of dots (one per page, the filled one is where you are) and, at the bottom, what each button does on this page.
+
+### The page list
+
+Hold **MODE** and a list of your pages opens, with the one you are on marked `>`.
+
+- **MODE** moves down the list. **Hold SET** moves up.
+- **SET** opens the marked line.
+- **Hold MODE** closes the list without going anywhere. It also closes by itself after 15 seconds.
+
+The last two lines are **Set the clock** and **Link to Studio** (the same as holding both buttons).
 
 The first press that wakes the watch only wakes it; it does not count as a command.
 
@@ -89,7 +101,7 @@ If a bell schedule is set, the watch vibrates three times and shows `bELL` at ea
 
 You normally never need to: the watch sets itself over Wi-Fi. Without Wi-Fi:
 
-1. Hold **MODE** until a pair of digits blinks.
+1. Hold **MODE** to open the page list, press **MODE** until **Set the clock** is marked, then press **SET**. A pair of digits blinks and the screen names the field (Hour, Minute, ...).
 2. **SET** raises the blinking value (hold it to run quickly).
 3. **MODE** moves on: hour → minute → month → day → year.
 4. After the year it saves and shows `SEt`. Holding MODE saves at once. Doing nothing for 20 seconds cancels.
