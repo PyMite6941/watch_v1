@@ -1,5 +1,7 @@
 # Ordering boards and cases
 
+**Ordering the first test watch now?** [ORDER_NOW.md](ORDER_NOW.md) has the December 2026 steps and costs, soldered and bare. Sponsorship: [SPONSORSHIP.md](SPONSORSHIP.md).
+
 Researched November 2026. Prices and customs rules move; treat the figures as a guide and get a live quote before paying.
 
 ## Do not order yet if…
