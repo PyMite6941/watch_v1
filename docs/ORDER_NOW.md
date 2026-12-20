@@ -36,7 +36,7 @@ Prices are from quotes on 17 Dec 2026 and can change.
 
 ### 1. Clear case at JLC3DP (jlc3dp.com, 3D printing quote)
 1. Upload the 5 case STL files: base.stl, lid.stl, battery_cover.stl, led_dome.stl, screen_stand.stl.
-   (The LED spacer is too small for JLC3DP. Make it by hand or print it locally.)
+   (The LED spacer is not needed any more: with the snap-on dome the LED sits flat on the board.)
 2. For every part pick: Material Resin, 8001 Transparent. Surface finish: Oil Spraying (the clear finish).
 3. Product description, if it asks: Plastic Enclosure.
 4. Fastest: pick the 4-day expedited build. On 17 Dec that made the 5 parts $21.46 instead of $13.64 (5 days).
@@ -99,9 +99,6 @@ check stock before you pay. The links are the same ones as in [BOM.md](BOM.md).
 - Thin stranded wire and a little double-sided foam tape: about 10 baht
 
 Total: about 430 baht (about 360 without the clock module).
-
-### Still to sort out
-- LED spacer: too small for JLC3DP. Cut it from clear plastic or have it printed locally.
 
 ### When the board arrives
 Follow [BUILD_GUIDE.md](BUILD_GUIDE.md) section 2 to flash it from Arduino IDE 2: board ESP32C3 Dev Module,
