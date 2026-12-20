@@ -11,21 +11,22 @@
 //!     cargo run --release --manifest-path enclosure/forcesim/Cargo.toml -- verify
 //! Cases: verify, dome_press, dome_pen, snap_finger, window_press, floor_press, lug_pull, all.
 
+mod drop;
 use std::collections::HashMap;
 use std::fs;
 use std::time::Instant;
 
 // ---------------------------------------------------------------- material
 // JLC3DP 8001 resin (their material page, read 19 Dec 2026)
-const E: f64 = 2100.0; // flexural modulus, MPa (N/mm2)
+pub const E: f64 = 2100.0; // flexural modulus, MPa (N/mm2)
 const NU: f64 = 0.35; // Poisson's ratio: typical for a stiff resin (not on JLC3DP's page)
 const FLEX_STRENGTH: f64 = 86.0; // MPa: what a bending part can take
 const TENSILE_STRENGTH: f64 = 48.0; // MPa: what a part pulled straight can take
 const ELONGATION: f64 = 0.12; // breaks at 12 % stretch
 
 // ---------------------------------------------------------------- STL files
-type V3 = [f64; 3];
-fn load_stl(path: &str) -> Vec<[V3; 3]> {
+pub type V3 = [f64; 3];
+pub fn load_stl(path: &str) -> Vec<[V3; 3]> {
     let data = fs::read(path).unwrap_or_else(|e| panic!("cannot read {path}: {e} (run enclosure/fit_check/run.sh first)"));
     let n = if data.len() >= 84 { u32::from_le_bytes([data[80], data[81], data[82], data[83]]) as usize } else { 0 };
     let mut tris = Vec::new();
@@ -54,14 +55,14 @@ fn load_stl(path: &str) -> Vec<[V3; 3]> {
 
 // ---------------------------------------------------------------- voxels
 /// A grid of h-sized cubes over a box; solid[i,j,k] is true where the cube's centre is inside the part.
-struct Grid { o: V3, h: f64, n: [usize; 3], solid: Vec<bool> }
+pub struct Grid { o: V3, h: f64, n: [usize; 3], solid: Vec<bool> }
 impl Grid {
     fn idx(&self, i: usize, j: usize, k: usize) -> usize { i + self.n[0] * (j + self.n[1] * k) }
 }
 
 /// Fills the grid by shooting a vertical ray through each column of cubes and counting how
 /// many times it crosses the surface below each cube's centre: odd means inside.
-fn voxelize(tris: &[[V3; 3]], lo: V3, hi: V3, h: f64) -> Grid {
+pub fn voxelize(tris: &[[V3; 3]], lo: V3, hi: V3, h: f64) -> Grid {
     let n = [((hi[0] - lo[0]) / h).ceil() as usize, ((hi[1] - lo[1]) / h).ceil() as usize, ((hi[2] - lo[2]) / h).ceil() as usize];
     let mut g = Grid { o: lo, h, n, solid: vec![false; n[0] * n[1] * n[2]] };
     // sort triangles into 1 mm bins by their x-y footprint, so each ray only checks a few
@@ -111,7 +112,7 @@ fn voxelize(tris: &[[V3; 3]], lo: V3, hi: V3, h: f64) -> Grid {
 const CORNERS: [[usize; 3]; 8] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
 
 /// D: how stress follows from strain in an isotropic material (Hooke's law in 3D).
-fn d_matrix() -> [[f64; 6]; 6] {
+pub fn d_matrix() -> [[f64; 6]; 6] {
     let c = E / ((1.0 + NU) * (1.0 - 2.0 * NU));
     let mut d = [[0.0; 6]; 6];
     for i in 0..3 { for j in 0..3 { d[i][j] = c * if i == j { 1.0 - NU } else { NU }; } }
@@ -120,7 +121,7 @@ fn d_matrix() -> [[f64; 6]; 6] {
 }
 
 /// B: strain from the 24 corner displacements, at natural point (xi, eta, zeta) of a cube of side h.
-fn b_matrix(h: f64, p: [f64; 3]) -> [[f64; 24]; 6] {
+pub fn b_matrix(h: f64, p: [f64; 3]) -> [[f64; 24]; 6] {
     let mut b = [[0.0; 24]; 6];
     for (a, c) in CORNERS.iter().enumerate() {
         let s = [2.0 * c[0] as f64 - 1.0, 2.0 * c[1] as f64 - 1.0, 2.0 * c[2] as f64 - 1.0];
@@ -155,13 +156,13 @@ fn element_stiffness(h: f64) -> Vec<f64> {
 }
 
 // ---------------------------------------------------------------- model and solver
-struct Model {
+pub struct Model {
     g: Grid,
     elems: Vec<[u32; 8]>,      // node numbers of each solid cube's corners
     nodes: Vec<V3>,            // node positions
     ke: Vec<f64>,
 }
-fn build(g: Grid) -> Model {
+pub fn build(g: Grid) -> Model {
     let [nx, ny, _] = g.n;
     let mut map: HashMap<usize, u32> = HashMap::new();
     let (mut elems, mut nodes) = (Vec::new(), Vec::new());
@@ -184,7 +185,7 @@ fn build(g: Grid) -> Model {
 }
 
 /// y = K x, done element by element (the big matrix is never stored), on all CPU cores.
-fn matvec(m: &Model, x: &[f64], y: &mut [f64]) {
+pub fn matvec(m: &Model, x: &[f64], y: &mut [f64]) {
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
     let chunk = (m.elems.len() + threads - 1) / threads;
     let parts: Vec<Vec<f64>> = std::thread::scope(|s| {
@@ -240,7 +241,7 @@ fn solve(m: &Model, f: &[f64], fixed: &[bool], u: &mut [f64]) -> (usize, f64) {
 
 /// Stress in each cube, at its centre: (von Mises, largest principal stress, largest principal strain).
 /// The table uses the largest principal stress: resin breaks where it is pulled apart.
-fn stresses(m: &Model, u: &[f64]) -> Vec<(f64, f64, f64)> {
+pub fn stresses(m: &Model, u: &[f64]) -> Vec<(f64, f64, f64)> {
     let b = b_matrix(m.g.h, [0.0, 0.0, 0.0]);
     let d = d_matrix();
     m.elems.iter().map(|e| {
@@ -403,7 +404,8 @@ fn verify() {
 
 fn main() {
     let arg = std::env::args().nth(1).unwrap_or_else(|| "all".into());
-    if arg == "verify" { verify(); return; }
+    if arg == "verify" { verify(); drop::verify_drop(); return; }
+    if arg.starts_with("drop") { drops(&arg); return; }
     let all = cases();
     let pick: Vec<&Case> = all.iter().filter(|c| arg == "all" || c.name == arg).collect();
     if pick.is_empty() { eprintln!("unknown case {arg}"); std::process::exit(2); }
@@ -434,4 +436,41 @@ fn c_clone(c: &Case) -> Box<Case> {
     let mut v = cases();
     let i = v.iter().position(|x| x.name == c.name).unwrap();
     Box::new(v.swap_remove(i))
+}
+
+/// The drop tests: the whole watch (base, lid and dome joined, with the electronics' mass) from 1 m onto a hard floor.
+fn drops(arg: &str) {
+    let parts: Vec<String> = ["base.stl", "lid_asm.stl", "dome_asm.stl"].iter().map(|p| format!("{B}{p}")).collect();
+    let centre = [31.5, 24.5, 13.5];
+    // electronics: 1 = on the four posts (board, screen, SuperMini), 2 = on the floor (battery, charger, clock, motor)
+    let posts = [[5.5, 43.5], [57.5, 43.5], [5.5, 5.5], [57.5, 5.5]];
+    let extra = move |p: V3| -> u8 {
+        if p[2] > 1.6 && p[2] < 23.8 && posts.iter().any(|c| ((p[0] - c[0]).powi(2) + (p[1] - c[1]).powi(2)).sqrt() < 3.0) { return 1; }
+        if (p[2] - 1.6).abs() < 0.35 && p[0] > 3.0 && p[0] < 60.0 && p[1] > 3.0 && p[1] < 46.0 { return 2; }
+        0
+    };
+    let cases: Vec<(&str, &str, V3)> = vec![
+        ("drop_back", "Flat on its back", [0.0, 0.0, -1.0]),
+        ("drop_face", "Face down: the dome lands first", [0.0, 0.0, 1.0]),
+        ("drop_corner", "On a bottom corner", [-31.5, -24.5, -13.5]),
+        ("drop_edge", "On its long bottom edge (the side with the strap lug)", [0.0, 1.0, -0.6]),
+        ("drop_side", "On its right side (the SuperMini's USB opening)", [1.0, 0.0, 0.0]),
+        ("drop_lug", "On the end of a strap lug", [0.0, 1.0, 0.0]),
+    ];
+    let h = 0.4;
+    let mut rows = Vec::new();
+    for (n, w, d) in cases {
+        if arg != "drops" && arg != n { continue; }
+        let r = drop::drop(n, w, &parts, centre, d, 1000.0, h, &extra);
+        println!("{}: {} cubes, {:.0} g, {} steps, {:.0} s", r.name, r.elems, r.mass_g, r.steps, r.secs);
+        rows.push(r);
+    }
+    println!();
+    println!("| Lands on | Contact time | Peak floor force | Highest pulling stress (top 0.1 % / peak) | Safety | Safe height (top 0.1 %) |");
+    println!("|---|---|---|---|---|---|");
+    for r in &rows {
+        let safe = 1.0 * (FLEX_STRENGTH / r.s1_p999).powi(2);
+        println!("| {} | {:.0} us | {:.0} N | {:.1} / {:.1} MPa at ({:.0}, {:.0}, {:.0}) | x{:.1} | {:.1} m |", r.what, r.contact_us, r.peak_force,
+                 r.s1_p999, r.s1_peak, r.where_[0], r.where_[1], r.where_[2], FLEX_STRENGTH / r.s1_p999, safe);
+    }
 }
