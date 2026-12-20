@@ -18,7 +18,7 @@ base();' > base.scad
 echo 'include <lib.scad>
 lid();' > lid_asm.scad
 echo 'include <lib.scad>
-translate(concat(at(led_center), [z_wall - collar_t])) led_dome();' > dome_asm.scad
+led_dome_in_place();' > dome_asm.scad
 echo 'include <lib.scad>
 translate(concat(at(led_center), [z_pcb + pcb[2]])) led_spacer();' > spacer_asm.scad
 echo 'include <lib.scad>
@@ -31,4 +31,6 @@ echo "== clashes and tight spots";  python3 "$P/model.py" "$@"
 echo "== clearances";               python3 "$P/gaps.py" "$@"
 echo "== wall thickness";           python3 "$P/thick.py" base.stl lid_asm.stl dome_asm.stl spacer_asm.stl cover_asm.stl stand_asm.stl
 if [ "$1" = "" ]; then echo "== pictures in $B/render"; PYTHONPATH="$P" python3 "$P/render.py"; fi
+echo "== snap dome";                  PYTHONPATH="$P" python3 "$P/snap.py" | grep -v "^ *("
+echo "== strength (hand sums)";       python3 "$P/strength.py"
 echo "== 3D space viewer";              PYTHONPATH="$P" python3 "$P/export.py"
