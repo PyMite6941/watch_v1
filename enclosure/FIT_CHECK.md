@@ -75,22 +75,22 @@ Until now the dome was held by a ring under the lid, so it only came off with th
 ![The dome cut in half through the LED: fingers clicked under the skirts](fit_check/pictures/snap_cut.png)
 
 - **How it holds.** The dome stands on a 12 mm foot on the lid's top face. Below the foot, a hexagonal stem goes down through the lid's 10.8 mm hole. Two spring fingers on the stem's left and right flats carry on below the lid, past two short skirts that hang 3.5 mm under the lid, and end in small hooks that click under the skirts.
-- **On and off.** Push it straight down: the hooks' 30° lead-in bends each finger 0.25 mm and it clicks home at about 7 N (a firm thumb press). It pulls off at about 15 N (1.5 kg) with a fingernail or coin in the notch under its right foot. The 50° catch slope means a knock on its side under about 24 N leaves it on; a harder knock unclips it rather than breaking it.
-- **Will the resin take it?** Each finger is 5.0 × 0.8 mm and 4.7 mm long and bends 0.25 mm, a strain of 1.4 %. JLC3DP's 8001 resin stays springy to about 2.3 % (48 MPa ÷ 2,100 MPa) and breaks at 12 %, so it can be clicked on and off many times. `enclosure.scad` refuses to export a finger that would bend past 1.5 %.
+- **On and off.** Push it straight down: the hooks' 30° lead-in bends each finger 0.25 mm and it clicks home at about 11 N (a firm thumb press). It pulls off at about 25 N (2.5 kg) with a fingernail or coin in the notch under its right foot. These figures are from the force simulation ([`forcesim/`](forcesim/README.md)); the simple beam sum in `enclosure.scad` gives about 7 N and 15 N. The 50° catch slope means a knock on its side well over 25 N is needed to unclip it, and it unclips rather than breaking.
+- **Will the resin take it?** Each finger is 5.0 × 0.8 mm and 4.7 mm long and bends 0.25 mm. The simulation puts the most stretched spot, at the finger's root, at 1.5 % (the simple beam sum says 1.4 %). JLC3DP's 8001 resin stays springy to about 2.3 % (48 MPa ÷ 2,100 MPa) and breaks at 12 %, so it can be clicked on and off many times. `enclosure.scad` refuses to export a finger whose beam sum passes 1.5 %.
 - **Fit, from the model** (`fit_check/snap.py`): no overlap between dome and lid. With the hooks clicked in, it can lift 0.05 mm before the hooks catch, cannot move down at all (the foot is on the lid), and slides 0.07 mm left or right and 0.23 mm front or back. Printing errors of ±0.1 mm still leave at least 0.15 mm of hook under each skirt.
 - **Room inside.** The skirts and fingers clear every part: C5 by 1.4 mm, the screen module by 1.97 mm, the LED by 1.9 mm. A finger still has 1.6 mm between it and the LED when it bends.
 
 ## Strength (December 2026)
 
-`fit_check/strength.py` works these out by hand with standard plate and beam formulas, using JLC3DP's figures for 8001 resin (flexural strength 86 MPa, tensile 48 MPa, notched impact 28 J/m). They are estimates, not a test: treat the weakest ones as the places to be careful.
+`fit_check/strength.py` works these out by hand with standard plate and beam formulas, using JLC3DP's figures for 8001 resin (flexural strength 86 MPa, tensile 48 MPa, notched impact 28 J/m). The force simulation in [`forcesim/`](forcesim/README.md) then pushed on the real case files; its safety figures are in the last column. Both are estimates, not a test: treat the weakest ones as the places to be careful.
 
-| What | Load | Result |
-|---|---|---|
-| Dome top, fingertip press | 50 N (5 kg) | 14 MPa, safety ×6.2 |
-| Dome top, pen-tip press | 20 N (2 kg) | 23 MPa, safety ×3.8 |
-| Screen window (now 1.2 mm, was 0.8) | 50 N (5 kg) thumb | 26 MPa, safety ×3.3, bends 0.47 mm; the screen glass is 3.1 mm below |
-| Floor under the battery, hard press on the back | 50 N (5 kg) | safety ×3.2, bends 0.16 mm; the cell has 0.4 mm of foam |
-| Floor under the battery, pushed through by a pin | 0.5 mm pin | needs about 72 N (7 kg); a 1 mm nail needs about 145 N |
-| Strap lug | strap pull | breaks at about 157–236 N (16–24 kg) |
+| What | Load | By hand | Simulation |
+|---|---|---|---|
+| Dome top, fingertip press | 50 N (5 kg) | 14 MPa, safety ×6.2 | 7.2 MPa, safety ×12 |
+| Dome top, pen-tip press | 20 N (2 kg) | 23 MPa, safety ×3.8 | 10.8 MPa, safety ×8 |
+| Screen window (now 1.2 mm, was 0.8) | 50 N (5 kg) thumb | 26 MPa, safety ×3.3 | 26 MPa, safety ×3.3; the screen glass is 3.1 mm below |
+| Floor under the battery, hard press on the back | 50 N (5 kg) | safety ×3.2, bends 0.16 mm | safety ×5.5, bends 0.18 mm; the cell has 0.4 mm of foam |
+| Floor under the battery, pushed through by a pin | 0.5 mm pin | needs about 72 N (7 kg); a 1 mm nail about 145 N | not simulated |
+| Strap lug | strap pull | breaks at about 157–236 N (16–24 kg) | breaks at about 200 N (20 kg) |
 
 The battery has the case floor under it, the bay walls and then the 2 mm case wall round it, and the bay cover, the PCB and the lid over it. Two things the sums can't cover: a drop onto a hard floor can chip a corner (this resin is stiff and about as brittle as acrylic), and the resin starts to soften at 53 °C, so the watch must not be left in a car in the sun.
