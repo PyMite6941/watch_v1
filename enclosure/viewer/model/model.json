@@ -1,5 +1,5 @@
 {
- "made": "2026-12-17 02:05 UTC",
+ "made": "2026-12-19 04:26 UTC",
  "units": "mm",
  "note": "z = 0 is the bottom of the case. Board coordinates: x = model x - 2.5, y = 46.5 - model y",
  "heights": {
@@ -10,9 +10,9 @@
  },
  "free_space": {
   "inside_mm3": 58676.0,
-  "air_mm3": 39656.0,
+  "air_mm3": 39673.0,
   "air_below_board_mm3": 18986.0,
-  "air_above_board_mm3": 20499.0
+  "air_above_board_mm3": 20515.0
  },
  "parts": [
   {
@@ -38,7 +38,7 @@
    "group": "case",
    "color": "#8cbff2",
    "opacity": 0.35,
-   "volume_mm3": 5241.7,
+   "volume_mm3": 5543.4,
    "bbox": [
     0.0,
     0.0,
@@ -72,13 +72,13 @@
    "group": "case",
    "color": "#e5e5ff",
    "opacity": 0.6,
-   "volume_mm3": 312.4,
+   "volume_mm3": 230.8,
    "bbox": [
-    45.85,
-    28.95,
-    22.9,
-    59.3,
-    43.05,
+    46.9,
+    29.07,
+    19.16,
+    58.9,
+    42.93,
     28.9
    ],
    "where": "case"
@@ -1610,12 +1610,6 @@
    "by_design": false
   },
   {
-   "a": "LED dome",
-   "b": "D3 RGB LED",
-   "gap": 0.54,
-   "by_design": false
-  },
-  {
    "a": "screen stand",
    "b": "Q3 transistor",
    "gap": 0.57,
@@ -1703,6 +1697,12 @@
    "a": "screen module PCB",
    "b": "D1 diode",
    "gap": 0.87,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "C5 capacitor",
+   "gap": 0.9,
    "by_design": false
   },
   {
@@ -1820,6 +1820,12 @@
    "by_design": false
   },
   {
+   "a": "LED dome",
+   "b": "C5 capacitor",
+   "gap": 1.4,
+   "by_design": false
+  },
+  {
    "a": "C1 capacitor",
    "b": "Q1 transistor",
    "gap": 1.4,
@@ -1832,6 +1838,12 @@
    "by_design": true
   },
   {
+   "a": "case lid",
+   "b": "screen module PCB",
+   "gap": 1.43,
+   "by_design": false
+  },
+  {
    "a": "case base",
    "b": "J1 wire joints",
    "gap": 1.47,
@@ -1840,12 +1852,6 @@
   {
    "a": "case lid",
    "b": "C3 capacitor",
-   "gap": 1.5,
-   "by_design": false
-  },
-  {
-   "a": "case lid",
-   "b": "C5 capacitor",
    "gap": 1.5,
    "by_design": false
   },
@@ -2102,6 +2108,12 @@
    "by_design": false
   },
   {
+   "a": "LED dome",
+   "b": "D3 RGB LED",
+   "gap": 1.9,
+   "by_design": false
+  },
+  {
    "a": "J2 wire joints",
    "b": "J3 wire joints",
    "gap": 1.92,
@@ -2120,9 +2132,21 @@
    "by_design": false
   },
   {
+   "a": "LED dome",
+   "b": "screen module PCB",
+   "gap": 1.97,
+   "by_design": false
+  },
+  {
    "a": "J5 screen header",
    "b": "J1 wire joints",
    "gap": 1.97,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "screen glass",
+   "gap": 2.0,
    "by_design": false
   },
   {
@@ -2294,12 +2318,6 @@
    "by_design": false
   },
   {
-   "a": "LED dome",
-   "b": "C5 capacitor",
-   "gap": 2.2,
-   "by_design": false
-  },
-  {
    "a": "screen module PCB",
    "b": "J4 accessory socket",
    "gap": 2.21,
@@ -2318,12 +2336,6 @@
    "by_design": false
   },
   {
-   "a": "LED dome",
-   "b": "screen glass",
-   "gap": 2.33,
-   "by_design": false
-  },
-  {
    "a": "U1 SuperMini headers",
    "b": "screw 55,41",
    "gap": 2.34,
@@ -2333,18 +2345,6 @@
    "a": "case lid",
    "b": "J1 wire joints",
    "gap": 2.35,
-   "by_design": false
-  },
-  {
-   "a": "LED dome",
-   "b": "Q3 transistor",
-   "gap": 2.4,
-   "by_design": false
-  },
-  {
-   "a": "LED dome",
-   "b": "Q4 transistor",
-   "gap": 2.4,
    "by_design": false
   },
   {
@@ -2474,15 +2474,21 @@
    "by_design": false
   },
   {
-   "a": "case lid",
-   "b": "screen glass",
-   "gap": 2.7,
-   "by_design": false
-  },
-  {
    "a": "case base",
    "b": "R21 light sensor",
    "gap": 2.72,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "screen glass",
+   "gap": 2.75,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "screen stand",
+   "gap": 2.82,
    "by_design": false
   },
   {
@@ -2495,6 +2501,24 @@
    "a": "case base",
    "b": "screen module PCB",
    "gap": 2.89,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "D3 RGB LED",
+   "gap": 2.89,
+   "by_design": false
+  },
+  {
+   "a": "case lid",
+   "b": "Q3 transistor",
+   "gap": 2.89,
+   "by_design": false
+  },
+  {
+   "a": "LED dome",
+   "b": "screen stand",
+   "gap": 2.9,
    "by_design": false
   },
   {
