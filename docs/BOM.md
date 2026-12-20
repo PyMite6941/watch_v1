@@ -49,7 +49,7 @@ About the charge-current resistor: on the TP4056 board, find the small resistor 
 | Qty | Part | Notes |
 |---|---|---|
 | 1 | Printed base and lid | Clear PETG or clear resin — [ORDERING.md](ORDERING.md) |
-| 1 | Printed LED dome and LED spacer | `led_dome.stl` (clear or translucent white, the half-hexagon party mode dome) and `led_spacer.stl` (any colour); a few grams together |
+| 1 | Printed LED dome | `led_dome.stl` (clear or translucent white, the half-hexagon party mode dome; it snaps on from outside). `led_spacer.stl` is no longer needed: the LED sits flat on the board |
 | 1 | Printed screen stand | `screen_stand.stl`, any colour. Holds the screen 4.5 mm above the board, over the resistors. |
 | 1 | Printed battery cover | `battery_cover.stl`. Closes the battery bay so no pin can touch the cell. |
 | 4 | M2 × 16 mm pan-head screws | Self-tap into the lid; or M2 heat-set inserts and `screw_tap_d = 3.2` |
@@ -83,7 +83,7 @@ Every line of the lists above, priced. Every price links to the page it came fro
 | Wire and foam tape | — | about ฿10 | ฿10 | Estimate | — |  |
 | Base and lid, clear resin (JLC3DP 8001 transparent, clear-coat finish) | 1 set | $7.73 | ฿263 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | Base $5.19, lid $2.54, for the current case files. White 9600 resin is $1.64 for both |
 | Battery cover, LED dome, screen stand, same clear resin | 3 | $1.97 | ฿201 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | $1.97 is JLC3DP's smallest price for one clear part. Clear resin takes 5 days to build (4 days for $21.46 in total) |
-| LED spacer | 1 | — | — | Not printable at JLC3DP | 17 Dec | At 6.6 × 3.2 × 3 mm it is under JLC3DP's resin minimum of 2 × 2 × 10 mm. Make it by hand from clear plastic or print it locally |
+| LED spacer | 0 | — | — | Not needed | 20 Dec | With the snap-on dome (December 2026) the LED sits flat on the board, so the spacer is left out |
 | M2 × 16 mm screws | 4 | about ฿2.50 | ฿10 | Estimate | — |  |
 | 22 mm strap | 1 | about ฿25 | ฿25 | Estimate from [COSTS.md](COSTS.md) | — |  |
 | Slow post to Thailand, case parcel | 1 | $1.50 | ฿51 | [JLC3DP quote](https://jlc3dp.com/3d-printing-quote) | 17 Dec | Economical Global Direct, 7–9 business days |
