@@ -137,6 +137,10 @@ In Watch Studio, *Settings › OLED screen on the socket* picks the size (`oled`
 
 Not yet tried on real hardware. The drawing code compiles for the watch, and on every change it is checked to draw exactly what Watch Studio's preview draws.
 
+### Radar pack (forearm touchpad)
+
+SparkFun's Acconeer XM125 radar board (`0x52`) in a printed holder on the left end of the watch turns your forearm into a touchpad: tap, swipe and hold act like the buttons. Wiring, the program it needs, the holder and the tuning tools are in [RADAR_PACK.md](RADAR_PACK.md). Firmware: `radar.h` and `radar_gesture.h`.
+
 ### Designing your own pack
 
 Anything that speaks I²C at 3.3 V can share the socket. Parts that would suit this watch, none of which have firmware yet:

@@ -28,8 +28,14 @@
  *                        hold MODE closes. The list ends with "Set the clock" and
  *                        "Link to Studio".
  *           SET          depends on the page (the screen's bottom-right corner says
- *                        what) - see docs/USER_GUIDE.md
+ *                        what) - see docs/USER_GUIDE.md. On the clock pages:
+ *                        press = screen off now, double press = party mode,
+ *                        hold = next LED colour.
  *           both, 2 s    link mode: Bluetooth on for Watch Studio
+ *           page list > "Power": screen off for 15/30/60 min, restart, shut off.
+ * Radar   : optional radar touchpad pack on the accessory socket (radar.h):
+ *           tap = SET, swipe towards the watch = next page, swipe away = page back,
+ *           hold = page list. See docs/RADAR_PACK.md.
  * Library : Adafruit ST7735 and ST7789 Library (+ Adafruit GFX) for the screen.
  *
  * Build   : Arduino core "esp32" 3.x, board "ESP32C3 Dev Module",
@@ -57,6 +63,7 @@
 #include "apps.h"
 #include "oled.h"
 #include "link.h"
+#include "radar.h"
 #include <SPI.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>
@@ -117,6 +124,8 @@ RTC_DATA_ATTR static uint16_t tally          = 0;     // counter
 RTC_DATA_ATTR static uint8_t  lastRoll       = 0;     // dice
 RTC_DATA_ATTR static uint32_t lastBellMinute = 0;     // so a bell rings once
 RTC_DATA_ATTR static uint32_t lastWarnMinute = 0;
+RTC_DATA_ATTR static time_t   restUntil      = 0;     // "screen off for a while": a quick press stays dark until then
+RTC_DATA_ATTR static bool     powerOff       = false; // "shut off": no wake-ups at all until a button is held 2 s
 
 // ------------------------------------------------------------ colour screen
 // Every screen still describes itself as four seven-segment "digits" (frame[]),
@@ -452,7 +461,20 @@ static uint8_t view() {
 // Pages are reached with MODE (next page) or from the page list (hold MODE).
 static bool    menuMode = false;
 static uint8_t menuSel = 0;
-static uint8_t menuCount() { return totalViews() + 2; }   // every page, then "Set the clock" and "Link"
+static bool    radarTest = false;            // the "Radar test" screen: shows what the radar pack sees
+// Every page, then "Set the clock", "Link to Studio", "Power" and, with the radar pack in, "Radar test".
+static uint8_t menuCount() { return totalViews() + 3 + (radarFound() ? 1 : 0); }
+
+// The Power list, opened from the page list.
+enum { PW_REST15, PW_REST30, PW_REST60, PW_RESTART, PW_SHUT_OFF, PW_BACK, PW_COUNT };
+static const char *const POWER_ITEMS[PW_COUNT] = {
+  "Off for 15 min", "Off for 30 min", "Off for 60 min", "Restart", "Shut off", "Back"
+};
+static bool    powerMenu = false;
+static uint8_t powerSel = 0;
+static uint32_t sleepAt = 0;                 // go to sleep at this time (0 = not asked)
+static uint32_t restartAt = 0;               // restart at this time (0 = not asked)
+static uint32_t setTapAt = 0;                // first SET press on a clock page, waiting to see if a second follows
 
 static void goToView(uint8_t i) {
   viewIndex = i % totalViews();
@@ -1113,8 +1135,8 @@ static const char *const PAGE_TITLE[VIEW_COUNT] = {
 };
 // What SET does on each page (short press), shown bottom right.
 static const char *const PAGE_SET[VIEW_COUNT] = {
-  "light", "light", "light", "light", "start", "start", "+1", "roll", "light", "buzz",
-  "hold:log", "hold:log", "hold:log", "light", "start", "more"
+  "off", "off", "off", "off", "start", "start", "+1", "roll", "off", "buzz",
+  "hold:log", "hold:log", "hold:log", "off", "start", "more"
 };
 
 static uint16_t tftColour(const uint8_t rgb[3], uint8_t level) {
@@ -1209,7 +1231,7 @@ static void tftRender(uint32_t now) {
   static char lastTitle[16], lastBatt[8], lastL1[24], lastL2[24], lastLeft[12], lastRight[12];
   static int16_t lastDots = -1;
   static uint8_t lastMenu = 0xFF;
-  int8_t want = menuMode ? 1 : 0;
+  int8_t want = menuMode || powerMenu ? 1 : 0;
   if (want != layout) {
     tft.fillScreen(ST77XX_BLACK);
     layout = want;
@@ -1220,22 +1242,28 @@ static void tftRender(uint32_t now) {
   static const uint8_t RGB_WHITE[3] = {255, 255, 255}, RGB_GREY[3] = {140, 140, 140}, RGB_ORANGE[3] = {255, 150, 0};
   uint16_t grey = tftColour(RGB_GREY, dimLevel);
 
-  if (layout == 1) {                          // ---- the page list
-    if (menuSel == lastMenu) return;
-    lastMenu = menuSel;
-    tftLine(8, 8, "Go to...", tftColour(RGB_WHITE, dimLevel), 19);
-    uint8_t n = menuCount(), rows = 7;
-    uint8_t first = menuSel >= rows ? menuSel - rows + 1 : 0;
+  if (layout == 1) {                          // ---- the page list, or the Power list
+    uint8_t sel = powerMenu ? powerSel : menuSel;
+    uint8_t key = powerMenu ? 128 + powerSel : menuSel;
+    if (key == lastMenu) return;
+    lastMenu = key;
+    tftLine(8, 8, powerMenu ? "Power" : "Go to...", tftColour(RGB_WHITE, dimLevel), 19);
+    uint8_t n = powerMenu ? PW_COUNT : menuCount(), rows = 7, tv = totalViews();
+    uint8_t first = sel >= rows ? sel - rows + 1 : 0;
     for (uint8_t r = 0; r < rows; r++) {
       uint8_t i = first + r;
       char name[24] = "";
-      if (i < totalViews()) pageName(i, name, sizeof(name));
-      else if (i == totalViews()) strcpy(name, "Set the clock");
-      else if (i < n) strcpy(name, "Link to Studio");
+      if (powerMenu) { if (i < n) strcpy(name, POWER_ITEMS[i]); }
+      else if (i < tv) pageName(i, name, sizeof(name));
+      else if (i == tv) strcpy(name, "Set the clock");
+      else if (i == tv + 1) strcpy(name, "Link to Studio");
+      else if (i == tv + 2) strcpy(name, "Power");
+      else if (i < n) strcpy(name, "Radar test");
       char row[24];
-      snprintf(row, sizeof(row), "%s %s", i == menuSel ? ">" : " ", name);
-      const uint8_t *rgb = i < settings.views_n ? PAGE_RGB[settings.views[i]] : (i < totalViews() ? PAGE_RGB[VIEW_DICE] : RGB_ORANGE);
-      tftLine(4, 40 + r * 24, i < n ? row : "", i == menuSel ? tftColour(rgb, dimLevel) : grey, 19);
+      snprintf(row, sizeof(row), "%s %s", i == sel ? ">" : " ", name);
+      const uint8_t *rgb = powerMenu ? RGB_ORANGE
+                         : i < settings.views_n ? PAGE_RGB[settings.views[i]] : (i < tv ? PAGE_RGB[VIEW_DICE] : RGB_ORANGE);
+      tftLine(4, 40 + r * 24, i < n ? row : "", i == sel ? tftColour(rgb, dimLevel) : grey, 19);
     }
     tftLine(4, 216, "MODE:down", grey, 9);
     tftLine(116, 216, "SET:open", grey, 10, true);
@@ -1250,6 +1278,7 @@ static void tftRender(uint32_t now) {
 
   char title[16];
   if (setMode) snprintf(title, sizeof(title), "Set the clock");
+  else if (radarTest) snprintf(title, sizeof(title), "Radar test");
   else if (v < VIEW_COUNT) snprintf(title, sizeof(title), "%s", PAGE_TITLE[v]);
   else pageName(viewIndex, title, sizeof(title));
   if (strcmp(title, lastTitle)) { strcpy(lastTitle, title); tftLine(8, 8, title, on, 13); }
@@ -1263,12 +1292,12 @@ static void tftRender(uint32_t now) {
   }
   if (strcmp(batt, lastBatt) || on != lastOn) { strcpy(lastBatt, batt); tftLine(172, 8, batt, grey, 5, true); }
 
-  int16_t dots = setMode ? -2 : viewIndex * 64 + totalViews();
+  int16_t dots = setMode || radarTest ? -2 : viewIndex * 64 + totalViews();
   if (dots != lastDots) {
     lastDots = dots;
     tft.fillRect(0, 33, TFT_W, 11, ST77XX_BLACK);   // the filled dot reaches y 34 to 42
     uint8_t n = totalViews();
-    if (!setMode && n > 1) {
+    if (dots != -2 && n > 1) {
       int16_t step = 14, x0 = TFT_W / 2 - (n - 1) * step / 2;
       for (uint8_t i = 0; i < n && i < 16; i++) {
         if (i == viewIndex) tft.fillCircle(x0 + i * step, 38, 4, on);
@@ -1285,6 +1314,9 @@ static void tftRender(uint32_t now) {
   if (setMode) {
     static const char *const FIELD[F_COUNT] = { "Hour", "Minute", "Month", "Day", "Year" };
     snprintf(words, sizeof(words), "%s - MODE next, hold MODE save", FIELD[field]);
+  } else if (radarTest) {
+    if (radarGestures.fingerDown()) snprintf(words, sizeof(words), "Finger at %u mm - tap, swipe or hold", radarGestures.fingerMm());
+    else snprintf(words, sizeof(words), "%s - touch your arm", radarStateText());
   } else if (now >= overlayUntil) {
     char big[32];
     const char *icon = nullptr;
@@ -1298,6 +1330,7 @@ static void tftRender(uint32_t now) {
   // What the buttons do here.
   char left[12], right[12];
   if (setMode) { strcpy(left, "MODE:next"); strcpy(right, "SET:+1"); }
+  else if (radarTest) { strcpy(left, "MODE:back"); right[0] = 0; }
   else {
     strcpy(left, "MODE:next");
     const char *act = v < VIEW_COUNT ? PAGE_SET[v] : "go";
@@ -1450,10 +1483,35 @@ static void onSet(Event e) {
     case VIEW_DATE:
       if (e == EV_LONG) { doSync(); break; }
       // fall through: short press = LED, like the other clock screens
-    default:
-      if (e == EV_SHORT) { partyMode = false; ledColour = (ledColour + 1) % 8; }
-      else partyMode = !partyMode;
-      ledSince = now;
+    default:                                                // clock pages
+      if (e == EV_DOUBLE) { partyMode = !partyMode; ledColour = 0; ledSince = now; }
+      else if (e == EV_LONG) { partyMode = false; ledColour = (ledColour + 1) % 8; ledSince = now; }
+      else sleepAt = now;                                   // one press: screen off now
+  }
+}
+
+// The Power list: what SET does on each line.
+static void onPower(uint8_t item) {
+  uint32_t now = millis();
+  static const uint8_t REST_MIN[3] = { 15, 30, 60 };
+  powerMenu = false;
+  switch (item) {
+    case PW_REST15: case PW_REST30: case PW_REST60:
+      restUntil = time(nullptr) + REST_MIN[item] * 60;
+      showText("OFF ", 900);
+      sleepAt = now + 900;
+      break;
+    case PW_RESTART:
+      showText("boot", 600);
+      restartAt = now + 600;
+      break;
+    case PW_SHUT_OFF:
+      powerOff = true;
+      restUntil = 0;
+      showText(" OFF", 900);
+      sleepAt = now + 900;
+      break;
+    default: break;                                         // Back
   }
 }
 
@@ -1485,6 +1543,7 @@ static void goToSleep() {
       left = interval - (long)(now - lastSyncEpoch);
     sooner(left < 60 ? 60 : left);
   }
+  if (powerOff) due = -1;                   // shut off: nothing wakes it but a button
   if (due >= 0) esp_sleep_enable_timer_wakeup((uint64_t)(due < 1 ? 1 : due) * 1000000ULL);
   Serial.flush();
   esp_deep_sleep_start();
@@ -1520,6 +1579,21 @@ void setup() {
 
   viewIndex = savedView < totalViews() ? savedView : 0;
 
+  // After "Shut off" or "Off for ... min", a quick press (in a pocket, say) leaves the screen dark.
+  // Holding a button for 2 s turns the watch back on.
+  if (restUntil && time(nullptr) >= restUntil) restUntil = 0;
+  if (cause == ESP_SLEEP_WAKEUP_GPIO && (powerOff || restUntil)) {
+    uint32_t t0 = millis();
+    bool held = true;
+    while (millis() - t0 < WAKE_HOLD_MS) {
+      if (digitalRead(PIN_BTN_MODE) == HIGH && digitalRead(PIN_BTN_SET) == HIGH) { held = false; break; }
+      delay(10);
+    }
+    if (!held) goToSleep();                 // let go too soon: back to sleep
+    powerOff = false;
+    restUntil = 0;
+  }
+
   if (cause == ESP_SLEEP_WAKEUP_TIMER) {    // woke by ourselves: do the chore, stay dark unless it is for the wearer
     setBrightness(0);
     bool forWearer = bellCheck() | timerCheck() | seqCheck();
@@ -1551,6 +1625,34 @@ void loop() {
   uint32_t now = millis();
   Event em = buttonPoll(btnMode);
   Event es = buttonPoll(btnSet);
+  bool buttonPressed = em != EV_NONE || es != EV_NONE;
+
+  // The radar touchpad pack, if one is plugged in: a gesture on the arm acts like a button.
+  RadarGesture g = radarLoop();
+  bool pageBack = false;
+  if (radarGestures.fingerDown()) lastActivity = now;
+  if (g != RG_NONE) {
+    if (radarTest) {                                  // on the test screen, just say what it was
+      static const char *const SHOW[] = { "", "tAP ", " In ", " Out", "HoLd" };
+      showText(SHOW[g], 700);
+      buzz(25);
+      lastActivity = now;
+    } else if (g == RG_TAP && es == EV_NONE) es = EV_SHORT;
+    else if (g == RG_SWIPE_IN && em == EV_NONE) em = EV_SHORT;
+    else if (g == RG_HOLD && em == EV_NONE) em = EV_LONG;
+    else if (g == RG_SWIPE_OUT) { pageBack = true; lastActivity = now; }
+  }
+  if (streamMs && radarReady()) {                     // live radar readings for tools/radar/radar_log.py
+    static uint32_t sent = 0;
+    if (radarReadings != sent) {
+      sent = radarReadings;
+      char msg[96];
+      snprintf(msg, sizeof(msg), "{\"ev\":\"radar\",\"ms\":%lu,\"mm\":%u,\"str\":%ld,\"g\":\"%s\"}",
+               (unsigned long)now, radarMm, (long)radarStrength, radarGestureName(g));
+      linkEvent(msg);
+    }
+  }
+
   if (em != EV_NONE || es != EV_NONE) {
     lastActivity = now;
     overlayUntil = 0;
@@ -1586,27 +1688,45 @@ void loop() {
       bumpField();
     }
     if (now - lastActivity > SET_TIMEOUT_MS) setMode = false;          // cancel
+  } else if (powerMenu) {
+    // The Power list works like the page list: MODE down, SET choose, hold MODE back.
+    if (em == EV_SHORT) powerSel = (powerSel + 1) % PW_COUNT;
+    if (es == EV_LONG || pageBack) powerSel = (powerSel + PW_COUNT - 1) % PW_COUNT;
+    if (es == EV_SHORT) onPower(powerSel);
+    if (em == EV_LONG || now - lastActivity > MENU_TIMEOUT_MS) powerMenu = false;
   } else if (menuMode) {
     // The page list: MODE moves down it, SET opens the highlighted line, hold MODE closes it.
-    uint8_t n = menuCount();
+    uint8_t n = menuCount(), tv = totalViews();
     if (em == EV_SHORT) menuSel = (menuSel + 1) % n;
-    if (es == EV_LONG) menuSel = (menuSel + n - 1) % n;                  // hold SET: move up
+    if (es == EV_LONG || pageBack) menuSel = (menuSel + n - 1) % n;      // hold SET: move up
     if (es == EV_SHORT) {
       menuMode = false;
-      if (menuSel < totalViews()) goToView(menuSel);
-      else if (menuSel == totalViews()) enterSetMode();                  // "Set the clock"
-      else {                                                             // "Link to Watch Studio"
+      if (menuSel < tv) goToView(menuSel);
+      else if (menuSel == tv) enterSetMode();                            // "Set the clock"
+      else if (menuSel == tv + 1) {                                      // "Link to Watch Studio"
         linkMode = true;
         bleStart();
         showText("LInk", 1500);
       }
+      else if (menuSel == tv + 2) { powerMenu = true; powerSel = 0; }    // "Power"
+      else { radarTest = true; radarGestures.reset(); }                  // "Radar test"
     }
     if (em == EV_LONG || now - lastActivity > MENU_TIMEOUT_MS) menuMode = false;
+  } else if (radarTest) {
+    if (buttonPressed && (em != EV_NONE || es == EV_LONG)) radarTest = false;   // any MODE press, or hold SET: leave
   } else {
+    if (em != EV_NONE) setTapAt = 0;                                     // MODE cancels a waiting SET press
     if (em == EV_SHORT) goToView((viewIndex + 1) % totalViews());        // next page
+    if (pageBack) goToView((viewIndex + totalViews() - 1) % totalViews());   // radar swipe away: page back
     if (em == EV_LONG) { menuMode = true; menuSel = viewIndex; }         // the page list
-    if (es != EV_NONE) onSet(es);
+    uint8_t cv = view();
+    bool clockPage = cv < VIEW_COUNT && !strcmp(PAGE_SET[cv], "off");
+    if (es == EV_SHORT && clockPage) {                                   // wait: is a second press coming?
+      if (setTapAt && now - setTapAt < DOUBLE_PRESS_MS) { setTapAt = 0; onSet(EV_DOUBLE); }
+      else setTapAt = now ? now : 1;
+    } else if (es != EV_NONE) onSet(es);
   }
+  if (setTapAt && now - setTapAt >= DOUBLE_PRESS_MS) { setTapAt = 0; onSet(EV_SHORT); }
 
   // Things that happen on their own.
   static uint32_t lastSecond = 0;
@@ -1633,12 +1753,16 @@ void loop() {
   bleLoop();
   streamLoop();
   meshLoop(linkMode || usbHold || view() == VIEW_MESH);
-  if (rebootWanted) { delay(200); ESP.restart(); }
+  if (rebootWanted || (restartAt && now >= restartAt)) { delay(200); ESP.restart(); }
 
   if (ledActive() && now - ledSince > LED_MAX_MS) { ledColour = 0; partyMode = false; }
 
   if (setMode) renderSet();
   else if (now < overlayUntil) showString(overlay);
+  else if (radarTest) {
+    if (radarGestures.fingerDown()) showNumber(radarGestures.fingerMm());
+    else showString(radarReady() ? "----" : " Err");
+  }
   else renderView();
   if (setMode || now < overlayUntil) ledOverride = 0xFF;
   applyLed();
@@ -1656,10 +1780,17 @@ void loop() {
   bool appRunning = (v == VIEW_STOPWATCH && swRunning) || (v == VIEW_TIMER && timerEndMs) ||
                     v == VIEW_MESH || v == VIEW_TUNER || (v == VIEW_METRONOME && metroOn) ||
                     (v == VIEW_APP && seqApp >= 0 && seqApp == appIndex());
-  bool busy = setMode || menuMode || ledActive() || btnMode.down || btnSet.down || patLeft || now < overlayUntil ||
-              hapticOn;
+  if (sleepAt && now >= sleepAt) {                  // asked for: screen off now
+    ledColour = 0;
+    partyMode = false;
+    applyLed();
+    goToSleep();
+  }
+  bool busy = setMode || menuMode || powerMenu || ledActive() || btnMode.down || btnSet.down || patLeft ||
+              now < overlayUntil || hapticOn || setTapAt || sleepAt || restartAt;
   uint32_t idle = now - lastActivity;
-  bool stay = busy || usbHold || (appRunning && idle < APP_AWAKE_MS) || (linkMode && idle < LINK_AWAKE_MS);
+  bool stay = busy || usbHold || (appRunning && idle < APP_AWAKE_MS) || (linkMode && idle < LINK_AWAKE_MS) ||
+              (radarTest && idle < APP_AWAKE_MS);
   if (!stay && idle > settings.awake_s * 1000UL) goToSleep();
   delay(5);
 }
