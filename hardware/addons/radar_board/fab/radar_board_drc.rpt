@@ -1,0 +1,82 @@
+** Drc report for /home/claude/watch_v1/hardware/addons/radar_board/kicad/radar_board.kicad_pcb **
+** Created on 2026-12-21 22:13:03 **
+
+** Found 21 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(109.0000 mm, 110.7000 mm): Reference 'U1'
+    @(109.0000 mm, 110.7000 mm): Value 'XM125' of U1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(109.0000 mm, 110.7000 mm): Value 'XM125' of U1
+    @(109.0000 mm, 110.7000 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(109.0000 mm, 101.4500 mm): Reference 'J2'
+    @(109.0000 mm, 101.4500 mm): Value 'wire pads' of J2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(109.0000 mm, 119.9500 mm): Reference 'J1'
+    @(109.0000 mm, 119.9500 mm): Value 'wire pads' of J1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(109.0000 mm, 104.6000 mm): PCB Text 'RADAR r1' on B.Silkscreen
+    @(106.2406 mm, 104.9600 mm): Line on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(112.7500 mm, 103.1000 mm): PCB Text 'BT' on B.Silkscreen
+    @(112.2373 mm, 103.3775 mm): Line on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(110.2500 mm, 118.3000 mm): PCB Text 'SDA' on B.Silkscreen
+    @(109.0000 mm, 117.4000 mm): PCB Text 'watch_v1  PCBWay' on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(112.7500 mm, 118.3000 mm): PCB Text 'SCL' on B.Silkscreen
+    @(109.0000 mm, 117.4000 mm): PCB Text 'watch_v1  PCBWay' on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(105.2500 mm, 118.3000 mm): PCB Text 'G' on B.Silkscreen
+    @(109.0000 mm, 117.4000 mm): PCB Text 'watch_v1  PCBWay' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(109.0000 mm, 104.6000 mm): PCB Text 'RADAR r1' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(109.0000 mm, 117.4000 mm): PCB Text 'watch_v1  PCBWay' on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(112.7500 mm, 103.1000 mm): PCB Text 'BT' on B.Silkscreen
+[lib_footprint_issues]: The current configuration does not include the library 'watch_v1_radar'.
+    Local override; Severity: warning
+    @(109.0000 mm, 110.7000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(106.1000 mm, 104.4500 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(109.0000 mm, 107.0000 mm): Footprint U2
+[lib_footprint_issues]: The current configuration does not include the library 'watch_v1_radar'.
+    Local override; Severity: warning
+    @(109.0000 mm, 101.4500 mm): Footprint J2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(115.4000 mm, 116.0000 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'watch_v1_radar'.
+    Local override; Severity: warning
+    @(109.0000 mm, 119.9500 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(103.7000 mm, 116.6000 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(112.0000 mm, 103.9000 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(112.6000 mm, 107.9500 mm): Footprint C2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
