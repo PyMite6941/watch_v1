@@ -13,7 +13,7 @@ struct Button {
   uint32_t changedAt;
   uint32_t downAt;
 };
-enum Event { EV_NONE, EV_SHORT, EV_LONG };
+enum Event { EV_NONE, EV_SHORT, EV_LONG, EV_DOUBLE };   // EV_DOUBLE: SET pressed twice quickly on a clock page
 enum Field { F_HOUR, F_MINUTE, F_MONTH, F_DAY, F_YEAR, F_COUNT };
 
 // The screens MODE cycles through. Order here = order of VIEW_NAMES in settings.h.
