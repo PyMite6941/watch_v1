@@ -18,7 +18,7 @@ A see-through, build-it-yourself wrist watch made as a gift for STEM teachers. A
 | Circuit (`hardware/scripts/design.py`) | Revision 7: the 1.3" colour screen and the party mode LED. Schematic generated. |
 | PCB | All 38 parts placed and checked; the design check finds no real problems; an automatic audit confirms every connection against the parts' pinouts. Routing and Gerbers are made in the cloud by a GitHub workflow, so builders never run a router — see [`hardware/README.md`](hardware/README.md). |
 | Enclosure | Modelled for revision 7 and checked against a 3D model of the board and parts ([`enclosure/FIT_CHECK.md`](enclosure/FIT_CHECK.md)); STL files in `enclosure/stl/`. Not yet test-printed. |
-| Firmware 3.0.0 | Rewritten for the colour screen (pages, page list, party mode). **Not yet compiled or run on hardware**: compile it and expect a debugging session on the first assembled watch. |
+| Firmware 3.1.0 | Rewritten for the colour screen (pages, page list, party mode); 3.1.0 adds the Power list (screen off for a while, restart, shut off), SET-to-sleep and double-press party mode on the clock pages, and the radar touchpad pack. Compiles in GitHub's check. **Not yet run on hardware**: expect a debugging session on the first assembled watch. |
 | Watch Studio app | Done; tested against its built-in demo watch. Installers for Windows (tested) and macOS (not yet tried on a Mac) in [`installer/`](installer/README.md). Needs a real watch to be tested over USB and Bluetooth. |
 
 The list of what is left is kept outside the repository.
@@ -27,7 +27,8 @@ The list of what is left is kept outside the repository.
 
 | You want to… | Read |
 |---|---|
-| Use a finished watch | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) |
+| Use a finished watch | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md), or the printable [`docs/MANUAL.pdf`](docs/MANUAL.pdf) |
+| Try the radar touchpad (tap and swipe on your arm) | [`docs/RADAR_PACK.md`](docs/RADAR_PACK.md) |
 | Install the app | Download from [Releases](https://github.com/PyMite6941/watch_v1/releases) — details in [`installer/README.md`](installer/README.md) |
 | Use the app without installing it | Host it on the web with Vercel, or run it as a Java app — [`docs/APP_HOSTING.md`](docs/APP_HOSTING.md) |
 | Set one up (Wi-Fi, screens, bells, custom apps) | [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) |

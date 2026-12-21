@@ -7,7 +7,7 @@
 // See docs/CONFIGURATION.md.
 #pragma once
 
-#define FW_VERSION "3.0.0"
+#define FW_VERSION "3.1.0"
 
 // ---------- Pins (ESP32-C3 SuperMini exposes ONLY GPIO0-10, 20, 21) ----------
 // Board r7: 1.3" colour screen (ST7789, 240 x 240) and a WS2812D-F5 party-mode LED.
@@ -88,6 +88,8 @@
 #define LED_MAX_MS       60000   // RGB LED / party mode auto-off
 #define PARTY_STEP_MS    20      // party mode (hold SET on a clock screen): the LED walks the rainbow, one step per 20 ms
 #define LONG_PRESS_MS    800
+#define DOUBLE_PRESS_MS  350     // SET twice within this on a clock page = party mode
+#define WAKE_HOLD_MS     2000    // after "Shut off" or "Off for ... min", hold a button this long to turn the screen on
 #define DEBOUNCE_MS      25
 #define TFT_FRAME_MS     50      // the screen is redrawn (only what changed) at most 20 times a second
 #define MENU_TIMEOUT_MS  15000   // the page list closes by itself
