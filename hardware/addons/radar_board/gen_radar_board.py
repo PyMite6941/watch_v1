@@ -109,6 +109,18 @@ TRACKS = [
 ]
 
 
+BOM = [   # for PCBWay's assembly form, or your own shopping list
+    ("U1", "1", "XM125", "LGA-28 18.6x15mm", "XM125", "Acconeer", "front side; the radar module"),
+    ("U2", "1", "1.8V 600mA LDO", "TSOT-23-5", "RT9080-18GJ5", "Richtek", "back; LCSC C426476; pin 4 not connected"),
+    ("C1", "1", "10uF 10V X5R", "0603", "any", "", "back; 3.3 V"),
+    ("C2", "1", "22uF 6.3V X5R", "0603", "any", "", "back; 1.8 V"),
+    ("C3", "1", "100nF 16V X7R", "0603", "any", "", "back; reset"),
+    ("R1", "1", "100k 1%", "0603", "any", "", "back; keeps WAKE_UP low while the watch sleeps"),
+    ("R2", "1", "10k 1%", "0603", "any", "", "back; keeps BOOT0 low so the program starts"),
+    ("J1,J2", "0", "wire pads", "", "", "", "no part: solder wires here"),
+]
+
+
 def mm(v):
     return pcbnew.FromMM(float(v))
 
@@ -342,6 +354,10 @@ def fab(path):
             z.write(os.path.join(out, name), name)
     subprocess.run([CLI, "pcb", "export", "pos", path, "-o", os.path.join(FAB_DIR, "radar_board_cpl.csv"),
                     "--format", "csv", "--units", "mm", "--side", "both"], check=True, capture_output=True)
+    with open(os.path.join(FAB_DIR, "radar_board_bom.csv"), "w", encoding="utf-8") as f:
+        f.write("Designator,Quantity,Value,Package,Manufacturer Part Number,Manufacturer,Notes\n")
+        for row in BOM:
+            f.write(",".join(row) + "\n")
     print("ready to upload: fab/radar_board_gerbers.zip (+ radar_board_bom.csv, radar_board_cpl.csv)")
 
 
