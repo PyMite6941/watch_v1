@@ -195,6 +195,7 @@ def build():
     fp.SetReference("U1"); fp.SetValue("XM125")
     fp.SetFPID(pcbnew.LIB_ID("watch_v1_radar", "Acconeer_XM125_HandSolder"))
     fp.SetPosition(pt(CX, CY))
+    fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
     board.Add(fp)
     for n in range(1, 29):
         if n <= 14:
@@ -224,7 +225,7 @@ def build():
             raise SystemExit(f"footprint not found: {fpid}")
         part.SetFPID(pcbnew.LIB_ID(lib, name))
         part.SetReference(ref); part.SetValue(value)
-        part.Reference().SetVisible(False)
+        part.Reference().SetVisible(False); part.Value().SetVisible(False)
         board.Add(part)
         flip_to_back(part)
         part.SetOrientationDegrees(rot)
@@ -240,6 +241,7 @@ def build():
         jfp.SetReference(ref); jfp.SetValue("wire pads")
         jfp.SetFPID(pcbnew.LIB_ID("watch_v1_radar", "WirePads_1x06_P2.5mm"))
         jfp.SetPosition(pt(CX, ylev))
+        jfp.Reference().SetVisible(False); jfp.Value().SetVisible(False)
         board.Add(jfp)
         for i, (x, net) in enumerate(zip(ROW_X, row)):
             add_pad(jfp, i + 1, x, ylev, 1.5, 1.7, True, nets[net])
