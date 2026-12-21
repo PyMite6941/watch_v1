@@ -24,6 +24,11 @@ How it works, in three steps:
 
 This gives you a one-line touchpad (along the arm). EpiPad tracked a finger in two directions and recognised drawn shapes by running machine learning on the raw radar signal; that is a good next project once this one works, and the logging tool below is the first step towards it.
 
+## Two ways to build it
+
+1. **Inside the case (cheapest):** our own small radar board in a bay at the left end of the case. About $27 of parts per watch, plus $5 for ten bare boards. Details in [hardware/addons/radar_board](../hardware/addons/radar_board/README.md). Designed, not yet built.
+2. **SparkFun's board on the outside:** quickest to try, $49.95, no soldering of the radar itself. The rest of this page describes it.
+
 ## What to buy
 
 | Part | Where | Price | Notes |
