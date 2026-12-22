@@ -39,16 +39,16 @@ part = "assembly";   // "base", "lid", "plate" (both, ready to print), "assembly
 // towards the elbow. The lid does not change. Export: -D radar_bay=true -D 'part="base"'.
 radar_bay = false;
 radar_board = [18.0, 21.4, 1.6];   // width (along y), height (z), thickness
-radar_module_h = 2.5;              // XM125 thickness: not in Acconeer's datasheet, measure yours and adjust
+radar_module_h = 2.2;              // XM125: 1.0 mm board + 1.0 mm parts (Acconeer datasheet v1.2, fig. 6.1), + 0.2 room
 radar_back_h = 1.2;                // tallest part on the board's back (the SOT-23-5 regulator)
 radar_wires = 1.0;                 // room behind the board for the five wires
-radome_t = 1.45;                   // wall in front of the radar: about half a 60 GHz wavelength inside
-                                   // resin (epsilon_r ~2.9), so the wall reflects little. Untested.
+radar_bay_wall = 1.6;              // bay's outer walls; the radar looks out through a hole in the end one
+radar_hole = [14, 14];             // the hole (y, z): wide enough that the radar's cone clears the wall edges
+radar_chip_from_top = 9.2;         // A121 chip centre below the board's top edge (7.8 mm from the module's pin-1 end)
 radar_gap = 0.5;                   // module face to radome
 radar_y = 36.5;                    // board centre in base y: clear of J4 and the charging socket (y 10-24)
-radar_bay_wall = 2.0;              // bay's outer wall, away from the radar window
 bay_roof = 1.6;
-bay_l = radome_t + radar_gap + radar_module_h + radar_board[2] + radar_back_h + radar_wires;   // how far the bay sticks out
+bay_l = radar_bay_wall + radar_gap + radar_module_h + radar_board[2] + radar_back_h + radar_wires;   // how far the bay sticks out
 
 /* [PCB - must match the KiCad board] */
 pcb = [58, 44, 1.6];
@@ -392,7 +392,8 @@ module base() {
 }
 
 // The radar bay: a box on the left end, roof flush with the lid, holding the radar board in two slots.
-radar_front_x = -bay_l + radome_t + radar_gap + radar_module_h;   // board's front face (the module faces -x)
+radar_front_x = -bay_l + radar_bay_wall + radar_gap + radar_module_h;   // board's front face (the module faces -x)
+radar_chip_z = floor_t + radar_board[1] - radar_chip_from_top;     // height of the radar chip's centre
 module radar_bay_shell() {
     h = total_h;
     y0 = radar_y - radar_board[0] / 2;
@@ -407,8 +408,9 @@ module radar_bay_shell() {
         translate([-bay_l + radar_bay_wall, radar_bay_wall, floor_t]) cube([bay_l - radar_bay_wall + 0.01, outer[1] - 2 * radar_bay_wall, h - floor_t - bay_roof]);
         // the base's rounded corners leave slivers between bay and wall: open them into the bay
         translate([-0.01, radar_bay_wall, floor_t]) cube([corner_r, outer[1] - 2 * radar_bay_wall, z_wall - floor_t - 0.01]);
-        // radar window: the wall in front of the board thinned to radome_t
-        translate([-bay_l + radome_t, y0 - 1, floor_t]) cube([radar_bay_wall - radome_t + 0.01, radar_board[0] + 2, h - floor_t - bay_roof]);
+        // the radar looks out through a hole, so the case material does not matter to it
+        translate([-bay_l - 1, radar_y - radar_hole[0] / 2, radar_chip_z - radar_hole[1] / 2])
+            cube([radar_bay_wall + 2, radar_hole[0], radar_hole[1]]);
         // charging socket: the cable reaches through the bay
         if (charger[0] > 0)
             translate([-bay_l - 1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
@@ -424,7 +426,8 @@ module radar_bay_shell() {
 
 module radar_board_mock() {
     color("green", 0.8) translate([radar_front_x, radar_y - radar_board[0] / 2, floor_t]) cube([radar_board[2], radar_board[0], radar_board[1]]);
-    color("silver") translate([radar_front_x - radar_module_h, radar_y - 7.65, floor_t + radar_board[1] / 2 - 9.3]) cube([radar_module_h, 15.3, 18.6]);
+    color("silver") translate([radar_front_x - radar_module_h + 0.2, radar_y - 7.5, floor_t + radar_board[1] / 2 - 9.3]) cube([radar_module_h - 0.2, 15, 18.6]);
+    color("black") translate([radar_front_x - radar_module_h, radar_y - 2.75, radar_chip_z - 2.6]) cube([0.4, 5.5, 5.2]);   // the A121 chip
 }
 
 module base_body() {
