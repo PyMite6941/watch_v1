@@ -1,0 +1,54 @@
+# Compiles the watch firmware (firmware/watch_v1) for the ESP32-C3 SuperMini,
+# with the same board settings and libraries as docs/BUILD_GUIDE.md, so a
+# change that breaks the build shows up here before anyone uploads it.
+#
+# It only compiles: nothing is uploaded and no secrets are used
+# (secrets.h is optional and git-ignored, so the build runs without it).
+name: Firmware compiles
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - firmware/**
+      - .github/workflows/firmware-compile.yml
+  push:
+    branches: [main, colour-screen]
+    paths:
+      - firmware/**
+      - .github/workflows/firmware-compile.yml
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FQBN: esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_spiffs
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install the ESP32 boards (esp32 by Espressif Systems, newest 3.x)
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          # The build guide uses version 3.x. Version 4 changed the Bluetooth
+          # library, so take the newest 3.x release, not the newest overall.
+          V=$(arduino-cli core search esp32:esp32 --all --format json \
+                | jq -r '.platforms[]? | select(.id=="esp32:esp32") | .releases | keys[]' \
+                | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          echo "Using esp32:esp32@${V:-3.3.13}"
+          arduino-cli core install "esp32:esp32@${V:-3.3.13}"
+
+      - name: Install the libraries
+        run: |
+          arduino-cli lib update-index
+          arduino-cli lib install "ArduinoJson" "Adafruit GFX Library" "Adafruit ST7735 and ST7789 Library" "Adafruit SSD1306"
+
+      - name: Compile
+        run: arduino-cli compile --fqbn "$FQBN" --warnings default firmware/watch_v1
