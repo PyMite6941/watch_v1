@@ -20,8 +20,10 @@ board is towards the watch's lid.
     │ ▮                                   ▮ │     top row    "FLASH" - load the program once
     └───────────────────────────────────────┘     bottom row "WATCH" - 5 wires to socket J4
 
-The XM125 footprint comes from SparkFun's open XM125 breakout (CC BY-SA 4.0): two rows of
-14 pads, 1.27 mm apart, rows 14.42 mm apart, pads made long for hand soldering.
+The XM125 footprint is Acconeer's recommended one (datasheet v1.2, figure 6.3): two rows of 14
+pads, 0.95 x 2.4 mm, 1.27 mm apart, rows 12.09 mm apart inside and 16.89 mm outside. Pin
+numbering follows the datasheet's figure 2.3 and SparkFun's open XM125 breakout (CC BY-SA 4.0).
+The module is 18.6 x 15 mm and about 2.0 mm thick (1.0 mm board + 1.0 mm parts, figure 6.1).
 The circuit follows SparkFun's breakout and Acconeer's datasheet: VIN = 3.3 V from the watch,
 an RT9080 regulator makes the module's 1.8 V supply, I2C address pin left open (0x52).
 """
@@ -51,6 +53,7 @@ XM_NETS = {1: "+3V3", 3: "+1V8", 5: "XM_TX", 6: "XM_RX", 14: "XM_RST", 15: "WAKE
 for g in (2, 4, 7, 10, 13, 16, 19, 22, 27):
     XM_NETS[g] = "GND"
 
+XM_ROW = 7.245                   # pad centre to module centre: Acconeer's footprint, rows 12.09 / 16.89 mm apart
 PAD_PITCH = 2.5
 FLASH_Y, WATCH_Y = 1.45, H - 1.45
 ROW_X = [CX + (i - 2.5) * PAD_PITCH for i in range(6)]
@@ -73,7 +76,7 @@ PARTS = {
 # Tracks, listed by hand (the board is small enough). Front ("F") tracks run under the module,
 # where the solder mask covers them; they carry each signal from its module pad to a via next
 # to where it is needed on the back ("B").
-L, R = CX - 7.2104, CX + 7.2104       # pad columns
+L, R = CX - XM_ROW, CX + XM_ROW       # pad columns
 def pin_y(n):
     return CY - 8.255 + (n - 1) * 1.27 if n <= 14 else CY + 8.255 - (n - 15) * 1.27
 S, P = 0.25, 0.4
@@ -211,16 +214,17 @@ def build():
     board.Add(fp)
     for n in range(1, 29):
         if n <= 14:
-            x, y = CX - 7.2104, CY - 8.255 + (n - 1) * 1.27
+            x, y = CX - XM_ROW, CY - 8.255 + (n - 1) * 1.27
         else:
-            x, y = CX + 7.2104, CY + 8.255 - (n - 15) * 1.27
+            x, y = CX + XM_ROW, CY + 8.255 - (n - 15) * 1.27
         net = XM_NETS.get(n)
         add_pad(fp, n, x, y, 2.4, 0.95, False, nets[net] if net else None)
     bx, by = 7.6454, 9.2964
     for a, b in (((-bx, -by), (bx, -by)), ((bx, -by), (bx, by)), ((bx, by), (-bx, by)), ((-bx, by), (-bx, -by))):
         line(fp, (CX + a[0], CY + a[1]), (CX + b[0], CY + b[1]), pcbnew.F_Fab, 0.1)
-    for a, b in (((-2.6, -1.25), (2.6, -1.25)), ((2.6, -1.25), (2.6, 4.25)), ((2.6, 4.25), (-2.6, 4.25)), ((-2.6, 4.25), (-2.6, -1.25))):
-        line(fp, (CX + a[0], CY + a[1]), (CX + b[0], CY + b[1]), pcbnew.F_Fab, 0.1)   # where the radar chip sits
+    # the A121 radar chip: 7.8 mm from the pin-1 end, centred across (Acconeer datasheet, figure 6.1)
+    for a, b in (((-2.75, -4.1), (2.75, -4.1)), ((2.75, -4.1), (2.75, 1.1)), ((2.75, 1.1), (-2.75, 1.1)), ((-2.75, 1.1), (-2.75, -4.1))):
+        line(fp, (CX + a[0], CY + a[1]), (CX + b[0], CY + b[1]), pcbnew.F_Fab, 0.1)
     line(fp, (CX - bx - 0.4, CY - 8.255 - 0.9), (CX - bx + 1.0, CY - 8.255 - 0.9), pcbnew.F_SilkS, 0.15)  # pin 1 mark
     lib_dir = os.path.join(HERE, "watch_v1_radar.pretty")
     os.makedirs(lib_dir, exist_ok=True)
