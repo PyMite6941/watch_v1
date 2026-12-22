@@ -1,0 +1,18 @@
+Item #,Designator,Qty,Description,Mfg Part #,Manufacturer,Package,Notes
+1,U1,1,"ESP32-C3 SuperMini dev board (16 pins, USB-C)",ESP32-C3 SuperMini,Generic,"Module on 2.54 mm headers","Mount on the BOTTOM side, USB-C towards the right board edge. Not stocked at LCSC; commonly sold on Taobao or AliExpress"
+2,"C1,C2,C3,C4,C5",5,"100 nF ceramic disc capacitor, 50 V",,Any,"Radial disc, 2.50 mm pitch","Must be 2.50 mm lead pitch. C1 and C2 stand on edge as drawn"
+3,"R1,R4,R22,R23",4,"4.7 k resistor, 1/4 W",,Any,"Axial DIN0207, 7.62 mm pitch, lying flat",
+4,"R2,R5,R13",3,"1 k resistor, 1/4 W",,Any,"Axial DIN0207, 7.62 mm pitch, lying flat",
+5,"R3,R6,R8,R20",4,"10 k resistor, 1/4 W",,Any,"Axial DIN0207, 7.62 mm pitch, lying flat",
+6,R7,1,"330 ohm resistor, 1/4 W",,Any,"Axial DIN0207, 7.62 mm pitch, lying flat",
+7,"R9,R10,R18,R19",4,"100 k resistor, 1/4 W",,Any,"Axial DIN0207, 7.62 mm pitch, lying flat",
+8,"Q1,Q3,Q5",3,NPN transistor,2N2222A,Any,TO-92,"Pin order must be E-B-C (flat side facing you, left to right). LCSC C358533"
+9,"Q2,Q4",2,PNP transistor,2N3906,Any,TO-92,"Pin order must be E-B-C. LCSC C118539"
+10,D1,1,Schottky diode,1N5819,Any,"DO-41, standing up, anode up",LCSC C2474
+11,D2,1,Small-signal diode,1N4148,Any,"DO-35, standing up, anode up",LCSC C14516
+12,D3,1,"5 mm addressable RGB LED, 4 leads",WS2812D-F5,Worldsemi,5 mm THT,"Seat it flat on the board, flat side of the rim matching the outline. LCSC C190565 (was out of stock on 16 Dec). If you cannot get it, leave D3 off and I will fit it myself"
+13,"SW1,SW2",2,"Tactile switch 6 x 6 mm, 13 mm total height",,Any,THT 4-pin,"Height 13 mm matters (buttons reach through the case). LCSC C7528719"
+14,R21,1,Light-dependent resistor,GL5528,Any,"5 mm LDR, 3.4 mm pitch",LCSC C10081
+15,J4,1,"2 x 3 female pin socket, 2.54 mm, right-angle",,Any,THT right-angle,"Opening faces the left board edge. LCSC C2897423"
+Not placed,"J1,J2,J3,J5",0,"Wire pads and screen header holes",,,,"Leave empty: I wire the clock, charger and motor, and the screen's own header solders into J5"
+Not placed,"H1-H6",0,Mounting holes,,,,"No parts"

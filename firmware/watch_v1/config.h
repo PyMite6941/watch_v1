@@ -7,32 +7,39 @@
 // See docs/CONFIGURATION.md.
 #pragma once
 
-#define FW_VERSION "2.6.0"
+#define FW_VERSION "3.1.0"
 
 // ---------- Pins (ESP32-C3 SuperMini exposes ONLY GPIO0-10, 20, 21) ----------
+// Board r7: 1.3" colour screen (ST7789, 240 x 240) and a WS2812D-F5 party-mode LED.
 #define PIN_VBAT_SENSE 0   // ADC1_CH0, battery through 100k/100k divider; accessory AIN rides on it via C4
 #define PIN_AIN        PIN_VBAT_SENSE
 #define PIN_LDR_SENSE  1   // ADC1_CH1, LDR / 10k divider midpoint
-//      GPIO2              // strapping pin, deliberately left unconnected
+#define PIN_LED_DATA   2   // WS2812D-F5 data in (through R7). Strapping pin: nothing on the board pulls it
 #define PIN_BTN_MODE   3   // tactile button to GND (deep-sleep wake capable)
 #define PIN_BTN_SET    4   // tactile button to GND (deep-sleep wake capable)
 #define PIN_CHRG       5   // TP4056 CHRG pad (LOW = charging)
-#define PIN_SR_DATA    6   // 74HC595 SER   (U2 pin 14)
-#define PIN_SR_CLK     7   // 74HC595 SRCLK (U2+U3 pin 11)
+#define PIN_TFT_SCK    6   // screen SPI clock (the module's "SCL" pin)
+#define PIN_TFT_MOSI   7   // screen SPI data  (the module's "SDA" pin)
 #define PIN_SDA        8   // I2C SDA -> DS3231 + accessory socket J4 (also the on-board LED)
 #define PIN_SCL        9   // I2C SCL -> DS3231 + accessory socket J4 (also the BOOT button)
-#define PIN_SR_LATCH   10  // 74HC595 RCLK  (U2+U3 pin 12)
-#define PIN_SR_OE      20  // 74HC595 /OE   (U2+U3 pin 13), 10k pull-up, PWM = brightness
-#define PIN_LDR_PWR    21  // powers the LDR divider and accessory pin AUX_PWR, only while awake
+#define PIN_TFT_DC     10  // screen data / command
+#define PIN_HAPTIC     20  // vibration motor driver (Q5), HIGH = buzz; R10 keeps it off while the pin floats
+#define PIN_LDR_PWR    21  // HIGH while awake: light sensor, accessory AUX_PWR, and (through Q1-Q4) the
+                           // screen and the LED. LOW = all of them off. R9 holds it low in deep sleep.
 
-// ---------- Shift-register bit layout ----------
-// 16 bits are shifted out MSB first: high byte lands in U3, low byte in U2.
-// U2 (low byte):  Q0..Q7 = segments a b c d e f g dp
-// U3 (high byte): Q0..Q3 = digit 1..4 (HIGH = digit on), Q4 R, Q5 G, Q6 B, Q7 haptic motor
+// The screen has no chip-select pin and is reset by R8/C1 each time it is powered,
+// so only clock, data and D/C go to the processor.
+#define TFT_W          240
+#define TFT_H          240
+#define TFT_SPI_HZ     40000000
+#define TFT_POWER_MS   20      // after LDR_PWR goes high: let the supply and the reset pulse settle
+#define TFT_ROTATION   0       // 0-3; turn the picture if the module is fitted the other way round
+
+// Software colour bits the screens use for the LED (any mix of the three).
 #define AUX_LED_R  0x10
 #define AUX_LED_G  0x20
 #define AUX_LED_B  0x40
-#define AUX_HAPTIC 0x80
+#define LED_LEVEL  48          // LED brightness out of 255: bright enough indoors, kind to the battery
 
 // Which digit's decimal point is wired to the colon. On 5641AS-style displays
 // there is no colon and this simply lights the dot between hours and minutes.
@@ -79,10 +86,13 @@
 #define APP_AWAKE_MS     120000  // a running stopwatch / timer / mesh view keeps the display on this long
 #define LINK_AWAKE_MS    180000  // link (Bluetooth) mode lasts this long after the last command
 #define LED_MAX_MS       60000   // RGB LED / party mode auto-off
-#define PARTY_STEP_MS    500     // party mode (hold SET on a clock screen): next colour every half second
+#define PARTY_STEP_MS    20      // party mode (hold SET on a clock screen): the LED walks the rainbow, one step per 20 ms
 #define LONG_PRESS_MS    800
+#define DOUBLE_PRESS_MS  350     // SET twice within this on a clock page = party mode
+#define WAKE_HOLD_MS     2000    // after "Shut off" or "Off for ... min", hold a button this long to turn the screen on
 #define DEBOUNCE_MS      25
-#define MUX_PERIOD_US    2000    // per digit -> 125 Hz full refresh
+#define TFT_FRAME_MS     50      // the screen is redrawn (only what changed) at most 20 times a second
+#define MENU_TIMEOUT_MS  15000   // the page list closes by itself
 #define LDR_DARK_MV      150     // divider reading in a dark room
 #define LDR_BRIGHT_MV    2400    // divider reading in bright light
 #define VBAT_EMPTY_MV    3500
