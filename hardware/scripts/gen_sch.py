@@ -77,6 +77,44 @@ def supermini_symbol():
     ]
 
 
+def ws2812d_symbol():
+    """WS2812D-F5: a 5 mm through-hole LED with its own colour chip.
+    Legs: 1 DOUT, 2 VDD, 3 GND, 4 DIN."""
+    def prop(name, value, x, y, hide=False):
+        node = [S("property"), name, value, [S("at"), x, y, 0]]
+        if hide:
+            node.append([S("hide"), S("yes")])
+        node.append(font())
+        return node
+
+    def pin(num, pname, x, y, ang, kind):
+        return [S("pin"), S(kind), S("line"), [S("at"), x, y, ang], [S("length"), 2.54],
+                [S("name"), pname, font()], [S("number"), num, font()]]
+
+    name = "WS2812D-F5"
+    return [
+        S("symbol"), name,
+        [S("exclude_from_sim"), S("no")], [S("in_bom"), S("yes")], [S("on_board"), S("yes")],
+        prop("Reference", "D", 0, 8.89),
+        prop("Value", name, 0, -8.89),
+        prop("Footprint", "LED_THT:LED_D5.0mm-4_RGB", 0, -11.43, hide=True),
+        prop("Datasheet", "~", 0, -13.97, hide=True),
+        prop("Description", "5 mm through-hole addressable RGB LED, one data wire, 3.7-5.3 V", 0, -16.51, hide=True),
+        [S("symbol"), name + "_0_1",
+         [S("rectangle"), [S("start"), -7.62, 6.35], [S("end"), 7.62, -6.35],
+          [S("stroke"), [S("width"), 0.254], [S("type"), S("default")]],
+          [S("fill"), [S("type"), S("background")]]]],
+        [S("symbol"), name + "_1_1",
+         pin("4", "DIN", -10.16, 0, 0, "input"),
+         pin("1", "DOUT", 10.16, 0, 180, "output"),
+         pin("2", "VDD", 0, 8.89, 270, "power_in"),
+         pin("3", "GND", 0, -8.89, 90, "power_in")],
+    ]
+
+
+PROJECT_SYMBOLS = {"ESP32-C3_SuperMini": supermini_symbol, "WS2812D-F5": ws2812d_symbol}
+
+
 # ------------------------------------------------------------ library loading
 _lib_cache = {}
 
@@ -84,7 +122,7 @@ _lib_cache = {}
 def load_lib_symbol(lib_id):
     lib, name = lib_id.split(":")
     if lib == PROJECT:
-        return supermini_symbol()
+        return PROJECT_SYMBOLS[name]()
     if lib not in _lib_cache:
         path = os.path.join(KICAD_SYMBOLS, lib + ".kicad_sym")
         _lib_cache[lib] = {s[1]: s for s in find(parse(open(path, encoding="utf-8").read()), "symbol")}
@@ -132,39 +170,38 @@ def symbol_pins(node):
 
 # ------------------------------------------------------------------ placement
 POS = {
-    "U1": (63.5, 88.9), "U2": (139.7, 71.12), "U3": (139.7, 152.4),
-    "DS1": (330.2, 71.12),
-    "R13": (299.72, 139.7), "Q5": (299.72, 172.72), "D2": (320.04, 177.8), "J3": (350.52, 162.56),
-    "D3": (187.96, 220.98), "R14": (223.52, 220.98), "R15": (236.22, 220.98), "R16": (248.92, 220.98),
-    "R17": (101.6, 152.4), "SW1": (48.26, 157.48), "SW2": (48.26, 177.8),
+    "U1": (63.5, 88.9),
+    # screen + its power switch
+    "J5": (330.2, 76.2), "R1": (162.56, 76.2), "Q1": (180.34, 76.2), "R2": (198.12, 76.2),
+    "R3": (215.9, 76.2), "Q2": (236.22, 76.2), "C2": (256.54, 76.2), "R8": (276.86, 76.2), "C1": (297.18, 76.2),
+    # party-mode LED + its power switch
+    "R4": (162.56, 139.7), "Q3": (180.34, 139.7), "R5": (198.12, 139.7), "R6": (215.9, 139.7),
+    "Q4": (236.22, 139.7), "C5": (256.54, 139.7), "R7": (276.86, 139.7), "D3": (304.8, 139.7),
+    "R9": (162.56, 172.72),
+    # haptic
+    "R13": (299.72, 177.8), "R10": (312.42, 190.5), "Q5": (325.12, 177.8), "D2": (345.44, 182.88), "J3": (365.76, 177.8),
+    "SW1": (48.26, 157.48), "SW2": (48.26, 177.8),
     "R18": (48.26, 220.98), "R19": (60.96, 220.98), "C3": (73.66, 220.98),
     "R21": (99.06, 220.98), "R20": (119.38, 220.98),
-    "C1": (137.16, 220.98), "C2": (149.86, 220.98),
-    "D1": (294.64, 220.98), "J2": (335.28, 220.98), "J1": (259.08, 259.08), "J4": (381.0, 157.48), "C4": (370.84, 185.42), "R22": (383.54, 185.42), "R23": (396.24, 185.42),
+    "D1": (294.64, 220.98), "J2": (335.28, 220.98), "J1": (259.08, 259.08),
+    "J4": (190.5, 220.98), "C4": (172.72, 220.98), "R22": (213.36, 220.98), "R23": (226.06, 220.98),
 }
-for i in range(8):
-    POS[f"R{i + 1}"] = (182.88 + 10.16 * i, 71.12)
-for i in range(4):
-    POS[f"R{9 + i}"] = (177.8 + 30.48 * i, 139.7)
-    POS[f"Q{1 + i}"] = (177.8 + 30.48 * i, 172.72)
-    POS[f"H{i + 1}"] = (182.88 + 12.7 * i, 259.08)
+for i in range(6):
+    POS[f"H{i + 1}"] = (101.6 + 12.7 * i, 259.08)
 
 TITLES = [
     (30.48, 55.88, "MCU: ESP32-C3 SuperMini (only GPIO0-10, 20, 21 exist)"),
-    (116.84, 45.72, "Segment driver: 74HC595 + 8x 220R"),
-    (116.84, 127.0, "Digit / LED / haptic driver: 74HC595 + NPN low-side switches"),
-    (294.64, 50.8, "Display: 4-digit common cathode"),
+    (149.86, 55.88, "Screen: 1.3 inch colour IPS, 240x240, ST7789 (7-pin module) - powered only while awake"),
+    (149.86, 119.38, "Party-mode LED: WS2812D-F5 on the battery, powered only while awake"),
     (30.48, 147.32, "Buttons"),
     (30.48, 205.74, "Battery sense"),
     (88.9, 205.74, "Light sensor"),
-    (127.0, 205.74, "Decoupling"),
-    (172.72, 205.74, "RGB LED"),
+    (165.1, 205.74, "Accessory port + I2C pull-ups"),
     (279.4, 205.74, "Power: Li-Po -> D1 -> 5V pin. TP4056 module (own USB port) on J2"),
-    (363.22, 142.24, "Accessory port"),
     (243.84, 246.38, "DS3231 RTC module"),
-    (289.56, 127.0, "Haptic motor"),
+    (292.1, 162.56, "Haptic motor"),
     (30.48, 256.54, "Power flags (ERC only)"),
-    (172.72, 248.92, "Mounting holes"),
+    (96.52, 248.92, "Mounting holes (H5, H6: screen stand pegs)"),
 ]
 
 # How to find pin 1 on the real parts. Shown on the sheet next to each block.
@@ -177,25 +214,21 @@ NOTES = [
      "PCB), pad 16 = 5V. It is soldered to the BACK of the PCB,\n"
      "components facing away from the board, USB-C at the\n"
      "board's right-hand edge."),
-    (116.84, 109.22,
-     "U2, U3 (DIP-16): hold the chip with the notch at the top. Pin 1 is top-left, next to the notch\n"
-     "(often also marked with a dot). Count DOWN the left side 1-8, then UP the right side 9-16."),
-    (294.64, 109.22,
-     "DS1 seen from the front with the decimal points at the bottom:\n"
-     "pins 1-6 run left to right along the BOTTOM edge, pins 7-12 run right to left along the TOP edge.\n"
-     "Top row, left to right:     12 DIG1   11 A   10 F   9 DIG2   8 DIG3   7 B\n"
-     "Bottom row, left to right:   1 E   2 D   3 DP   4 C   5 G   6 DIG4"),
-    (172.72, 198.12,
+    (149.86, 96.52,
+     "J5 takes the screen module's own 7-pin header, in its printed order:\n"
+     "GND VCC SCL SDA RES DC BLK. SCL/SDA here are SPI clock/data, not I2C.\n"
+     "BLK is tied to the screen's VCC, so the backlight is on whenever the screen has power."),
+    (149.86, 101.6 + 55.88,
      "Q1-Q5 (TO-92): flat face towards you, legs pointing down: left = E (1), middle = B (2), right = C (3).\n"
-     "PN2222A and 2N3904 are E-B-C. BC547 is C-B-E and must not be used without turning it round."),
-    (172.72, 241.3,
-     "D3: common cathode. The longest leg is K (2).\nLeg order: R (1), K (2), G (3), B (4)."),
+     "2N2222/PN2222A (NPN) and 2N3906 (PNP) are both E-B-C."),
+    (292.1, 152.4,
+     "D3 legs (WS2812D-F5): 1 DOUT, 2 VDD, 3 GND, 4 DIN.\nDOUT is left open."),
     (279.4, 241.3,
      "D1, D2: the band printed on the body is the cathode (K, pin 1)."),
-    (363.22, 144.78,
-     "J4 from the front, board top edge up:\n"
-     "top:    1 GND  3 SDA  5 AUX (3.3 V, awake)\n"
-     "bottom: 2 3V3  4 SCL  6 AIN (audio in)"),
+    (165.1, 236.22,
+     "J4 lies flat and faces out of the case's left side:\n"
+     "row 1: 1 GND  3 SDA  5 AUX (3.3 V, awake)\n"
+     "row 2: 2 3V3  4 SCL  6 AIN (audio in)"),
 ]
 
 OUT_DIR_VEC = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}  # sheet direction away from body
@@ -210,7 +243,7 @@ WATCH_NOTE = "Pins with the same label are connected. Generated from hardware/sc
 
 
 def build(parts=None, pos=None, titles=None, notes=None, power_nets=None, project=PROJECT,
-          title="Watch V1 - ESP32-C3 SuperMini LED watch", rev="5", note=WATCH_NOTE,
+          title="Watch V1 - ESP32-C3 SuperMini colour-screen watch", rev="7", note=WATCH_NOTE,
           paper="A3", key="", flag_y=266.7):
     """Returns the sheet. The defaults draw the watch; the add-on boards pass their own
     parts (gen_pack_base_sch.py). `key` keeps their UUIDs apart from the watch's."""
@@ -316,7 +349,7 @@ def main():
     with open(os.path.join(OUT_DIR, PROJECT + ".kicad_sch"), "w", encoding="utf-8", newline="\n") as f:
         f.write(dump(build()) + "\n")
     lib = [S("kicad_symbol_lib"), [S("version"), 20241209], [S("generator"), "watch_v1_gen"],
-           [S("generator_version"), "10.0"], supermini_symbol()]
+           [S("generator_version"), "10.0"]] + [f() for f in PROJECT_SYMBOLS.values()]
     with open(os.path.join(OUT_DIR, PROJECT + ".kicad_sym"), "w", encoding="utf-8", newline="\n") as f:
         f.write(dump(lib) + "\n")
     with open(os.path.join(OUT_DIR, "sym-lib-table"), "w", encoding="utf-8", newline="\n") as f:

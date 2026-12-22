@@ -129,13 +129,17 @@ It is switched off when the watch sleeps, so it draws next to nothing then. Whil
 
 **Three ways to fit it.**
 
-1. **Screen Pack (neatest, 0.91" only):** a strip that holds the OLED flat on top of the watch, along the edge above the digits, plugged straight into the socket through the lid ([hardware/addons](../hardware/addons/README.md#the-screen-pack-board)). A printed screen clip (`enclosure/stl/screen_clip.stl`) goes over it and hooks under the case floor at both ends. The strip has two columns of holes, one for each pin order cheap OLEDs come in (`G V CL DA` and `V G CL DA`): solder the module into the column whose letters match its own, and the power cannot be swapped by accident.
+1. **Screen Pack (0.91" only; earlier case only):** the colour-screen watch has no room for it on the lid, so this is now only for someone building the earlier 4-digit watch. Originally: a strip that holds the OLED flat on top of the watch, along the edge above the digits, plugged straight into the socket through the lid ([hardware/addons](../hardware/addons/README.md#the-screen-pack-board)). A printed screen clip (`enclosure/stl/screen_clip.stl`) goes over it and hooks under the case floor at both ends. The strip has two columns of holes, one for each pin order cheap OLEDs come in (`G V CL DA` and `V G CL DA`): solder the module into the column whose letters match its own, and the power cannot be swapped by accident.
 2. **Plug-in, anywhere on a cable:** an OLED with a Qwiic / STEMMA QT socket (SparkFun, Adafruit and copies), plugged into the Pack Base's Qwiic socket J5 with a Qwiic cable. The screen can then sit wherever it is wanted: on the strap, on the desk stand, on a lanyard.
 3. **Soldered onto the Pack Base:** a plain 4-pin OLED board in the breakout row J2. **Check the order printed on the OLED first.** J2 is `V G SCL SDA`. Many OLED boards are `G V SCL SDA` (GND first), and plugging one of those straight in swaps the power, which can destroy the screen. If yours starts with `G`/`GND`, cross the first two pins with short wires instead of soldering it straight in.
 
 In Watch Studio, *Settings › OLED screen on the socket* picks the size (`oled` setting: 0 none, 1 128×32, 2 128×64, 3 64×32), and *OLED picture upside down* turns it round if it ends up mounted that way. The watch skips the screen if none answers, so leaving the setting on costs nothing. The firmware needs two more libraries: see [`BUILD_GUIDE.md`](BUILD_GUIDE.md) step 1.
 
 Not yet tried on real hardware. The drawing code compiles for the watch, and on every change it is checked to draw exactly what Watch Studio's preview draws.
+
+### Radar pack (forearm touchpad)
+
+SparkFun's Acconeer XM125 radar board (`0x52`) in a printed holder on the left end of the watch turns your forearm into a touchpad: tap, swipe and hold act like the buttons. Wiring, the program it needs, the holder and the tuning tools are in [RADAR_PACK.md](RADAR_PACK.md). Firmware: `radar.h` and `radar_gesture.h`.
 
 ### Designing your own pack
 

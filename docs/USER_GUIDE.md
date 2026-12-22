@@ -8,11 +8,38 @@ This watch was built by hand for you. It is see-through on purpose: everything i
 
 | Button | Press | Hold (about 1 second) |
 |---|---|---|
-| **MODE** (left) | Next screen | Set the clock by hand |
-| **SET** (right) | Depends on the screen — see below | Depends on the screen |
+| **MODE** (left) | Next page | Page list: jump straight to any page |
+| **SET** (right) | This page's action. The bottom-right corner of the screen says what it is, for example `SET:start`. On the clock pages it turns the screen off straight away (`SET:off`). | Depends on the page |
+| **SET twice quickly** | On the clock pages: party mode on or off (the light under the dome walks through the rainbow) | |
 | **Both together, 2 seconds** | | Link mode: turns Bluetooth on so Watch Studio can connect. Shows `LInk`. |
 
+The screen always shows the page's name at the top, the battery at the top right, a row of dots (one per page, the filled one is where you are) and, at the bottom, what each button does on this page.
+
+### The page list
+
+Hold **MODE** and a list of your pages opens, with the one you are on marked `>`.
+
+- **MODE** moves down the list. **Hold SET** moves up.
+- **SET** opens the marked line.
+- **Hold MODE** closes the list without going anywhere. It also closes by itself after 15 seconds.
+
+After your pages come **Set the clock**, **Link to Studio** (the same as holding both buttons) and **Power**. With the radar touchpad plugged in there is one more line, **Radar test**.
+
 The first press that wakes the watch only wakes it; it does not count as a command.
+
+### Power
+
+Open the page list, move to **Power** and press **SET**. The Power list works the same way (MODE down, SET choose, hold MODE to go back):
+
+| Line | What it does |
+|---|---|
+| **Off for 15 / 30 / 60 min** | The screen goes dark and a quick press will not light it, handy in a pocket or a bag. Bells and timers still work. Hold either button for **2 seconds** to turn the screen back on early. |
+| **Restart** | Starts the watch again from scratch, like unplugging it. Your settings are kept. Use it if the watch ever seems stuck. |
+| **Shut off** | The deepest sleep: no bells, no timers, no time syncs. Hold either button for **2 seconds** to turn it back on. |
+| **Back** | Closes the list. |
+
+"Shut off" is not quite off: the tiny power light on the processor board can stay lit, and the charger still draws a very little, so the battery runs down slowly over weeks. If you will not use the watch for months, charge it to about half first.
+
 
 ## Watch Studio, the app on your computer
 
@@ -28,20 +55,20 @@ MODE steps through your screens. Which screens you have, and in what order, is c
 
 | Screen | Shows | SET press | SET hold |
 |---|---|---|---|
-| **time** | Hours and minutes. In 12-hour mode the last dot means PM. | Light: next colour | Light: party mode |
-| **seconds** | Minutes and seconds | Light | Party mode |
-| **date** | Month and day | Light | Sync the time over Wi-Fi now (`SYnC`, then `On` or `Err`) |
-| **battery** | `b 87` = 87 %. The dot blinks while charging. | Light | Party mode |
+| **time** | Hours and minutes. In 12-hour mode the last dot means PM. | Screen off (twice quickly: party mode) | Light: next colour |
+| **seconds** | Minutes and seconds | Screen off (twice: party mode) | Light: next colour |
+| **date** | Month and day | Screen off (twice: party mode) | Sync the time over Wi-Fi now (`SYnC`, then `On` or `Err`) |
+| **battery** | `b 87` = 87 %. The dot blinks while charging. | Screen off (twice: party mode) | Light: next colour |
 | **stopwatch** | Minutes:seconds, then hours:minutes | Start / stop | Reset to zero |
 | **timer** | Time left | Start / cancel | Next length: 1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60 min |
 | **counter** | A tally, 0–9999 | Add one | Reset to zero |
 | **dice** | `d  4` | Roll | Roll |
-| **period** | Time until the next bell in your schedule | Light | Party mode |
+| **period** | Time until the next bell in your schedule | Screen off (twice: party mode) | Light: next colour |
 | **mesh** | `P  3` = three other watches of your group in range | Buzz everyone in the group | Same |
 | **temp** ★ | `23.4C` | — | Save a sample to the log now (`LOG`) |
 | **humidity** ★ | `H 56` = 56 % | — | Save a sample |
 | **pressure** ★ | Air pressure in hPa, e.g. `1013` | — | Save a sample |
-| **tuner** ✦ | Note, octave, how far off — see below | — | — |
+| **tuner** ✦ | Note, octave, how far off — see below | Screen off (twice: party mode) | Light: next colour |
 | **metronome** | Beats per minute; it taps your wrist on each beat | Start / stop | Next tempo: 60, 72, 80, 90, 100, 120, 140, 160 |
 | **weather** ◆ | `18*C` now; SET steps through the rest — see below | Next: sky, high, low, rain, sunrise, sunset, air | Fetch the weather now |
 
@@ -89,7 +116,7 @@ If a bell schedule is set, the watch vibrates three times and shows `bELL` at ea
 
 You normally never need to: the watch sets itself over Wi-Fi. Without Wi-Fi:
 
-1. Hold **MODE** until a pair of digits blinks.
+1. Hold **MODE** to open the page list, press **MODE** until **Set the clock** is marked, then press **SET**. A pair of digits blinks and the screen names the field (Hour, Minute, ...).
 2. **SET** raises the blinking value (hold it to run quickly).
 3. **MODE** moves on: hour → minute → month → day → year.
 4. After the year it saves and shows `SEt`. Holding MODE saves at once. Doing nothing for 20 seconds cancels.
@@ -118,4 +145,21 @@ The USB-C socket on the **right-hand side** is for the computer — setup and ne
 - It is **not waterproof**. Take it off for hand-washing at the sink if you splash a lot, and for rain.
 - The battery is a lithium cell. Do not crush or puncture the case; if the case ever bulges, stop using and stop charging it.
 - If it will sit unused for months, charge it to about half first.
-- Stuck? Hold both buttons for link mode and use *Restart watch* on the setup page — or unplug and replug the battery inside.
+- Stuck? Open the page list, then **Power › Restart**. If the buttons do nothing at all, plug the watch into a charger for a minute and try again, or ask whoever built it to unplug and replug the battery inside.
+
+## Radar touchpad (add-on, experimental)
+
+With the radar pack fitted to the left end of the watch, the skin of your forearm becomes a touchpad, the same idea as the EpiPad research watch from NC State University. A tiny radar looks along your arm towards the elbow and follows your fingertip.
+
+| On your arm | Does the same as |
+|---|---|
+| **Tap** (touch and lift quickly) | Pressing SET |
+| **Swipe towards the watch** | Pressing MODE: next page (in a list: down) |
+| **Swipe towards the elbow** | Page back (in a list: up) |
+| **Rest a finger still for about a second** | Holding MODE: the page list |
+
+Start well away from the watch, about two fingers' width, and keep within a hand's length of it. The radar only works while the screen is on: wake the watch with a button first.
+
+**Radar test** at the end of the page list shows how far away the radar sees your finger, and names each gesture (`tAP`, `In`, `Out`, `HoLd`) instead of acting on it. Use it to practise. Any MODE press leaves it.
+
+When the watch wakes, the radar takes a moment to learn what your bare arm looks like. Keep your fingers off your arm for the first second or so. Through a loose sleeve it may still work, less reliably; bare skin works best.
