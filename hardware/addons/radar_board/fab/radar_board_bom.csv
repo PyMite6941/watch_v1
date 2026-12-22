@@ -1,0 +1,9 @@
+Designator,Quantity,Value,Package,Manufacturer Part Number,Manufacturer,Notes
+U1,1,XM125,LGA-28 18.6x15mm,XM125,Acconeer,front side; the radar module
+U2,1,1.8V 600mA LDO,TSOT-23-5,RT9080-18GJ5,Richtek,back; LCSC C426476; pin 4 not connected
+C1,1,10uF 10V X5R,0603,any,,back; 3.3 V
+C2,1,22uF 6.3V X5R,0603,any,,back; 1.8 V
+C3,1,100nF 16V X7R,0603,any,,back; reset
+R1,1,100k 1%,0603,any,,back; keeps WAKE_UP low while the watch sleeps
+R2,1,10k 1%,0603,any,,back; keeps BOOT0 low so the program starts
+J1,J2,0,wire pads,,,,no part: solder wires here
