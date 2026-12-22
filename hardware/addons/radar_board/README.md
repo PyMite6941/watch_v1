@@ -37,7 +37,7 @@ Our own small board for Acconeer's **XM125** radar module, standing upright in a
 | 4 SCL | `SCL` |
 | 5 AUX | `WU` |
 
-Five short wires from a 2×3 male header plugged into J4 through the left wall, into the bay. The board slides down into the bay's two slots, radar side facing out.
+Five short wires from a 2×3 male header plugged into J4 through the left wall, into the bay. The board slides down into the bay's two slots, radar side facing out, so the radar chip sits behind a 14 × 14 mm hole in the bay's end wall.
 
 ## Loading the program (once)
 
@@ -52,8 +52,15 @@ openscad -D radar_bay=true -D 'part="base"' -o enclosure/stl/base_radar.stl encl
 openscad -D radar_bay=true -D 'part="radar_bay_clash"' -o /tmp/clash.stl enclosure/enclosure.scad   # must say "empty"
 ```
 
+## Measurements this is built on
+
+- **Module:** 18.6 × 15 mm, 1.0 mm board plus up to 1.0 mm of parts, so about 2.0 mm thick (Acconeer XM125 datasheet v1.2, figure 6.1). The bay allows 2.2 mm (`radar_module_h` in `enclosure.scad`).
+- **Footprint:** Acconeer's recommended one (figure 6.3): pads 0.95 × 2.4 mm at 1.27 mm, rows 12.09 mm apart inside and 16.89 mm outside.
+- **Radar chip:** 7.8 mm from the module's pin-1 end and centred across it (figure 6.1), so 9.2 mm below the board's top edge. The hole in the bay's end wall is centred on it.
+- **The hole:** 14 × 14 mm, 2.1 mm in front of the chip (0.5 mm gap + 1.6 mm wall). The chip is 5.5 × 5.2 mm, so the wall's edges stay out of a cone up to 60° either side of straight ahead. With nothing in front of it, the case material does not affect the radar.
+
 ## Not checked yet
 
-- **Module thickness.** Acconeer's datasheet does not give it. The bay assumes 2.5 mm (`radar_module_h` in `enclosure.scad`); measure the real module and adjust.
-- **Radar through the case wall.** The wall in front of the radar is 1.45 mm, about half a 60 GHz wavelength inside resin, so it should reflect little. Clear resin's real electrical properties are unknown; test with the Radar test screen.
+- **Sweat and dust** can reach the module through the hole. A strip of thin polyimide (Kapton) tape over the hole, about 0.05 mm, is far thinner than a radar wavelength and should not matter; untested.
 - **Hand soldering an LGA module** is hard. Factory assembly avoids it.
+- **The radar itself** has not been tried yet; the Radar test screen is there for it.
