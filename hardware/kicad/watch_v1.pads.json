@@ -7,11 +7,11 @@
    "num": "1",
    "net": "TFT_RES",
    "x": 12.95,
-   "y": 13.85,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 13.25,
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C1",
@@ -19,21 +19,21 @@
    "net": "GND",
    "x": 12.95,
    "y": 11.35,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C2",
    "num": "1",
    "net": "TFT_VCC",
    "x": 12.95,
-   "y": 8.35,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 7.75,
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C2",
@@ -41,10 +41,10 @@
    "net": "GND",
    "x": 12.95,
    "y": 5.85,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C3",
@@ -52,21 +52,21 @@
    "net": "VBAT_SENSE",
    "x": 1.6,
    "y": 23.7,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.0,
+   "h": 1.45,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C3",
    "num": "2",
    "net": "GND",
-   "x": 4.1,
+   "x": 3.5,
    "y": 23.7,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.0,
+   "h": 1.45,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C4",
@@ -74,32 +74,32 @@
    "net": "AIN",
    "x": 7.0,
    "y": 23.7,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.0,
+   "h": 1.45,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C4",
    "num": "2",
    "net": "VBAT_SENSE",
-   "x": 9.5,
+   "x": 8.9,
    "y": 23.7,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.0,
+   "h": 1.45,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C5",
    "num": "1",
    "net": "LED_VDD",
    "x": 56.0,
-   "y": 18.25,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 17.65,
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "C5",
@@ -107,98 +107,131 @@
    "net": "GND",
    "x": 56.0,
    "y": 15.75,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.45,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D1",
    "num": "1",
    "net": "VBUS",
-   "x": 11.3,
+   "x": 10.65,
    "y": 36.8,
-   "w": 2.2,
-   "h": 2.2,
-   "drill": 1.1,
-   "plated": true
+   "w": 0.9,
+   "h": 1.2,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D1",
    "num": "2",
    "net": "VBAT",
-   "x": 13.84,
+   "x": 13.95,
    "y": 36.8,
-   "w": 2.2,
-   "h": 2.2,
-   "drill": 1.1,
-   "plated": true
+   "w": 0.9,
+   "h": 1.2,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D2",
    "num": "1",
    "net": "+3V3",
-   "x": 48.9,
-   "y": 41.54,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "x": 49.6,
+   "y": 41.1,
+   "w": 0.45,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D2",
    "num": "2",
    "net": "MOTOR_N",
-   "x": 48.9,
+   "x": 49.6,
    "y": 39.0,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 0.45,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D3",
    "num": "1",
-   "net": "",
-   "x": 48.5,
-   "y": 10.5,
-   "w": 1.07,
-   "h": 1.8,
-   "drill": 0.9,
-   "plated": true
+   "net": "LED_VDD",
+   "x": 47.95,
+   "y": 8.85,
+   "w": 1.5,
+   "h": 0.9,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D3",
    "num": "2",
-   "net": "LED_VDD",
-   "x": 49.77,
-   "y": 10.5,
-   "w": 1.07,
-   "h": 1.8,
-   "drill": 0.9,
-   "plated": true
+   "net": "",
+   "x": 47.95,
+   "y": 12.15,
+   "w": 1.5,
+   "h": 0.9,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D3",
    "num": "3",
    "net": "GND",
-   "x": 51.04,
-   "y": 10.5,
-   "w": 1.07,
-   "h": 1.8,
-   "drill": 0.9,
-   "plated": true
+   "x": 52.85,
+   "y": 12.15,
+   "w": 1.5,
+   "h": 0.9,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "D3",
    "num": "4",
    "net": "LED_DIN",
-   "x": 52.31,
-   "y": 10.5,
-   "w": 1.07,
-   "h": 1.8,
-   "drill": 0.9,
-   "plated": true
+   "x": 52.85,
+   "y": 8.85,
+   "w": 1.5,
+   "h": 0.9,
+   "drill": 0.0,
+   "plated": false
+  },
+  {
+   "ref": "FID1",
+   "num": "",
+   "net": "",
+   "x": 2.5,
+   "y": 10.0,
+   "w": 1.0,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
+  },
+  {
+   "ref": "FID2",
+   "num": "",
+   "net": "",
+   "x": 56.0,
+   "y": 7.5,
+   "w": 1.0,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
+  },
+  {
+   "ref": "FID3",
+   "num": "",
+   "net": "",
+   "x": 43.5,
+   "y": 42.0,
+   "w": 1.0,
+   "h": 1.0,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "H1",
@@ -522,178 +555,178 @@
   {
    "ref": "Q1",
    "num": "1",
-   "net": "GND",
+   "net": "SCR_BASE",
    "x": 6.6,
-   "y": 8.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "y": 7.4,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q1",
    "num": "2",
-   "net": "SCR_BASE",
-   "x": 7.87,
-   "y": 8.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "net": "GND",
+   "x": 6.6,
+   "y": 9.3,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q1",
    "num": "3",
    "net": "SCR_SW",
-   "x": 9.14,
-   "y": 8.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "x": 8.475,
+   "y": 8.35,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q2",
    "num": "1",
-   "net": "+3V3",
+   "net": "SCR_PBASE",
    "x": 6.6,
-   "y": 12.9,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "y": 11.4,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q2",
    "num": "2",
-   "net": "SCR_PBASE",
-   "x": 7.87,
-   "y": 12.9,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "net": "+3V3",
+   "x": 6.6,
+   "y": 13.3,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q2",
    "num": "3",
    "net": "TFT_VCC",
-   "x": 9.14,
-   "y": 12.9,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "x": 8.475,
+   "y": 12.35,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q3",
    "num": "1",
-   "net": "GND",
+   "net": "LED_BASE",
    "x": 44.4,
    "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q3",
    "num": "2",
-   "net": "LED_BASE",
-   "x": 45.67,
-   "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "net": "GND",
+   "x": 44.4,
+   "y": 18.9,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q3",
    "num": "3",
    "net": "LED_SW",
-   "x": 46.94,
-   "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "x": 46.275,
+   "y": 17.95,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q4",
    "num": "1",
-   "net": "VBAT",
+   "net": "LED_PBASE",
    "x": 50.0,
    "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q4",
    "num": "2",
-   "net": "LED_PBASE",
-   "x": 51.27,
-   "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "net": "VBAT",
+   "x": 50.0,
+   "y": 18.9,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q4",
    "num": "3",
    "net": "LED_VDD",
-   "x": 52.54,
-   "y": 17.0,
-   "w": 1.05,
-   "h": 1.5,
-   "drill": 0.75,
-   "plated": true
+   "x": 51.875,
+   "y": 17.95,
+   "w": 1.475,
+   "h": 0.6,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q5",
    "num": "1",
-   "net": "GND",
+   "net": "HAPTIC_BASE",
    "x": 45.5,
-   "y": 41.14,
-   "w": 1.5,
-   "h": 1.05,
-   "drill": 0.75,
-   "plated": true
+   "y": 40.475,
+   "w": 0.6,
+   "h": 1.475,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q5",
    "num": "2",
-   "net": "HAPTIC_BASE",
-   "x": 45.5,
-   "y": 39.87,
-   "w": 1.5,
-   "h": 1.05,
-   "drill": 0.75,
-   "plated": true
+   "net": "GND",
+   "x": 47.4,
+   "y": 40.475,
+   "w": 0.6,
+   "h": 1.475,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "Q5",
    "num": "3",
    "net": "MOTOR_N",
-   "x": 45.5,
+   "x": 46.45,
    "y": 38.6,
-   "w": 1.5,
-   "h": 1.05,
-   "drill": 0.75,
-   "plated": true
+   "w": 0.6,
+   "h": 1.475,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R1",
    "num": "1",
    "net": "LDR_PWR",
    "x": 18.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R1",
@@ -701,21 +734,21 @@
    "net": "SCR_BASE",
    "x": 18.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R10",
    "num": "1",
    "net": "HAPTIC_DRV",
    "x": 33.5,
-   "y": 35.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 29.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R10",
@@ -723,21 +756,21 @@
    "net": "GND",
    "x": 33.5,
    "y": 27.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R13",
    "num": "1",
    "net": "HAPTIC_DRV",
    "x": 33.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R13",
@@ -745,21 +778,21 @@
    "net": "HAPTIC_BASE",
    "x": 33.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R18",
    "num": "1",
    "net": "VBAT",
    "x": 27.5,
-   "y": 35.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 29.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R18",
@@ -767,21 +800,21 @@
    "net": "VBAT_SENSE",
    "x": 27.5,
    "y": 27.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R19",
    "num": "1",
    "net": "VBAT_SENSE",
    "x": 30.5,
-   "y": 35.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 29.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R19",
@@ -789,21 +822,21 @@
    "net": "GND",
    "x": 30.5,
    "y": 27.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R2",
    "num": "1",
    "net": "SCR_SW",
    "x": 21.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R2",
@@ -811,21 +844,21 @@
    "net": "SCR_PBASE",
    "x": 21.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R20",
    "num": "1",
    "net": "LDR_SENSE",
    "x": 24.5,
-   "y": 35.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 29.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R20",
@@ -833,10 +866,10 @@
    "net": "GND",
    "x": 24.5,
    "y": 27.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R21",
@@ -865,11 +898,11 @@
    "num": "1",
    "net": "+3V3",
    "x": 18.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R22",
@@ -877,21 +910,21 @@
    "net": "SDA",
    "x": 18.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R23",
    "num": "1",
    "net": "+3V3",
    "x": 21.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R23",
@@ -899,21 +932,21 @@
    "net": "SCL",
    "x": 21.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R3",
    "num": "1",
    "net": "+3V3",
    "x": 24.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R3",
@@ -921,21 +954,21 @@
    "net": "SCR_PBASE",
    "x": 24.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R4",
    "num": "1",
    "net": "LDR_PWR",
    "x": 30.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R4",
@@ -943,21 +976,21 @@
    "net": "LED_BASE",
    "x": 30.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R5",
    "num": "1",
    "net": "LED_SW",
    "x": 33.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R5",
@@ -965,21 +998,21 @@
    "net": "LED_PBASE",
    "x": 33.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R6",
    "num": "1",
    "net": "VBAT",
    "x": 30.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R6",
@@ -987,21 +1020,21 @@
    "net": "LED_PBASE",
    "x": 30.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R7",
    "num": "1",
    "net": "LED_DATA",
    "x": 27.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R7",
@@ -1009,21 +1042,21 @@
    "net": "LED_DIN",
    "x": 27.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R8",
    "num": "1",
    "net": "TFT_VCC",
    "x": 27.5,
-   "y": 15.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 9.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R8",
@@ -1031,21 +1064,21 @@
    "net": "TFT_RES",
    "x": 27.5,
    "y": 7.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R9",
    "num": "1",
    "net": "LDR_PWR",
    "x": 24.5,
-   "y": 25.12,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "y": 19.325,
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "R9",
@@ -1053,10 +1086,10 @@
    "net": "GND",
    "x": 24.5,
    "y": 17.5,
-   "w": 1.6,
-   "h": 1.6,
-   "drill": 0.8,
-   "plated": true
+   "w": 1.4,
+   "h": 1.025,
+   "drill": 0.0,
+   "plated": false
   },
   {
    "ref": "SW1",
