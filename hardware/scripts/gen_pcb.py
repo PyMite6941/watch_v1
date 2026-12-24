@@ -264,7 +264,8 @@ def build():
     # 2 mm mask opening), and Freerouting does not see those: a small no-copper rule area
     # around each one is exported as a keepout, so the router leaves it clear.
     for ref in ("FID1", "FID2", "FID3"):
-        cx, cy = pad_xy(fps[ref], "1")
+        x0, y0, x1, y1 = pad_box(fps[ref])           # a fiducial's one pad has no number
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         r = 1.6
         zone = pcbnew.ZONE(board)
         zone.SetIsRuleArea(True)
