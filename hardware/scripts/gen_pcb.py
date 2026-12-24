@@ -63,7 +63,7 @@ PLACE = {
     "C4": (TOP, 0, 7.0, 23.7),
     "J4": (TOP, 0, 9.78, 26.96),          # lies flat, opening faces the case's left side above the charger port
     "R21": (TOP, 0, 5.0, 36.2),           # light sensor, seen through the lid
-    "D1": (TOP, 90, 11.3, 33.0),          # SS14 (SMA) standing up the board, between the light sensor and the screen
+    "D1": (TOP, 0, 10.65, 36.8),          # B5819W (SOD-123), centre (12.3, 36.8): clear of R21, J4 and the screen
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
     "D3": (TOP, 0, 47.95, 8.85),          # WS2812B 5 x 5 mm (pads 4.9 x 3.3 mm apart), centre (50.4, 10.5): the lid's half-hexagon dome sits over it
     "Q3": (TOP, 0, 44.4, 17.0),
@@ -331,9 +331,9 @@ def check(fps):
             sx0, sy0, sx1, sy1 = SCREEN
             inside = x2 > sx0 and x0 < sx1 and y2 > sy0 and y0 < sy1
             expect(not inside, f"{ref} is not under the screen")
-            if ref == "D1":                              # the SS14 body is 4.3 x 2.6 mm and 2.3 mm tall
+            if ref == "D1":                              # the B5819W is 3.7 mm long with its leads, 1.6 mm wide
                 cx = (x0 + x2) / 2
-                half = 2.15 if x2 - x0 > y2 - y0 else 1.3
+                half = 1.85 if x2 - x0 > y2 - y0 else 0.8
                 expect(cx + half < sx0, f"{ref} body stays clear of the screen and its stand")
         if ref.startswith("R") and ref != "R21":
             expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
