@@ -30,10 +30,10 @@ SUPERMINI = {1: "GPIO5", 2: "GPIO6", 3: "GPIO7", 4: "GPIO8", 5: "GPIO9", 6: "GPI
 # 1.3" IPS colour screen module (ST7789, 240x240), header printed GND VCC SCL SDA RES DC BLK.
 # SCL/SDA on this module are the SPI clock and data lines, not I2C.
 SCREEN = {"GND": 1, "VCC": 2, "SCL": 3, "SDA": 4, "RES": 5, "DC": 6, "BLK": 7}
-# WS2812D-F5 5 mm addressable LED (Worldsemi datasheet): 1 DOUT, 2 VDD, 3 GND, 4 DIN.
-WS2812D = {"DOUT": 1, "VDD": 2, "GND": 3, "DIN": 4}
-# TO-92 transistors as the footprint numbers them: 1 E, 2 B, 3 C (2N2222 / 2N3906 are E-B-C).
-E, B, C = 1, 2, 3
+# WS2812B 5 x 5 mm addressable LED (Worldsemi datasheet): 1 VDD, 2 DOUT, 3 VSS (GND), 4 DIN.
+WS2812B = {"VDD": 1, "DOUT": 2, "GND": 3, "DIN": 4}
+# SOT-23 transistors as the footprint numbers them: 1 B, 2 E, 3 C (MMBT3904 / MMBT3906 are B-E-C).
+B, E, C = 1, 2, 3
 
 failures = 0
 
@@ -104,11 +104,11 @@ def main():
     check(through(("J5", SCREEN["VCC"]), "R8", ("J5", SCREEN["RES"])) and {net("C1", 1), net("C1", 2)} == {"TFT_RES", "GND"},
           "screen reset: R8 from its supply, C1 to ground (reset pulse at every power-up)")
 
-    print("Party-mode LED (WS2812D-F5 on the battery)")
-    check(through(("U1", gpio_pad[2]), "R7", ("D3", WS2812D["DIN"])), "GPIO2 - R7 - LED data in")
-    check(net("D3", WS2812D["DOUT"]).startswith("unconnected") or net("D3", WS2812D["DOUT"]) == "(not connected)",
+    print("Party-mode LED (WS2812B on the battery)")
+    check(through(("U1", gpio_pad[2]), "R7", ("D3", WS2812B["DIN"])), "GPIO2 - R7 - LED data in")
+    check(net("D3", WS2812B["DOUT"]).startswith("unconnected") or net("D3", WS2812B["DOUT"]) == "(not connected)",
           "LED data out is left open")
-    check(net("D3", WS2812D["GND"]) == "GND" and net("D3", WS2812D["VDD"]) == "LED_VDD", "LED powered from LED_VDD")
+    check(net("D3", WS2812B["GND"]) == "GND" and net("D3", WS2812B["VDD"]) == "LED_VDD", "LED powered from LED_VDD")
     check(through(("U1", gpio_pad[21]), "R4", ("Q3", B)) and net("Q3", E) == "GND",
           "LED switch: GPIO21 - R4 - Q3 base, Q3 emitter to ground")
     check(through(("Q3", C), "R5", ("Q4", B)) and through(("Q4", B), "R6", ("J2", 2)),

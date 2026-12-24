@@ -1,4 +1,9 @@
-"""Watch V1 (board r7, colour screen) - the single source of truth for the circuit.
+"""Watch V1 (board r8, colour screen, surface-mount) - the single source of truth for the circuit.
+
+r8 swaps the 29 small through-hole parts (resistors, capacitors, transistors, diodes,
+party LED) for surface-mount ones on the top side, so they can be placed on solder paste
+and reflowed in one pass. The SuperMini, screen header, accessory socket, wire pads,
+light sensor and the two tall buttons stay through-hole. The circuit is unchanged.
 
 gen_sch.py turns this into the KiCad schematic, gen_pcb.py into the board.
 Each part: reference, library symbol, value, footprint, {pin number: net}.
@@ -6,9 +11,9 @@ A net of None means "deliberately not connected".
 """
 
 R_V = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
-R_H = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"   # lies flat, under the screen
-TO92 = "Package_TO_SOT_THT:TO-92_Inline"
-CAP = "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
+R_H = "Resistor_SMD:R_0805_2012Metric"      # 0805: the easiest size to place by hand; sits under the screen
+SOT23 = "Package_TO_SOT_SMD:SOT-23"     # MMBT3904 / MMBT3906: pin 1 base, 2 emitter, 3 collector
+CAP = "Capacitor_SMD:C_0805_2012Metric"
 
 PARTS = []
 
@@ -48,26 +53,26 @@ part("J5", "Connector_Generic:Conn_01x07", "SCREEN (GND VCC SCL SDA RES DC BLK)"
 # The screen only has power while the watch is awake (its backlight alone draws about
 # 30 mA): LDR_PWR switches Q1, which switches the high-side PNP Q2.
 part("R1", "Device:R", "4.7k", R_H, {"1": "LDR_PWR", "2": "SCR_BASE"})
-part("Q1", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "SCR_BASE", "3": "SCR_SW"})
+part("Q1", "Transistor_BJT:MMBT3904", "MMBT3904", SOT23, {"1": "SCR_BASE", "2": "GND", "3": "SCR_SW"})
 part("R2", "Device:R", "1k", R_H, {"1": "SCR_SW", "2": "SCR_PBASE"})
 part("R3", "Device:R", "10k", R_H, {"1": "+3V3", "2": "SCR_PBASE"})
-part("Q2", "Transistor_BJT:Q_PNP_EBC", "2N3906", TO92, {"1": "+3V3", "2": "SCR_PBASE", "3": "TFT_VCC"})
+part("Q2", "Transistor_BJT:MMBT3906", "MMBT3906", SOT23, {"1": "SCR_PBASE", "2": "+3V3", "3": "TFT_VCC"})
 part("C2", "Device:C", "100nF", CAP, {"1": "TFT_VCC", "2": "GND"})
 # Reset: held low for about a millisecond each time the screen is powered up.
 part("R8", "Device:R", "10k", R_H, {"1": "TFT_VCC", "2": "TFT_RES"})
 part("C1", "Device:C", "100nF", CAP, {"1": "TFT_RES", "2": "GND"})
 
-# ---- Party-mode LED: WS2812D-F5, a 5 mm LED with its own colour chip, one data wire.
-# Legs: 1 DOUT, 2 VDD, 3 GND, 4 DIN. It needs 3.7-5.3 V, so it runs from the battery,
+# ---- Party-mode LED: WS2812B, a 5 x 5 mm surface-mount LED with its own colour chip, one data wire.
+# Pads: 1 VDD, 2 DOUT, 3 VSS (GND), 4 DIN. It needs 3.5-5.3 V, so it runs from the battery,
 # switched like the screen (Q3, Q4) so it draws nothing while the watch sleeps.
-part("D3", "watch_v1:WS2812D-F5", "WS2812D-F5", "LED_THT:LED_D5.0mm-4_RGB",
-     {"1": None, "2": "LED_VDD", "3": "GND", "4": "LED_DIN"})
+part("D3", "LED:WS2812B", "WS2812B", "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+     {"1": "LED_VDD", "2": None, "3": "GND", "4": "LED_DIN"})
 part("R7", "Device:R", "330", R_H, {"1": "LED_DATA", "2": "LED_DIN"})
 part("R4", "Device:R", "4.7k", R_H, {"1": "LDR_PWR", "2": "LED_BASE"})
-part("Q3", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "LED_BASE", "3": "LED_SW"})
+part("Q3", "Transistor_BJT:MMBT3904", "MMBT3904", SOT23, {"1": "LED_BASE", "2": "GND", "3": "LED_SW"})
 part("R5", "Device:R", "1k", R_H, {"1": "LED_SW", "2": "LED_PBASE"})
 part("R6", "Device:R", "10k", R_H, {"1": "VBAT", "2": "LED_PBASE"})
-part("Q4", "Transistor_BJT:Q_PNP_EBC", "2N3906", TO92, {"1": "VBAT", "2": "LED_PBASE", "3": "LED_VDD"})
+part("Q4", "Transistor_BJT:MMBT3906", "MMBT3906", SOT23, {"1": "LED_PBASE", "2": "VBAT", "3": "LED_VDD"})
 part("C5", "Device:C", "100nF", CAP, {"1": "LED_VDD", "2": "GND"})
 # Keeps both switches off while the MCU is asleep or booting (its pins float then).
 part("R9", "Device:R", "100k", R_H, {"1": "LDR_PWR", "2": "GND"})
@@ -75,8 +80,8 @@ part("R9", "Device:R", "100k", R_H, {"1": "LDR_PWR", "2": "GND"})
 # ---- Haptic motor (low-side switch + flyback diode).
 part("R13", "Device:R", "1k", R_H, {"1": "HAPTIC_DRV", "2": "HAPTIC_BASE"})
 part("R10", "Device:R", "100k", R_H, {"1": "HAPTIC_DRV", "2": "GND"})   # motor stays off while the pin floats
-part("Q5", "Transistor_BJT:Q_NPN_EBC", "2N2222", TO92, {"1": "GND", "2": "HAPTIC_BASE", "3": "MOTOR_N"})
-part("D2", "Device:D", "1N4148", "Diode_THT:D_DO-35_SOD27_P2.54mm_Vertical_AnodeUp", {"1": "+3V3", "2": "MOTOR_N"})
+part("Q5", "Transistor_BJT:MMBT3904", "MMBT3904", SOT23, {"1": "HAPTIC_BASE", "2": "GND", "3": "MOTOR_N"})
+part("D2", "Device:D", "1N4148WS", "Diode_SMD:D_SOD-323", {"1": "+3V3", "2": "MOTOR_N"})
 part("J3", "Connector_Generic:Conn_01x02", "MOTOR (+, -)", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
      {"1": "+3V3", "2": "MOTOR_N"})
 
@@ -99,7 +104,7 @@ part("R20", "Device:R", "10k", R_H, {"1": "LDR_SENSE", "2": "GND"})
 # Charging has its OWN port: the TP4056 module's USB socket. The module's input
 # is deliberately NOT tied to VBUS, so the SuperMini's USB-C is for data only
 # and nothing plugged in there can back-feed the charger.
-part("D1", "Device:D_Schottky", "1N5819", "Diode_THT:D_DO-41_SOD81_P2.54mm_Vertical_AnodeUp",
+part("D1", "Device:D_Schottky", "SS14", "Diode_SMD:D_SMA",
      {"1": "VBUS", "2": "VBAT"})
 part("J2", "Connector_Generic:Conn_01x03", "TP4056 (GND, OUT+, CHRG)",
      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
@@ -133,6 +138,9 @@ for i in range(4):
 # Two plain holes that the printed screen stand's pegs drop into.
 for i in range(2):
     part(f"H{5 + i}", "Mechanical:MountingHole", "stand peg", "MountingHole:MountingHole_2.2mm_M2", {})
+# Three fiducials: copper dots that a stencil jig or a pick-and-place camera lines up on.
+for i in range(3):
+    part(f"FID{i + 1}", "Mechanical:Fiducial", "fiducial", "Fiducial:Fiducial_1mm_Mask2mm", {})
 
 POWER_NETS = ["GND", "+3V3", "VBUS", "VBAT"]
 

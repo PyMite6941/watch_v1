@@ -188,11 +188,13 @@ POS = {
 }
 for i in range(6):
     POS[f"H{i + 1}"] = (101.6 + 12.7 * i, 259.08)
+for i in range(3):
+    POS[f"FID{i + 1}"] = (177.8 + 12.7 * i, 259.08)
 
 TITLES = [
     (30.48, 55.88, "MCU: ESP32-C3 SuperMini (only GPIO0-10, 20, 21 exist)"),
     (149.86, 55.88, "Screen: 1.3 inch colour IPS, 240x240, ST7789 (7-pin module) - powered only while awake"),
-    (149.86, 119.38, "Party-mode LED: WS2812D-F5 on the battery, powered only while awake"),
+    (149.86, 119.38, "Party-mode LED: WS2812B (5 x 5 mm) on the battery, powered only while awake"),
     (30.48, 147.32, "Buttons"),
     (30.48, 205.74, "Battery sense"),
     (88.9, 205.74, "Light sensor"),
@@ -201,7 +203,7 @@ TITLES = [
     (243.84, 246.38, "DS3231 RTC module"),
     (292.1, 162.56, "Haptic motor"),
     (30.48, 256.54, "Power flags (ERC only)"),
-    (96.52, 248.92, "Mounting holes (H5, H6: screen stand pegs)"),
+    (96.52, 248.92, "Mounting holes (H5, H6: screen stand pegs) and fiducials"),
 ]
 
 # How to find pin 1 on the real parts. Shown on the sheet next to each block.
@@ -219,10 +221,10 @@ NOTES = [
      "GND VCC SCL SDA RES DC BLK. SCL/SDA here are SPI clock/data, not I2C.\n"
      "BLK is tied to the screen's VCC, so the backlight is on whenever the screen has power."),
     (149.86, 101.6 + 55.88,
-     "Q1-Q5 (TO-92): flat face towards you, legs pointing down: left = E (1), middle = B (2), right = C (3).\n"
-     "2N2222/PN2222A (NPN) and 2N3906 (PNP) are both E-B-C."),
+     "Q1-Q5 (SOT-23): two legs on one side, one on the other. Pin 1 = B, pin 2 = E (the two-leg side),\n"
+     "pin 3 = C (the single leg). MMBT3904 (NPN, marked 1A) and MMBT3906 (PNP, marked 2A) are both B-E-C."),
     (292.1, 152.4,
-     "D3 legs (WS2812D-F5): 1 DOUT, 2 VDD, 3 GND, 4 DIN.\nDOUT is left open."),
+     "D3 pads (WS2812B): 1 VDD, 2 DOUT, 3 VSS (GND), 4 DIN.\nPad 1 is the corner with the cut mark. DOUT is left open."),
     (279.4, 241.3,
      "D1, D2: the band printed on the body is the cathode (K, pin 1)."),
     (165.1, 236.22,
@@ -243,7 +245,7 @@ WATCH_NOTE = "Pins with the same label are connected. Generated from hardware/sc
 
 
 def build(parts=None, pos=None, titles=None, notes=None, power_nets=None, project=PROJECT,
-          title="Watch V1 - ESP32-C3 SuperMini colour-screen watch", rev="7", note=WATCH_NOTE,
+          title="Watch V1 - ESP32-C3 SuperMini colour-screen watch (surface-mount)", rev="8", note=WATCH_NOTE,
           paper="A3", key="", flag_y=266.7):
     """Returns the sheet. The defaults draw the watch; the add-on boards pass their own
     parts (gen_pack_base_sch.py). `key` keeps their UUIDs apart from the watch's."""
