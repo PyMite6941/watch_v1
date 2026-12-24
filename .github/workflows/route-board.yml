@@ -22,6 +22,7 @@ on:
       - hardware/scripts/freeroute.py
       - hardware/scripts/check_wiring.py
       - hardware/scripts/gen_sch.py
+      - hardware/scripts/export_fab.py
       - hardware/kicad/watch_v1.kicad_sch
       - firmware/watch_v1/config.h   # the wiring audit checks the pins in it
       - .github/workflows/route-board.yml
