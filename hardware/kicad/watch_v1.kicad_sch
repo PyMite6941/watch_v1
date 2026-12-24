@@ -8061,7 +8061,7 @@
 			)
 		)
 		(property "Value"
-			"SS14"
+			"B5819W"
 			(at 294.64 223.52 0)
 			(effects
 				(font
@@ -8070,7 +8070,7 @@
 			)
 		)
 		(property "Footprint"
-			"Diode_SMD:D_SMA"
+			"Diode_SMD:D_SOD-123"
 			(at 294.64 220.98 0)
 			(hide yes)
 			(effects
