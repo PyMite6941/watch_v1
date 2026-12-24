@@ -58,11 +58,13 @@ def main():
             refs = set(re.findall(r"Footprint (\S+)", "".join(details)))
             if refs in ALLOWED_OVERLAPS:
                 continue
-        problems.append(head)
+        problems.append((head, details))
     if problems:
         print(f"\n{len(problems)} problem(s) - not exporting. First few:")
-        for p in problems[:8]:
-            print("  ", p)
+        for head, details in problems[:8]:
+            print("  ", head)
+            for d in details[:4]:            # the items involved, so the log alone says where to look
+                print("     ", d.strip())
         print("\n'Missing connection' means the board is not fully routed yet: see hardware/README.md.")
         return 1
     out = os.path.join(FAB, "gerbers")

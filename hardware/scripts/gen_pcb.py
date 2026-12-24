@@ -41,41 +41,47 @@ HOLES = [(3, 3), (55, 3), (3, 41), (55, 41)]
 POWER_NETS = ["GND", "+3V3", "VBUS", "VBAT", "MOTOR_N", "TFT_VCC", "LED_VDD"]
 
 # The screen module (1.3" ST7789, 27.78 x 39.22 mm) sits portrait over the middle of the
-# board, 4.5 mm up on the printed screen stand. Only flat resistors and trimmed pin
+# board, 4.5 mm up on the printed screen stand. Only the 0805 resistors and trimmed pin
 # stubs go under it. Its outline on the board:
 SCREEN = (15.11, 2.39, 42.89, 41.61)
 UNDER_SCREEN_OK = ("R", "J5", "J1", "J2", "J3", "H")      # refs allowed inside SCREEN (top side)
 
 TOP, BOT = "top", "bottom"
-# ref: (side, rotation, x, y) where x, y is the top-left corner of the box around the pad centres
+# ref: (side, rotation, x, y) where x, y is the top-left corner of the box around the pad centres.
+# r8: every surface-mount part is on the TOP side, so one stencil and one reflow pass solder
+# them all; the through-hole parts that stay (U1, J1-J5, SW1, SW2, R21) keep their r7 places.
 PLACE = {
     "U1": (BOT, None, 37.86, 21.2),       # rotation chosen so the USB-C end faces the right edge
     "J5": (TOP, 90, 21.38, 3.85),         # screen header, pin 1 (GND) on the left
     # --- top-left strip: screen power switch, MODE button, accessory socket, light sensor
-    "Q1": (TOP, 0, 6.6, 8.0),
+    "Q1": (TOP, 0, 6.6, 7.4),
     "C2": (TOP, 90, 12.95, 5.85),         # standing on edge (turned 90) so the 5 mm disc stays clear of the screen stand
-    "Q2": (TOP, 0, 6.6, 12.9),
+    "Q2": (TOP, 0, 6.6, 11.4),           # SOT-23s moved up 0.6 and 1.5 mm: Q2's courtyard clears SW1
     "C1": (TOP, 90, 12.95, 11.35),
     "SW1": (TOP, 0, 4.0, 16.5),
     "C3": (TOP, 0, 1.6, 23.7),
     "C4": (TOP, 0, 7.0, 23.7),
     "J4": (TOP, 0, 9.78, 26.96),          # lies flat, opening faces the case's left side above the charger port
     "R21": (TOP, 0, 5.0, 36.2),           # light sensor, seen through the lid
-    "D1": (TOP, 0, 11.3, 36.8),
+    "D1": (TOP, 0, 10.65, 36.8),          # B5819W (SOD-123), centre (12.3, 36.8): clear of R21, J4 and the screen
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
-    "D3": (TOP, 0, 48.5, 10.5),           # LED centre (50.4, 10.5): the lid's half-hexagon dome sits over it
+    "D3": (TOP, 0, 47.95, 8.85),          # WS2812B 5 x 5 mm (pads 4.9 x 3.3 mm apart), centre (50.4, 10.5): the lid's half-hexagon dome sits over it
     "Q3": (TOP, 0, 44.4, 17.0),
     "Q4": (TOP, 0, 50.0, 17.0),
     "C5": (TOP, 90, 56.0, 15.75),
     "SW2": (TOP, 0, 47.0, 26.5),
     "Q5": (TOP, 90, 45.5, 38.6),
-    "D2": (TOP, 90, 48.9, 39.0),
+    "D2": (TOP, 90, 49.6, 39.0),          # 0.7 mm right of r7: its courtyard clears Q5's
     # --- wire pads for the modules on the case floor (soldered from the bottom)
     "J1": (BOT, 90, 8.0, 2.0),            # DS3231 clock module
     "J2": (BOT, 90, 11.0, 41.0),          # TP4056 charger
     "J3": (BOT, 90, 19.8, 41.0),          # vibration motor
     "H5": (TOP, 0, 16.6, 30.0),           # screen stand pegs
     "H6": (TOP, 0, 41.6, 11.0),
+    # --- fiducials for the stencil jig and a pick-and-place camera: three corners, not in a line
+    "FID1": (TOP, 0, 2.5, 10.0),
+    "FID2": (TOP, 0, 56.0, 7.5),
+    "FID3": (TOP, 0, 43.5, 42.0),           # below the screen's outline, left of Q5
 }
 # Flat resistors under the screen, in three rows of up to six, 3 mm apart (pad 2 at the top).
 # The vibration motor is glued to the case floor, so their pin stubs need no room under it.
@@ -92,13 +98,13 @@ for i, (hx, hy) in enumerate(HOLES):
     PLACE[f"H{i + 1}"] = (TOP, 0, hx, hy)
 
 SILK = [  # (text, x, y, side, size)
-    ("WATCH V1 r7", 29.0, 42.6, BOT, 0.8),
+    ("WATCH V1 r8 SMD", 29.0, 42.6, BOT, 0.8),
     ("PCBWay", 29.0, 40.4, BOT, 1.0),                        # sponsor credit (PCBWay Future Innovators Program)
     ("MODE", 7.25, 14.9, TOP, 0.8),
     ("SET", 50.25, 33.0, TOP, 0.8),
     ("1", 21.38, 1.9, TOP, 0.8),                              # screen header pin 1 (GND)
     ("SCREEN", 29.0, 1.4, BOT, 0.8),
-    ("1", 48.5, 8.6, TOP, 0.8),                               # LED leg 1 (DOUT)
+    ("1", 46.0, 8.85, TOP, 0.8),                               # LED pad 1 (VDD)
     ("1", 13.9, 26.96, TOP, 0.8),                             # accessory socket pin 1
     ("RTC 3V3 SDA SCL NC GND", 13.08, 4.0, BOT, 0.8),
     ("G BAT CHG", 13.54, 39.3, BOT, 0.8),
@@ -254,6 +260,27 @@ def build():
             fp.Reference().SetVisible(False)
         fps[ref] = fp
 
+    # Fiducials need a bare ring of board around them (their pads ask for 0.6 mm clearance and a
+    # 2 mm mask opening), and Freerouting does not see those: a small no-copper rule area
+    # around each one is exported as a keepout, so the router leaves it clear.
+    for ref in ("FID1", "FID2", "FID3"):
+        x0, y0, x1, y1 = pad_box(fps[ref])           # a fiducial's one pad has no number
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        r = 1.6
+        zone = pcbnew.ZONE(board)
+        zone.SetIsRuleArea(True)
+        zone.SetLayer(pcbnew.F_Cu)
+        zone.SetDoNotAllowTracks(True)
+        zone.SetDoNotAllowVias(True)
+        for setter, value in (("SetDoNotAllowZoneFills", True), ("SetDoNotAllowCopperPour", True),
+                              ("SetDoNotAllowPads", False), ("SetDoNotAllowFootprints", False)):
+            if hasattr(zone, setter):
+                getattr(zone, setter)(value)
+        for dx, dy in ((-r, -r), (r, -r), (r, r), (-r, r)):
+            zone.AppendCorner(pt(cx + dx, cy + dy), -1)
+        zone.SetZoneName(f"{ref} keepout")
+        board.Add(zone)
+
     for a, b in (((0, 0), (BOARD_W, 0)), ((BOARD_W, 0), (BOARD_W, BOARD_H)),
                  ((BOARD_W, BOARD_H), (0, BOARD_H)), ((0, BOARD_H), (0, 0))):
         seg = pcbnew.PCB_SHAPE(board)
@@ -292,9 +319,8 @@ def check(fps):
     p1, p7 = pad_xy(fps["J5"], "1"), pad_xy(fps["J5"], "7")
     expect(abs(p1[0] - 21.38) < 0.01 and abs(p7[0] - 36.62) < 0.01 and abs(p1[1] - p7[1]) < 0.01,
            "screen header runs left to right along the top, pin 1 (GND) on the left")
-    x1, y1 = pad_xy(fps["D3"], "1")
-    x4, _ = pad_xy(fps["D3"], "4")
-    expect(abs((x1 + x4) / 2 - 50.4) < 0.05 and abs(y1 - 10.5) < 0.01, "LED centre at (50.4, 10.5), under the dome")
+    lx0, ly0, lx1, ly1 = pad_box(fps["D3"])
+    expect(abs((lx0 + lx1) / 2 - 50.4) < 0.05 and abs((ly0 + ly1) / 2 - 10.5) < 0.05, "LED centre at (50.4, 10.5), under the dome")
     j4 = [pad_xy(fps["J4"], n) for n in "123456"]
     expect(max(x for x, _ in j4) < 12.5 and abs(j4[0][1] - 26.96) < 0.01, "accessory socket at the left edge, pin 1 at (12.32, 26.96)")
     for ref, fp in fps.items():
@@ -305,16 +331,10 @@ def check(fps):
             sx0, sy0, sx1, sy1 = SCREEN
             inside = x2 > sx0 and x0 < sx1 and y2 > sy0 and y0 < sy1
             expect(not inside, f"{ref} is not under the screen")
-            if ref.startswith("Q"):                      # a TO-92 body is about 4.8 mm across, centred on pad 2
-                cx = pad_xy(fp, "2")[0]
-                body_in = cx + 2.45 > sx0 and cx - 2.45 < sx1 and y2 > sy0 and y0 < sy1
-                expect(not body_in, f"{ref} body (5 mm tall) stays clear of the screen above it")
-            if ref.startswith("C"):                      # a 100 nF disc is about 5 mm across and 2.6 mm thick, 7 mm tall
-                (ax, ay), (bx, by) = pad_xy(fp, "1"), pad_xy(fp, "2")
-                cx, cy = (ax + bx) / 2, (ay + by) / 2
-                hx, hy = (2.6, 1.3) if abs(ay - by) < 0.1 else (1.3, 2.6)
-                body_in = cx + hx > sx0 - 0.3 and cx - hx < sx1 + 0.3 and cy + hy > sy0 - 0.3 and cy - hy < sy1 + 0.3
-                expect(not body_in, f"{ref} disc (7 mm tall) stays clear of the screen and its stand")
+            if ref == "D1":                              # the B5819W is 3.7 mm long with its leads, 1.6 mm wide
+                cx = (x0 + x2) / 2
+                half = 1.85 if x2 - x0 > y2 - y0 else 0.8
+                expect(cx + half < sx0, f"{ref} body stays clear of the screen and its stand")
         if ref.startswith("R") and ref != "R21":
             expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
     return ok

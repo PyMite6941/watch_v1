@@ -16,6 +16,8 @@ addons/                add-on packs: the Pack Base board (routed, design-rule cl
 
 **Edit `design.py`, not the KiCad files** — anything changed by hand in the schematic or in the footprint positions is overwritten the next time the scripts run. Tracks are the exception: see below.
 
+> **Branch `smd-rev2`:** board r8 swaps the small parts for surface-mount ones you can reflow. See [docs/SMD_REV2.md](../docs/SMD_REV2.md) for the changes and how to build it.
+
 ## Current state — revision 6
 
 | Check | Result |
