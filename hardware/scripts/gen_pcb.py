@@ -65,7 +65,7 @@ PLACE = {
     "R21": (TOP, 0, 5.0, 36.2),           # light sensor, seen through the lid
     "D1": (TOP, 0, 10.8, 36.8),           # SS14 (SMA, pads 4 mm apart): its body ends left of the screen
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
-    "D3": (TOP, 0, 47.95, 8.9),           # WS2812B 5 x 5 mm, centre (50.4, 10.5): the lid's half-hexagon dome sits over it
+    "D3": (TOP, 0, 47.95, 8.85),          # WS2812B 5 x 5 mm (pads 4.9 x 3.3 mm apart), centre (50.4, 10.5): the lid's half-hexagon dome sits over it
     "Q3": (TOP, 0, 44.4, 17.0),
     "Q4": (TOP, 0, 50.0, 17.0),
     "C5": (TOP, 90, 56.0, 15.75),
@@ -104,7 +104,7 @@ SILK = [  # (text, x, y, side, size)
     ("SET", 50.25, 33.0, TOP, 0.8),
     ("1", 21.38, 1.9, TOP, 0.8),                              # screen header pin 1 (GND)
     ("SCREEN", 29.0, 1.4, BOT, 0.8),
-    ("1", 46.0, 8.9, TOP, 0.8),                               # LED pad 1 (VDD)
+    ("1", 46.0, 8.85, TOP, 0.8),                               # LED pad 1 (VDD)
     ("1", 13.9, 26.96, TOP, 0.8),                             # accessory socket pin 1
     ("RTC 3V3 SDA SCL NC GND", 13.08, 4.0, BOT, 0.8),
     ("G BAT CHG", 13.54, 39.3, BOT, 0.8),
