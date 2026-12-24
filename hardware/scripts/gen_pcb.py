@@ -54,16 +54,16 @@ PLACE = {
     "U1": (BOT, None, 37.86, 21.2),       # rotation chosen so the USB-C end faces the right edge
     "J5": (TOP, 90, 21.38, 3.85),         # screen header, pin 1 (GND) on the left
     # --- top-left strip: screen power switch, MODE button, accessory socket, light sensor
-    "Q1": (TOP, 0, 6.6, 8.0),
+    "Q1": (TOP, 0, 6.6, 7.4),
     "C2": (TOP, 90, 12.95, 5.85),         # standing on edge (turned 90) so the 5 mm disc stays clear of the screen stand
-    "Q2": (TOP, 0, 6.6, 12.9),
+    "Q2": (TOP, 0, 6.6, 11.4),           # SOT-23s moved up 0.6 and 1.5 mm: Q2's courtyard clears SW1
     "C1": (TOP, 90, 12.95, 11.35),
     "SW1": (TOP, 0, 4.0, 16.5),
     "C3": (TOP, 0, 1.6, 23.7),
     "C4": (TOP, 0, 7.0, 23.7),
     "J4": (TOP, 0, 9.78, 26.96),          # lies flat, opening faces the case's left side above the charger port
     "R21": (TOP, 0, 5.0, 36.2),           # light sensor, seen through the lid
-    "D1": (TOP, 0, 10.8, 36.8),           # SS14 (SMA, pads 4 mm apart): its body ends left of the screen
+    "D1": (TOP, 90, 11.3, 33.0),          # SS14 (SMA) standing up the board, between the light sensor and the screen
     # --- top-right strip: party-mode LED under its dome, LED power switch, SET button, haptic driver
     "D3": (TOP, 0, 47.95, 8.85),          # WS2812B 5 x 5 mm (pads 4.9 x 3.3 mm apart), centre (50.4, 10.5): the lid's half-hexagon dome sits over it
     "Q3": (TOP, 0, 44.4, 17.0),
@@ -71,7 +71,7 @@ PLACE = {
     "C5": (TOP, 90, 56.0, 15.75),
     "SW2": (TOP, 0, 47.0, 26.5),
     "Q5": (TOP, 90, 45.5, 38.6),
-    "D2": (TOP, 90, 48.9, 39.0),
+    "D2": (TOP, 90, 49.6, 39.0),          # 0.7 mm right of r7: its courtyard clears Q5's
     # --- wire pads for the modules on the case floor (soldered from the bottom)
     "J1": (BOT, 90, 8.0, 2.0),            # DS3231 clock module
     "J2": (BOT, 90, 11.0, 41.0),          # TP4056 charger
@@ -260,6 +260,26 @@ def build():
             fp.Reference().SetVisible(False)
         fps[ref] = fp
 
+    # Fiducials need a bare ring of board around them (their pads ask for 0.6 mm clearance and a
+    # 2 mm mask opening), and Freerouting does not see those: a small no-copper rule area
+    # around each one is exported as a keepout, so the router leaves it clear.
+    for ref in ("FID1", "FID2", "FID3"):
+        cx, cy = pad_xy(fps[ref], "1")
+        r = 1.6
+        zone = pcbnew.ZONE(board)
+        zone.SetIsRuleArea(True)
+        zone.SetLayer(pcbnew.F_Cu)
+        zone.SetDoNotAllowTracks(True)
+        zone.SetDoNotAllowVias(True)
+        for setter, value in (("SetDoNotAllowZoneFills", True), ("SetDoNotAllowCopperPour", True),
+                              ("SetDoNotAllowPads", False), ("SetDoNotAllowFootprints", False)):
+            if hasattr(zone, setter):
+                getattr(zone, setter)(value)
+        for dx, dy in ((-r, -r), (r, -r), (r, r), (-r, r)):
+            zone.AppendCorner(pt(cx + dx, cy + dy), -1)
+        zone.SetZoneName(f"{ref} keepout")
+        board.Add(zone)
+
     for a, b in (((0, 0), (BOARD_W, 0)), ((BOARD_W, 0), (BOARD_W, BOARD_H)),
                  ((BOARD_W, BOARD_H), (0, BOARD_H)), ((0, BOARD_H), (0, 0))):
         seg = pcbnew.PCB_SHAPE(board)
@@ -310,9 +330,10 @@ def check(fps):
             sx0, sy0, sx1, sy1 = SCREEN
             inside = x2 > sx0 and x0 < sx1 and y2 > sy0 and y0 < sy1
             expect(not inside, f"{ref} is not under the screen")
-            if ref == "D1":                              # the SS14 body is 4.3 mm long and 2.3 mm tall
+            if ref == "D1":                              # the SS14 body is 4.3 x 2.6 mm and 2.3 mm tall
                 cx = (x0 + x2) / 2
-                expect(cx + 2.15 < sx0, f"{ref} body stays clear of the screen and its stand")
+                half = 2.15 if x2 - x0 > y2 - y0 else 1.3
+                expect(cx + half < sx0, f"{ref} body stays clear of the screen and its stand")
         if ref.startswith("R") and ref != "R21":
             expect(x2 < 35.5, f"{ref} clears the SuperMini's pins")
     return ok
