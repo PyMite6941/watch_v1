@@ -104,7 +104,7 @@ part("R20", "Device:R", "10k", R_H, {"1": "LDR_SENSE", "2": "GND"})
 # Charging has its OWN port: the TP4056 module's USB socket. The module's input
 # is deliberately NOT tied to VBUS, so the SuperMini's USB-C is for data only
 # and nothing plugged in there can back-feed the charger.
-part("D1", "Device:D_Schottky", "SS14", "Diode_SMD:D_SMA",
+part("D1", "Device:D_Schottky", "B5819W", "Diode_SMD:D_SOD-123",
      {"1": "VBUS", "2": "VBAT"})
 part("J2", "Connector_Generic:Conn_01x03", "TP4056 (GND, OUT+, CHRG)",
      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",

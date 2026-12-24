@@ -16,7 +16,7 @@ this page only lists what changed and how to build it.
 | C1-C5 | 100 nF disc | 100 nF 0805 | C49678 (Basic) | |
 | Q1, Q3, Q5 | 2N2222, TO-92 | MMBT3904, SOT-23 | C20526 (Basic) | **Pin order is now B-E-C** (pin 1 base, 2 emitter, 3 collector) |
 | Q2, Q4 | 2N3906, TO-92 | MMBT3906, SOT-23 | look up a current listing | Same B-E-C order |
-| D1 | 1N5819 | SS14, SMA | C2480 (Basic) | 40 V, 1 A Schottky |
+| D1 | 1N5819 | B5819W, SOD-123 | C8598 | 40 V, 1 A Schottky; the small package fits between the light sensor and the screen |
 | D2 | 1N4148 | 1N4148WS, SOD-323 | C2128 | |
 | D3 | WS2812D-F5, 5 mm round | WS2812B, 5 x 5 mm | C114586 (WS2812B-B/W) | Pads 1 VDD, 2 DOUT, 3 VSS, 4 DIN. Still sends green, red, blue, so `rgbLedWrite` works as before |
 | FID1-FID3 | - | 1 mm fiducials | - | Copper dots for lining up a stencil jig or a pick-and-place camera |
