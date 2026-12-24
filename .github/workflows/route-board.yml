@@ -14,13 +14,15 @@ on:
         description: "Freerouting optimisation passes"
         default: "100"
   push:
-    branches: [main, colour-screen]   # colour-screen: the r7 board, routed before it reaches main
+    branches: [main, colour-screen, smd-rev2]   # colour-screen: the r7 board; smd-rev2: the surface-mount r8 board, routed before they reach main
     paths:
       - hardware/scripts/design.py
       - hardware/scripts/gen_pcb.py
       - hardware/kicad/watch_v1.pretty/**
       - hardware/scripts/freeroute.py
       - hardware/scripts/check_wiring.py
+      - hardware/scripts/gen_sch.py
+      - hardware/kicad/watch_v1.kicad_sch
       - firmware/watch_v1/config.h   # the wiring audit checks the pins in it
       - .github/workflows/route-board.yml
 
