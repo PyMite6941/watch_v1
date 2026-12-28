@@ -71,3 +71,18 @@ What this says:
 - **Exact numbers at sharp corners.** Stress at a sharp inside corner keeps rising as the cubes get smaller, so the peak column is a warning, not a value. The top 0.1 % column is steadier.
 - **Heat and sunlight.** The resin softens at 53 °C.
 - **Printing errors.** It uses the exact shapes in the files. A real print can be 0.1 mm off.
+
+## The radar base (27 December 2026)
+
+With the radar bay (`RADAR=1 sh enclosure/fit_check/run.sh` first), four more cases check the bay at the left end:
+`bay_roof`, `bay_wall`, `drop_bay_end` and `drop_bay_corner`.
+
+| Case | Result | Safety |
+|---|---|---|
+| Bay roof: 50 N (5 kg) thumb press in its middle | moves 0.036 mm, 3.4 / 5.5 MPa | ×25 |
+| Bay end wall: 50 N thumb press on the bar above the 14 × 14 mm hole | moves 0.18 mm (the radar is 0.5 mm behind it), 4.8 / 10.9 MPa | ×17.8 |
+| 1 m drop onto the bay's end wall | 34.0 / 158 MPa, the peak at a sharp inside corner by the right-hand bottom post, not in the bay | ×2.5 (safe to 6.4 m) |
+| 1 m drop onto the bay's bottom corner | 16.2 / 43.8 MPa | ×5.3 |
+
+The bay is as strong as the rest of the case: the weakest landings are still the plain case's own (×2.2 to ×2.5).
+

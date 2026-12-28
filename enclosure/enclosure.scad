@@ -394,7 +394,34 @@ module base() {
 // The radar bay: a box on the left end, roof flush with the lid, holding the radar board in two slots.
 radar_front_x = -bay_l + radar_bay_wall + radar_gap + radar_module_h;   // board's front face (the module faces -x)
 radar_chip_z = floor_t + radar_board[1] - radar_chip_from_top;     // height of the radar chip's centre
+// The bay is kept left of the base's outside face, except where it joins the wall below the lid:
+// nothing of it may reach the lid's place, the base's cavity or the wall's openings.
 module radar_bay_shell() {
+    difference() {
+        intersection() {
+            radar_bay_shell_raw();
+            union() {
+                translate([-bay_l - 1, -1, -1]) cube([bay_l + 0.99, outer[1] + 2, total_h + 2]);   // the bay itself (ends 0.01 short, so no edge is shared)
+                translate([-0.01, -1, -1]) cube([corner_r + 0.02, outer[1] + 2, z_wall + 1]);      // the joint, below the lid
+            }
+        }
+        translate([wall, wall, floor_t]) cube([inner[0], inner[1], z_wall]);   // the base's cavity
+        wall_openings_left();
+    }
+}
+
+// The openings in the base's left wall (charger socket and accessory socket J4).
+module wall_openings_left() {
+    if (charger[0] > 0)
+        translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
+                   max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
+            cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
+    if (accessory_side[2] > 0)
+        translate([-1, at([0, accessory_side[1]])[1], z_pcb + pcb[2] - 0.2])
+            cube([wall + 2, accessory_side[1] - accessory_side[0], accessory_side[2] + 0.2]);
+}
+
+module radar_bay_shell_raw() {
     h = total_h;
     y0 = radar_y - radar_board[0] / 2;
     y1 = radar_y + radar_board[0] / 2;
@@ -443,18 +470,12 @@ module base_body() {
         translate([outer[0] - wall - 1, at([0, usb_center_y])[1] - usb_cutout[0] / 2,
                    z_pcb - usb_below_pcb - usb_cutout[1] / 2])
             cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
-        // charger USB opening in the left-hand wall
-        if (charger[0] > 0)
-            translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
-                       max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
-                cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
+        // charger USB opening and accessory socket J4 opening in the left-hand wall
+        wall_openings_left();
         if (base_text != "") translate([0, 0, -1]) linear_extrude(base_text_depth + 1) base_text_2d();
         // vertical grooves in both side walls that the screen clip's ribs run in
         if (screen_pack) clip_grooves(clip_groove[2], -lid_t + 0.01);
-        // r7: accessory socket J4 lies flat and faces this wall, just above the charger opening
-        if (accessory_side[2] > 0)
-            translate([-1, at([0, accessory_side[1]])[1], z_pcb + pcb[2] - 0.2])
-                cube([wall + 2, accessory_side[1] - accessory_side[0], accessory_side[2] + 0.2]);
+        // (r7: J4 lies flat and faces the left wall, just above the charger opening: in wall_openings_left)
     }
     // two rails that keep the charger board square to its opening
     if (charger[0] > 0) for (side = [-1, 1])

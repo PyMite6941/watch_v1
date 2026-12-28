@@ -338,6 +338,8 @@ const LED: [f64; 2] = [52.9, 36.0];       // the party LED, under the dome
 const LID_TOP: f64 = 25.3;
 const WINDOW: [f64; 2] = [31.5, 21.9];    // centre of the screen window
 const BAY: [f64; 2] = [41.05, 35.8];      // centre of the battery bay
+const RADAR_ROOF: [f64; 2] = [-3.25, 24.5];   // middle of the radar bay's roof (radar base only)
+const RADAR_HOLE: [f64; 2] = [36.5, 13.8];   // centre (y, z) of the hole in the bay's end wall
 /// Distance from the LED's centre measured the way a hexagon with flats facing left and right grows.
 fn hexd(p: V3) -> f64 {
     let (dx, dy) = (p[0] - LED[0], p[1] - LED[1]);
@@ -374,6 +376,17 @@ fn cases() -> Vec<Case> {
             stl: "base.stl", lo: [11.0, 44.0, -0.1], hi: [52.0, 55.4, 6.0], h: 0.15,
             fix: Box::new(|p| (p[1] - 44.0).abs() < 1e-6),                       // the case body
             load: Box::new(|p| (p[1] - 52.2).abs() < 0.08 && (p[0] - 31.5).abs() < 11.0), force: [0.0, 100.0, 0.0], push: None },
+        // The radar bay (only with the radar base: run the fit check with -D radar_bay=true first).
+        // The watch lies on its back; the plastic is cut 4 mm into the base's left wall and held there.
+        Case { name: "bay_roof", what: "Radar bay roof: 50 N (5 kg) thumb press (8 mm across) in its middle",
+            stl: "base.stl", lo: [-8.2, -0.5, 0.0], hi: [4.0, 49.5, 25.4], h: 0.25,
+            fix: Box::new(|p| p[2] < 1e-6 || (p[0] - 4.0).abs() < 0.13),
+            load: Box::new(|p| p[2] > 25.2 && r2(p, RADAR_ROOF) < 4.0), force: [0.0, 0.0, -50.0], push: None },
+        Case { name: "bay_wall", what: "Radar bay end wall: 50 N (5 kg) thumb press on the bar above the hole",
+            stl: "base.stl", lo: [-8.2, -0.5, 0.0], hi: [4.0, 49.5, 25.4], h: 0.25,
+            fix: Box::new(|p| p[2] < 1e-6 || (p[0] - 4.0).abs() < 0.13),
+            load: Box::new(|p| p[0] < -8.05 && p[2] > RADAR_HOLE[1] + 7.0 && (p[1] - RADAR_HOLE[0]).abs() < 4.0),
+            force: [50.0, 0.0, 0.0], push: None },
     ]
 }
 
@@ -456,6 +469,9 @@ fn drops(arg: &str) {
         ("drop_edge", "On its long bottom edge (the side with the strap lug)", [0.0, 1.0, -0.6]),
         ("drop_side", "On its right side (the SuperMini's USB opening)", [1.0, 0.0, 0.0]),
         ("drop_lug", "On the end of a strap lug", [0.0, 1.0, 0.0]),
+        // radar base only: the bay sticks out of the left end
+        ("drop_bay_end", "On the radar bay's end wall (the one with the hole)", [-1.0, 0.0, 0.0]),
+        ("drop_bay_corner", "On the radar bay's bottom corner", [-39.6, -24.5, -13.5]),
     ];
     let h = 0.4;
     let mut rows = Vec::new();
