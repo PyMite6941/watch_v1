@@ -378,14 +378,22 @@ fn cases() -> Vec<Case> {
             load: Box::new(|p| (p[1] - 52.2).abs() < 0.08 && (p[0] - 31.5).abs() < 11.0), force: [0.0, 100.0, 0.0], push: None },
         // The radar bay (only with the radar base: run the fit check with -D radar_bay=true first).
         // The watch lies on its back; the plastic is cut 4 mm into the base's left wall and held there.
-        Case { name: "bay_roof", what: "Radar bay roof: 50 N (5 kg) thumb press (8 mm across) in its middle",
-            stl: "base.stl", lo: [-8.2, -0.5, 0.0], hi: [4.0, 49.5, 25.4], h: 0.25,
-            fix: Box::new(|p| p[2] < 1e-6 || (p[0] - 4.0).abs() < 0.13),
+        // the bay is closed by the radar lid's plate, which rests on the bay's walls
+        Case { name: "bay_roof", what: "Radar lid over the bay: 50 N (5 kg) thumb press (8 mm across) in its middle",
+            stl: "lid_asm.stl", lo: [-8.2, -0.5, 21.5], hi: [4.0, 49.5, 25.4], h: 0.25,
+            fix: Box::new(|p| (p[0] - 4.0).abs() < 0.13
+                || ((p[2] - 23.75).abs() < 0.13 && (p[0] < -6.5 || p[1] < 1.6 || p[1] > 47.4))),
             load: Box::new(|p| p[2] > 25.2 && r2(p, RADAR_ROOF) < 4.0), force: [0.0, 0.0, -50.0], push: None },
-        Case { name: "bay_wall", what: "Radar bay end wall: 50 N (5 kg) thumb press on the bar above the hole",
+        Case { name: "bay_wall", what: "Radar bay end wall: 50 N (5 kg) thumb press on the bar above the hole (lid left off, so its top edge is free)",
             stl: "base.stl", lo: [-8.2, -0.5, 0.0], hi: [4.0, 49.5, 25.4], h: 0.25,
             fix: Box::new(|p| p[2] < 1e-6 || (p[0] - 4.0).abs() < 0.13),
-            load: Box::new(|p| p[0] < -8.05 && p[2] > RADAR_HOLE[1] + 7.0 && (p[1] - RADAR_HOLE[0]).abs() < 4.0),
+            load: Box::new(|p| p[0] < -8.05 && p[2] > RADAR_HOLE[1] + 7.0 && p[2] < 23.5 && (p[1] - RADAR_HOLE[0]).abs() < 4.0),
+            force: [50.0, 0.0, 0.0], push: None },
+        // the same press with the radar lid on: base and lid joined (bay_asm.stl, made by joining base.stl and lid_asm.stl)
+        Case { name: "bay_wall_lid", what: "Radar bay end wall, lid on: 50 N (5 kg) thumb press on the bar above the hole",
+            stl: "bay_asm.stl", lo: [-8.2, -0.5, 0.0], hi: [4.0, 49.5, 25.4], h: 0.25,
+            fix: Box::new(|p| p[2] < 1e-6 || (p[0] - 4.0).abs() < 0.13),
+            load: Box::new(|p| p[0] < -8.05 && p[2] > RADAR_HOLE[1] + 7.0 && p[2] < 23.5 && (p[1] - RADAR_HOLE[0]).abs() < 4.0),
             force: [50.0, 0.0, 0.0], push: None },
     ]
 }
