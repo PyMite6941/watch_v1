@@ -394,18 +394,45 @@ module base() {
 // The radar bay: a box on the left end, roof flush with the lid, holding the radar board in two slots.
 radar_front_x = -bay_l + radar_bay_wall + radar_gap + radar_module_h;   // board's front face (the module faces -x)
 radar_chip_z = floor_t + radar_board[1] - radar_chip_from_top;     // height of the radar chip's centre
+// The bay is kept left of the base's outside face, except where it joins the wall below the lid:
+// nothing of it may reach the lid's place, the base's cavity or the wall's openings.
 module radar_bay_shell() {
-    h = total_h;
+    difference() {
+        intersection() {
+            radar_bay_shell_raw();
+            union() {
+                translate([-bay_l - 1, -1, -1]) cube([bay_l + 0.99, outer[1] + 2, total_h + 2]);   // the bay itself (ends 0.01 short, so no edge is shared)
+                translate([-0.01, -1, -1]) cube([corner_r + 0.02, outer[1] + 2, z_wall + 1]);      // the joint, below the lid
+            }
+        }
+        translate([wall, wall, floor_t]) cube([inner[0], inner[1], z_wall]);   // the base's cavity
+        wall_openings_left();
+    }
+}
+
+// The openings in the base's left wall (charger socket and accessory socket J4).
+module wall_openings_left() {
+    if (charger[0] > 0)
+        translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
+                   max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
+            cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
+    if (accessory_side[2] > 0)
+        translate([-1, at([0, accessory_side[1]])[1], z_pcb + pcb[2] - 0.2])
+            cube([wall + 2, accessory_side[1] - accessory_side[0], accessory_side[2] + 0.2]);
+}
+
+module radar_bay_shell_raw() {
+    h = z_wall;   // walls stop where the base's walls stop: the bay is open on top, so the board can go in, and the radar lid closes it
     y0 = radar_y - radar_board[0] / 2;
     y1 = radar_y + radar_board[0] / 2;
-    rail_h = h - bay_roof - floor_t + 0.01;
+    rail_h = h - lip_h - 0.3 - floor_t;   // stops under the radar lid's lip
     difference() {
         hull() {
             for (y = [corner_r, outer[1] - corner_r]) translate([-bay_l + corner_r, y, 0]) cylinder(r = corner_r, h = h);
             cube([corner_r, outer[1], h]);
         }
         // hollow, up to the base's own left wall
-        translate([-bay_l + radar_bay_wall, radar_bay_wall, floor_t]) cube([bay_l - radar_bay_wall + 0.01, outer[1] - 2 * radar_bay_wall, h - floor_t - bay_roof]);
+        translate([-bay_l + radar_bay_wall, radar_bay_wall, floor_t]) cube([bay_l - radar_bay_wall + 0.01, outer[1] - 2 * radar_bay_wall, h - floor_t + 1]);
         // the base's rounded corners leave slivers between bay and wall: open them into the bay
         translate([-0.01, radar_bay_wall, floor_t]) cube([corner_r, outer[1] - 2 * radar_bay_wall, z_wall - floor_t - 0.01]);
         // the radar looks out through a hole, so the case material does not matter to it
@@ -422,6 +449,25 @@ module radar_bay_shell() {
         translate([radar_front_x - 1.2, side == 0 ? y0 - 1.3 : y1 - 0.5, 0]) cube([radar_board[2] + 2.7, 1.8, rail_h]);
         translate([radar_front_x - 0.15, side == 0 ? y0 - 0.01 : y1 - 0.51, -1]) cube([radar_board[2] + 0.3, 0.52, rail_h + 2]);
     }
+}
+
+// The radar lid's extra part: the plate over the bay, a lip that drops inside the bay's walls,
+// and a rib that rests on the radar board's top edge so the board cannot rattle up and down.
+radar_clamp_gap = 0.1;   // rib bottom to board top
+module radar_lid_part() {
+    inner_x0 = -bay_l + radar_bay_wall;
+    hull() {
+        for (y = [corner_r, outer[1] - corner_r]) translate([-bay_l + corner_r, y, z_wall]) cylinder(r = corner_r, h = lid_t);
+        translate([0, 0, z_wall]) cube([corner_r, outer[1], lid_t]);
+    }
+    // lip inside the bay's three outer walls
+    translate([inner_x0 + lip_gap, radar_bay_wall + lip_gap, z_wall - lip_h]) difference() {
+        cube([-inner_x0 - lip_gap, outer[1] - 2 * radar_bay_wall - 2 * lip_gap, lip_h + 0.01]);
+        translate([lip_t, lip_t, -1]) cube([-inner_x0, outer[1] - 2 * radar_bay_wall - 2 * lip_gap - 2 * lip_t, lip_h + 2]);
+    }
+    // clamp rib on the board's top edge, the length of the board
+    rib_z = floor_t + radar_board[1] + radar_clamp_gap;
+    translate([radar_front_x, radar_y - radar_board[0] / 2 + 1, rib_z]) cube([radar_board[2], radar_board[0] - 2, z_wall - rib_z + 0.01]);
 }
 
 module radar_board_mock() {
@@ -443,18 +489,12 @@ module base_body() {
         translate([outer[0] - wall - 1, at([0, usb_center_y])[1] - usb_cutout[0] / 2,
                    z_pcb - usb_below_pcb - usb_cutout[1] / 2])
             cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
-        // charger USB opening in the left-hand wall
-        if (charger[0] > 0)
-            translate([-1, at([0, charger_center_y])[1] - usb_cutout[0] / 2,
-                       max(0.8, floor_t + charger_usb_z - usb_cutout[1] / 2)])   // keeps a 0.8 mm sill under the opening
-                cube([wall + 2, usb_cutout[0], usb_cutout[1]]);
+        // charger USB opening and accessory socket J4 opening in the left-hand wall
+        wall_openings_left();
         if (base_text != "") translate([0, 0, -1]) linear_extrude(base_text_depth + 1) base_text_2d();
         // vertical grooves in both side walls that the screen clip's ribs run in
         if (screen_pack) clip_grooves(clip_groove[2], -lid_t + 0.01);
-        // r7: accessory socket J4 lies flat and faces this wall, just above the charger opening
-        if (accessory_side[2] > 0)
-            translate([-1, at([0, accessory_side[1]])[1], z_pcb + pcb[2] - 0.2])
-                cube([wall + 2, accessory_side[1] - accessory_side[0], accessory_side[2] + 0.2]);
+        // (r7: J4 lies flat and faces the left wall, just above the charger opening: in wall_openings_left)
     }
     // two rails that keep the charger board square to its opening
     if (charger[0] > 0) for (side = [-1, 1])
@@ -468,10 +508,39 @@ module base_body() {
     }
     // battery bay
     if (battery[0] > 0) battery_bay();
+    // low printed stops that keep the foam-taped floor parts from sliding in a knock or a drop
+    if (floor_stops) { clock_stops(); motor_stops(); }
     // rail on the right of the battery plug
     if (plug[0] > 0)
         translate(concat(at([plug_corner[0] + plug[0] + plug_rail[2], plug_corner[1] + plug[1]]), [floor_t - 0.01]))
             cube([plug_rail[0], plug[1], plug_rail[1] + 0.01]);
+}
+
+/* [Floor stops: printed corners round the clock module and arcs round the motor] */
+floor_stops = true;
+rtc_box = [6.0, 1.0, 22.0, 15.0];   // DS3231 module on the floor, socket removed: PCB x0, y0, x1, y1 (fit_check/model.py)
+motor_center = [43.0, 29.0];         // coin vibration motor on the floor, PCB position
+motor_d = 10.0;
+stop_h = 2.5;                        // under the clock module's 4 mm and the motor's 3 mm, so they still sit on their tape
+stop_t = 1.0;
+stop_gap = 0.3;
+// three L-shaped corners round the clock module; the PCB post at its fourth corner (top left) is the fourth stop
+module clock_stops() {
+    a = at([rtc_box[0], rtc_box[1]]); b = at([rtc_box[2], rtc_box[3]]);
+    x0 = min(a[0], b[0]) - stop_gap; x1 = max(a[0], b[0]) + stop_gap;
+    y0 = min(a[1], b[1]) - stop_gap; y1 = max(a[1], b[1]) + stop_gap;
+    arm = 4;
+    for (c = [[x1, y1, 1, 1], [x0, y0, -1, -1], [x1, y0, 1, -1]]) translate([0, 0, floor_t - 0.01]) {
+        // c = corner x, y and which way is out
+        translate([c[2] > 0 ? c[0] : c[0] - stop_t, c[3] > 0 ? c[1] - arm : c[1] - stop_t, 0]) cube([stop_t, arm + stop_t, stop_h + 0.01]);
+        translate([c[2] > 0 ? c[0] - arm : c[0] - stop_t, c[3] > 0 ? c[1] : c[1] - stop_t, 0]) cube([arm + stop_t, stop_t, stop_h + 0.01]);
+    }
+}
+// three short arcs round the motor
+module motor_stops() {
+    r = motor_d / 2 + stop_gap;
+    translate(concat(at(motor_center), [floor_t - 0.01])) for (k = [0 : 2]) rotate(30 + 120 * k)
+        rotate_extrude(angle = 50, $fn = 72) translate([r, 0]) square([stop_t, stop_h - 0.5]);
 }
 
 // The battery plug's space, for the fit check and the assembly picture.
@@ -530,6 +599,8 @@ module lid() {
                 translate(concat(at(led_center), [z_wall - snap_skirt_h]))
                     translate([side > 0 ? led_hole_flats / 2 - 0.01 : -led_hole_flats / 2 - snap_skirt_t, -(snap_w + 2 * snap_slot) / 2, 0])
                         cube([snap_skirt_t + 0.01, snap_w + 2 * snap_slot, snap_skirt_h + 0.01]);
+            // radar bay: the lid runs on over the bay and closes it (only with radar_bay)
+            if (radar_bay) radar_lid_part();
             // bosses that press the PCB onto the posts
             for (h = pcb_holes) translate(concat(at(h), [z_pcb + pcb[2]]))
                 cylinder(d = boss_d, h = above_pcb);
@@ -857,6 +928,7 @@ if (part == "base") base();
 else if (part == "radar_bay_check") { base(); radar_board_mock(); %lid(); }
 else if (part == "radar_bay_cutaway") { difference() { base(); translate([-30, -30, 16]) cube([200, 200, 50]); } radar_board_mock(); }   // for pictures
 else if (part == "radar_bay_clash") intersection() { base(); radar_board_mock(); }   // must come out empty
+else if (part == "radar_lid_clash") intersection() { lid(); radar_board_mock(); }   // must come out empty too
 else if (part == "lid") lid_for_printing();
 else if (part == "plate") { base(); translate([0, outer[1] + 14, 0]) lid_for_printing(); }
 else if (part == "fit_test") fit_test();
