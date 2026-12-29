@@ -14,7 +14,7 @@ Buy a few spares of the cheap parts: resistors and transistors come in strips an
 | Q2, Q4 | 2 | PNP transistor 2N3906, TO-92, pins E-B-C | High-side switches for the screen and the party LED. |
 | D1 | 1 | 1N5819 Schottky diode | Battery → processor board |
 | D2 | 1 | 1N4148 diode | Protects Q5 from the motor |
-| D3 | 1 | WS2812D-F5, 5 mm addressable RGB LED, 4 legs | The party mode LED under the dome. One data wire sets any colour. |
+| D3 | 1 | WS2812D-F5-V6, 5 mm addressable RGB LED, 4 legs | The party mode LED under the dome. One data wire sets any colour. |
 | R1, R4, R22, R23 | 4 | 4.7 kΩ resistor, ¼ W | R1, R4: bases of Q1 and Q3. R22, R23: I²C pull-ups |
 | R2, R5, R13 | 3 | 1 kΩ | Bases of Q2, Q4 and Q5 |
 | R3, R6, R8, R20 | 4 | 10 kΩ | R3, R6 keep Q2 and Q4 off; R8 screen reset; R20 light sensor divider |
@@ -67,7 +67,7 @@ Every line of the lists above, priced. Every price links to the page it came fro
 | 1N4148 | 1 | $0.004 | ฿0.12 | [LCSC C14516](https://www.lcsc.com/product-detail/C14516.html) | 14 Dec |  |
 | 1N5819 | 1 | $0.037 | ฿1.25 | [LCSC C2474](https://www.lcsc.com/product-detail/C2474.html) | 14 Dec | Sold in 20s |
 | 2N3906 PNP transistor, TO-92, E-B-C | 2 | $0.017 | ฿1.14 | [LCSC C118539](https://www.lcsc.com/product-detail/C118539.html) | 16 Dec | In stock (LCSC page copy dated 9 Nov) |
-| WS2812D-F5 addressable LED, 5 mm | 1 | $0.08 | ฿2.78 | [LCSC C190565](https://www.lcsc.com/product-detail/C190565.html) | 16 Dec | Out of stock at LCSC and TME today. [Electrokit](https://www.electrokit.com/en/led-rgb-5mm-adresserbar-ws2812d-f5) has 1056 at 5 SEK; I found no Thai shop with the 5 mm through-hole kind |
+| WS2812D-F5-V6 addressable LED, 5 mm | 1 | $0.18 | ฿6.24 | LCSC C55629711 | 28 Dec | 5,685 in stock (LCSC, through OEMsTrade). Same pins as the WS2812D-F5 it replaces (1 DOUT, 2 VDD, 3 GND, 4 DIN, Worldsemi V6 datasheet) and works from 3.3 V, so it is happy on the battery. The WS2812D-F5 is out of stock at LCSC and TME. No Thai shop I checked sells a 5 mm addressable LED. |
 | Resistors, ¼ W, all values | 16 | $0.0075 | ฿4.08 | [LCSC C410657](https://www.lcsc.com/product-detail/C410657.html) | 14 Dec | 220 Ω listing; other values cost the same |
 | 100 nF ceramic capacitor | 5 | $0.0095 | ฿1.62 | [LCSC C254094](https://www.lcsc.com/product-detail/C254094.html) | 14 Dec | That listing is 5.08 mm pitch: pick its 2.5 mm twin |
 | Tactile switch 6 × 6 mm, 13 mm tall | 2 | $0.03 | ฿2 | [LCSC C7528719](https://www.lcsc.com/product-detail/C7528719.html) | 14 Dec | Sold in 5s. mcucity stops at 11 mm |
