@@ -1,5 +1,5 @@
 {
- "made": "2026-12-19 04:26 UTC",
+ "made": "2026-12-28 14:27 UTC",
  "units": "mm",
  "note": "z = 0 is the bottom of the case. Board coordinates: x = model x - 2.5, y = 46.5 - model y",
  "heights": {
@@ -10,8 +10,8 @@
  },
  "free_space": {
   "inside_mm3": 58676.0,
-  "air_mm3": 39673.0,
-  "air_below_board_mm3": 18986.0,
+  "air_mm3": 39575.0,
+  "air_below_board_mm3": 18889.0,
   "air_above_board_mm3": 20515.0
  },
  "parts": [
@@ -21,9 +21,9 @@
    "group": "case",
    "color": "#8cbff2",
    "opacity": 0.35,
-   "volume_mm3": 15778.4,
+   "volume_mm3": 18433.4,
    "bbox": [
-    0.0,
+    -8.1,
     -6.19,
     0.0,
     63.0,
@@ -38,9 +38,9 @@
    "group": "case",
    "color": "#8cbff2",
    "opacity": 0.35,
-   "volume_mm3": 5543.4,
+   "volume_mm3": 6293.2,
    "bbox": [
-    0.0,
+    -8.1,
     0.0,
     13.2,
     63.0,

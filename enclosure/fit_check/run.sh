@@ -6,6 +6,7 @@
 # Usage:  sh enclosure/fit_check/run.sh            (default part sizes)
 #         sh enclosure/fit_check/run.sh cell=25,12,5 smt=1.2 stand=4.5   (try other part sizes)
 #         BOARD=/path/to/other.kicad_pcb sh enclosure/fit_check/run.sh   (check a board file other than hardware/kicad/watch_v1.kicad_pcb)
+#         RADAR=1 sh enclosure/fit_check/run.sh   (the base with the radar bay)
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 B="$HERE/build"; mkdir -p "$B"; cd "$B"
@@ -25,7 +26,9 @@ echo 'include <lib.scad>
 battery_cover_in_place();' > cover_asm.scad
 echo 'include <lib.scad>
 translate([wall + gap, wall + gap, z_pcb + pcb[2]]) screen_stand();' > stand_asm.scad
-for f in base lid_asm dome_asm spacer_asm cover_asm stand_asm; do xvfb-run -a openscad -q -o $f.stl $f.scad; done
+# RADAR=1 checks the base with the radar bay (enclosure.scad radar_bay = true)
+if [ -n "$RADAR" ]; then D="-D radar_bay=true"; else D=""; fi
+for f in base lid_asm dome_asm spacer_asm cover_asm stand_asm; do xvfb-run -a openscad -q $D -o $f.stl $f.scad; done
 python3 "$P/extract.py" $BOARD >/dev/null 2>&1                     # parts.json: every footprint's place and size (hardware/kicad/watch_v1.kicad_pcb)
 echo "== clashes and tight spots";  python3 "$P/model.py" "$@"
 echo "== clearances";               python3 "$P/gaps.py" "$@"
