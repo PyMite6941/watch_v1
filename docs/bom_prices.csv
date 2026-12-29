@@ -5,7 +5,7 @@ On the board,"Q2,Q4",2N3906 PNP TO-92,2,0.0167,USD,LCSC C118539,https://www.lcsc
 On the board,SCREEN,1.3in IPS colour screen ST7789 240x240 7-pin,1,180,THB,Cybertice product 2517,https://www.cybertice.com/product/2517/tft-display-ips-1-3-inch-7p-spi-hd-65k-full-color-lcd-module-st7789-for-arduino,2026-12-16,in stock; its own pins solder into J5
 On the board,D2,1N4148 diode,1,0.0035,USD,LCSC C14516,https://www.lcsc.com/product-detail/C14516.html,2026-12-14,
 On the board,D1,1N5819 Schottky diode,1,0.0367,USD,LCSC C2474,https://www.lcsc.com/product-detail/C2474.html,2026-12-14,sold in 20s
-On the board,D3,WS2812D-F5 5mm addressable RGB LED,1,0.0816,USD,LCSC C190565,https://www.lcsc.com/product-detail/C190565.html,2026-12-16,out of stock at LCSC and TME today; Electrokit has it at 5 SEK
+On the board,D3,WS2812D-F5-V6 5mm addressable RGB LED,1,0.1833,USD,LCSC C55629711 (via OEMsTrade listing),https://www.lcsc.com/product-detail/C55629711.html,2026-12-28,5685 in stock; same pins as WS2812D-F5 (Worldsemi V6 datasheet) and runs from 3.3 V; the old WS2812D-F5 is out of stock
 On the board,R1-R23,resistors 1/4 W (4.7k/1k/10k/330/100k),16,0.0075,USD,LCSC C410657 (220 ohm),https://www.lcsc.com/product-detail/C410657.html,2026-12-14,same price for each value
 On the board,C1-C5,100nF ceramic capacitor,5,0.0095,USD,LCSC C254094,https://www.lcsc.com/product-detail/C254094.html,2026-12-14,that listing is 5.08 mm pitch; buy the 2.5 mm one
 On the board,"SW1,SW2",6x6 mm tactile switch 13 mm tall,2,0.0297,USD,LCSC C7528719,https://www.lcsc.com/product-detail/C7528719.html,2026-12-14,sold in 5s
