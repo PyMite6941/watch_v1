@@ -522,7 +522,7 @@ rtc_box = [6.0, 1.0, 22.0, 15.0];   // DS3231 module on the floor, socket remove
 motor_center = [43.0, 29.0];         // coin vibration motor on the floor, PCB position
 motor_d = 10.0;
 stop_h = 2.5;                        // under the clock module's 4 mm and the motor's 3 mm, so they still sit on their tape
-stop_t = 1.0;
+stop_t = 1.2;                        // JLC3DP flags walls under 1.2 mm as thin
 stop_gap = 0.3;
 // three L-shaped corners round the clock module; the PCB post at its fourth corner (top left) is the fourth stop
 module clock_stops() {
